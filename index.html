@@ -37,6 +37,8 @@ body{display:flex;align-items:center;justify-content:center}
 .brand small{font-family:var(--body);font-weight:400;font-size:11px;color:var(--mute);margin-left:6px;letter-spacing:0}
 .top .sp{flex:1}
 .app{padding-top:env(safe-area-inset-top)}
+#fbAreas .chip.on{background:var(--terra);border-color:var(--terra);color:#fff}
+#fbAreas{margin:6px 0 10px}#fbContact{margin-top:8px}
 .ghost{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 12px;font-size:12.5px;white-space:nowrap;flex:none}
 main{flex:1;overflow-y:auto;min-height:0}
 .view{display:none;padding:18px 16px 28px;flex-direction:column;gap:18px}
@@ -926,7 +928,29 @@ function member(){openSheet(`<h2 class="h">셀라는 시험 운영 중이에요<
 <div class="tier"><b>기록은 이 기기에 저장돼요</b><p class="note">지금은 기록을 서버로 보내지 않고 이 휴대폰(브라우저) 안에만 둡니다. 브라우저 기록을 지우거나 기기를 바꾸면 사라질 수 있으니, 가끔 아래 버튼으로 파일로 내보내 두세요. 로그인해서 기기 사이에 이어 보는 기능을 준비하고 있습니다.</p>
 <div class="row"><button class="btn sage" data-act="exportData">기록 내보내기</button><button class="btn line" data-act="importData">기록 가져오기</button></div><input type="file" id="impFile" accept="application/json,.json" hidden></div>
 <div class="tier"><b>준비 중인 것</b><p class="note">나눔 글 올리기와 나눔회원, 악보, 주석의 한국어 번역은 아직 준비 중입니다.</p></div>
+<div class="tier"><b>써 보신 느낌을 들려주세요</b><p class="note">좋았던 점, 불편한 점, 틀린 곳을 알려 주시면 고쳐 나가겠습니다.</p><button class="btn" data-act="feedback">의견 보내기</button></div>
 <div class="row">${STANDALONE?'':'<button class="btn" data-act="a2hs">홈 화면에 추가하는 법</button>'}<button class="btn line" data-act="closeSheet">닫기</button></div>`)}
+const FB_URL='https://zuvyeojsbpoueinzkukb.supabase.co/rest/v1/feedback',FB_KEY='sb_publishable_ApLwYUZ0ewieZE_qD1Szog_nDwTDFol',FB_AREAS=['찬양','성경','오늘실천','순례노트','기타'];
+let fbArea='기타',fbBusy=false;
+function feedback(){
+  const h=location.hash.slice(1);fbArea={praise:'찬양',bible:'성경',action:'오늘실천',note:'순례노트'}[h]||'기타';let d='';try{d=sessionStorage.getItem('selah.fb')||''}catch(e){}
+  openSheet(`<h2 class="h">의견 보내기</h2><p class="note">시험 운영 중인 셀라를 써 보신 느낌을 적어 주세요. 좋았던 점, 불편한 점, 틀린 곳 모두 좋습니다.</p>
+<span class="lbl">어느 화면 이야기인가요?</span><div class="row" id="fbAreas" style="flex-wrap:wrap">${FB_AREAS.map(a=>`<button class="chip${a===fbArea?' on':''}" data-act="fbArea" data-v="${a}">${a}</button>`).join('')}</div>
+<textarea id="fbBody" rows="6" maxlength="2000" placeholder="예) 성경에서 글씨가 작아요. 찬양을 고른 뒤 뒤로 가기가 헷갈려요."></textarea>
+<input class="inp" id="fbContact" maxlength="100" placeholder="이름이나 연락처 (안 쓰셔도 됩니다)">
+<p class="note">적어 주신 글과 사용 기기 종류만 전달됩니다. 순례노트 기록은 함께 보내지 않습니다.</p>
+<div class="row"><button class="btn" data-act="fbSend" id="fbBtn">보내기</button><button class="btn line" data-act="closeSheet">닫기</button></div>`);
+  const b=$('#fbBody');if(b){b.value=d;b.addEventListener('input',()=>{try{sessionStorage.setItem('selah.fb',b.value)}catch(e){}})}}
+async function fbSend(){
+  if(fbBusy)return;const b=$('#fbBody'),c=$('#fbContact'),btn=$('#fbBtn');if(!b)return;const body=b.value.trim();
+  if(body.length<2){toast('의견을 한 줄이라도 적어 주세요');b.focus();return}
+  if(!navigator.onLine){toast('인터넷에 연결된 뒤 다시 보내 주세요');return}
+  fbBusy=true;if(btn){btn.disabled=true;btn.textContent='보내는 중…'}
+  try{const r=await fetch(FB_URL,{method:'POST',headers:{'Content-Type':'application/json',apikey:FB_KEY,Authorization:'Bearer '+FB_KEY,Prefer:'return=minimal'},body:JSON.stringify({area:fbArea,body:body.slice(0,2000),contact:(c&&c.value.trim().slice(0,100))||null,ua:UA.slice(0,300),ver:(STANDALONE?'app':'web')+(IN_KAKAO?'-kakao':'')})});
+    if(!r.ok)throw new Error(r.status);try{sessionStorage.removeItem('selah.fb')}catch(e){}
+    openSheet(`<h2 class="h">고맙습니다</h2><p>보내 주신 의견을 잘 받았어요. 하나씩 읽고 고쳐 나가겠습니다.</p><div class="row"><button class="btn sage" data-act="closeSheet">닫기</button><button class="btn line" data-act="feedback">하나 더 보내기</button></div>`)}
+  catch(e){toast('보내지 못했어요. 잠시 뒤 다시 눌러 주세요');if(btn){btn.disabled=false;btn.textContent='보내기'}}
+  fbBusy=false}
 function a2hs(){
   const how=IN_KAKAO?`<p><b>카카오톡 안에서는 홈 화면에 추가할 수 없어요.</b></p><p>${IS_IOS?'화면 오른쪽 아래의 공유(또는 ⋯) 버튼을 누르고 "Safari로 열기"를':'화면 오른쪽 위의 ⋮ 버튼을 누르고 "다른 브라우저로 열기"를'} 고른 뒤, 그 브라우저에서 다시 이 안내를 열어 주세요.</p>`
    :IS_IOS?`<ol><li>사파리 화면 아래 가운데의 <b>공유 버튼</b>(네모에서 화살표가 올라가는 모양)을 누릅니다.</li><li>목록을 내려 <b>"홈 화면에 추가"</b>를 누릅니다.</li><li>오른쪽 위 <b>"추가"</b>를 누르면 셀라 아이콘이 생깁니다.</li></ol><p class="note">크롬 같은 다른 브라우저에서는 메뉴에 이 항목이 없을 수 있어요. 그럴 때는 사파리로 열어 주세요.</p>`
@@ -1015,6 +1039,9 @@ document.addEventListener('click',e=>{
     case 'a2hs':a2hs();break;
     case 'install':if(installEvt){installEvt.prompt();installEvt=null;closeSheet()}break;
     case 'outside':openOutside();break;
+    case 'feedback':feedback();break;
+    case 'fbArea':fbArea=d.v;document.querySelectorAll('#fbAreas .chip').forEach(x=>x.classList.toggle('on',x.dataset.v===fbArea));break;
+    case 'fbSend':fbSend();break;
     case 'exportData':exportData();break;
     case 'importData':{const f=$('#impFile');if(f){f.value='';f.click()}break}
     case 'closeSheet':closeSheet();break;
