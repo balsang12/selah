@@ -955,10 +955,12 @@ async function fbSend(){
   fbBusy=false}
 /* ---------- 계정: 가입, 로그인, 기록 보관 ---------- */
 const SB_URL='https://zuvyeojsbpoueinzkukb.supabase.co',REGIONS=['서울','부산','대구','인천','광주','대전','울산','세종','경기','강원','충북','충남','전북','전남','경북','경남','제주','해외'];
-let sb=null,me=null,prof=null,acBusy=false,syncing=false,isAdmin=false,adm=null,admArea='전체';
+let sb=null,me=null,prof=null,acBusy=false,syncing=false,isAdmin=false,adm=null,admArea='전체',kakaoOn=false;
 const here=()=>location.origin+location.pathname;
 function acctInit(){
-  if(sb||!window.supabase)return;try{sb=window.supabase.createClient(SB_URL,FB_KEY)}catch(e){sb=null;return}
+  if(sb||!window.supabase)return;try{sb=window.supabase.createClient(SB_URL,FB_KEY,{auth:{flowType:'pkce'}})}catch(e){sb=null;return}
+  fetch(SB_URL+'/auth/v1/settings',{headers:{apikey:FB_KEY}}).then(r=>r.json()).then(j=>{kakaoOn=!!(j&&j.external&&j.external.kakao)}).catch(()=>{});
+  if(/[?&]error=/.test(location.search)){setTimeout(()=>toast('로그인을 마치지 못했어요. 다시 해 주세요'),800);try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}}
   sb.auth.onAuthStateChange((ev,sess)=>{const u=(sess&&sess.user)||null,changed=(u&&u.id)!==(me&&me.id);me=u;
     if(ev==='PASSWORD_RECOVERY'){setTimeout(newPwSheet,0);return}
     if(!u){store=null;prof=null;isAdmin=false;adm=null;return}
@@ -984,13 +986,19 @@ async function acctSync(){
     renderNote();renderAction();toast(add?`서버에서 기록 ${add}건을 불러왔어요`:up.length?`기록 ${up.length}건을 서버에 보관했어요`:'기록이 서버와 같아요')
   }catch(e){toast('기록을 서버와 맞추지 못했어요. 다시 열면 다시 시도합니다')}
   syncing=false}
+const kakaoBtn=()=>kakaoOn?`<button class="btn" data-act="acKakao" style="background:#FEE500;color:#191600;border-color:#FEE500">카카오로 시작하기</button>`:'';
+const kakaoNote=()=>kakaoOn?`<p class="note">카카오로 시작하면 카카오 닉네임을 별명으로 쓰고, <button class="link" data-act="privacy">개인정보 처리방침</button>에 동의하는 것으로 봅니다. 만 14세 이상만 가입할 수 있어요.</p>`:'';
+async function acKakao(){if(!sb||acBusy)return;acBusy=true;toast('카카오로 이동합니다');
+  try{const r=await sb.auth.signInWithOAuth({provider:'kakao',options:{redirectTo:here()}});if(r.error)throw r.error}catch(e){toast(acErr(e))}
+  setTimeout(()=>{acBusy=false},4000)}
 function acctTier(){
   if(!sb)return '';
   if(me)return `<div class="tier"><b>${esc((prof&&prof.nickname)||'순례자')}님${prof&&prof.region?' · '+esc(prof.region):''}</b><p class="note">${esc(me.email||'')}<br>기록 ${S.logs.length}건이 서버에 보관되고 있어요. 다른 휴대폰에서 로그인해도 순례노트가 이어집니다.</p><div class="row"><button class="btn line" data-act="acEdit">내 정보 수정</button><button class="btn line" data-act="acOut">로그아웃</button></div>${isAdmin?'<div class="row"><button class="btn sage" data-act="admin">운영자 화면</button></div>':''}</div>`;
-  return `<div class="tier"><b>가입하면 기록이 안전하게 보관돼요</b><p class="note">가입은 무료이고, 하지 않아도 지금처럼 쓸 수 있어요. 가입하면 휴대폰을 바꾸거나 잃어버려도 순례노트가 이어집니다.</p><div class="row"><button class="btn" data-act="acUp">가입하기</button><button class="btn line" data-act="acIn">로그인</button></div></div>`}
+  return `<div class="tier"><b>가입하면 기록이 안전하게 보관돼요</b><p class="note">가입은 무료이고, 하지 않아도 지금처럼 쓸 수 있어요. 가입하면 휴대폰을 바꾸거나 잃어버려도 순례노트가 이어집니다.</p><div class="row">${kakaoBtn()}<button class="btn${kakaoOn?' line':''}" data-act="acUp">${kakaoOn?'이메일로 가입':'가입하기'}</button><button class="btn line" data-act="acIn">로그인</button></div>${kakaoNote()}</div>`}
 function acctSheet(up){
   if(!sb){toast('인터넷에 연결된 뒤 다시 열어 주세요');return}
   openSheet(`<h2 class="h">${up?'셀라 순례노트 가입':'로그인'}</h2>
+${kakaoOn?`<div class="row">${kakaoBtn()}</div>${kakaoNote()}<p class="note" style="text-align:center;margin:10px 0 2px">또는 이메일로</p>`:''}
 <span class="lbl">이메일</span><input class="inp" id="acEmail" type="email" inputmode="email" autocomplete="email" maxlength="120" placeholder="name@example.com">
 <span class="lbl">비밀번호${up?' (8자 이상)':''}</span><input class="inp" id="acPw" type="password" autocomplete="${up?'new-password':'current-password'}" maxlength="72">
 ${up?`<span class="lbl">별명</span><input class="inp" id="acNick" maxlength="20" placeholder="앱에서 불릴 이름">
@@ -1065,7 +1073,7 @@ function adminDraw(){
 ${list.length?list.map(f=>`<div style="border-top:1px solid var(--line);padding:10px 0"><span class="note">${kst(f.created_at)} · ${esc(f.area)}${f.ver?' · '+esc(f.ver):''}</span><p style="margin:4px 0;white-space:pre-wrap;word-break:break-word">${esc(f.body)}</p>${f.contact?`<span class="note">연락처: ${esc(f.contact)}</span>`:''}</div>`).join(''):'<p class="note">아직 받은 의견이 없어요</p>'}</div>
 <div class="row"><button class="btn" data-act="admin">새로 고침</button><button class="btn line" data-act="member">뒤로</button></div>`)}
 function privacy(){openSheet(`<h2 class="h">개인정보 처리방침</h2>
-<div class="tier"><b>무엇을 받나요</b><p class="note">가입할 때: 이메일, 비밀번호, 별명, 지역(선택).<br>쓰는 동안: 내가 남긴 기록(실천, 은혜 한 줄, 읽은 장, 「발견」 진도 등).<br>의견 보내기: 적은 글, 고른 화면, 연락처(적은 경우), 기기 종류.<br>가입하지 않으면 기록은 이 휴대폰 안에만 있고 서버로 가지 않습니다.</p></div>
+<div class="tier"><b>무엇을 받나요</b><p class="note">가입할 때: 이메일, 비밀번호, 별명, 지역(선택).<br>카카오로 가입할 때: 카카오가 전해 주는 닉네임과 프로필 사진 주소, (동의한 경우) 이메일.<br>쓰는 동안: 내가 남긴 기록(실천, 은혜 한 줄, 읽은 장, 「발견」 진도 등).<br>의견 보내기: 적은 글, 고른 화면, 연락처(적은 경우), 기기 종류.<br>가입하지 않으면 기록은 이 휴대폰 안에만 있고 서버로 가지 않습니다.</p></div>
 <div class="tier"><b>왜 받나요</b><p class="note">로그인하고, 기록을 보관해 다른 기기에서도 순례노트를 이어 보도록 하기 위해서입니다. 광고나 판매에 쓰지 않고 다른 곳에 넘기지 않습니다.</p></div>
 <div class="tier"><b>어디에, 언제까지 두나요</b><p class="note">Supabase(서울 지역 서버)에 보관합니다. 비밀번호는 암호화되어 운영자도 볼 수 없습니다. 기록은 본인만 읽을 수 있게 막아 두었습니다. 탈퇴하면 계정과 서버의 기록을 바로 지웁니다.</p></div>
 <div class="tier"><b>내 권리</b><p class="note">안내 → 내 정보 수정에서 별명과 지역을 고치거나 탈퇴할 수 있습니다. 만 14세 미만은 가입할 수 없습니다. 문의는 안내 → 의견 보내기로 해 주세요.</p></div>
@@ -1173,6 +1181,7 @@ document.addEventListener('click',e=>{
     case 'acBye':acBye();break;
     case 'acDoBye':acDoBye();break;
     case 'privacy':privacy();break;
+    case 'acKakao':acKakao();break;
     case 'admin':adminLoad();break;
     case 'admArea':admArea=d.v;adminDraw();break;
     case 'fbArea':fbArea=d.v;document.querySelectorAll('#fbAreas .chip').forEach(x=>x.classList.toggle('on',x.dataset.v===fbArea));break;
