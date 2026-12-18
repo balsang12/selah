@@ -958,8 +958,21 @@ async function fbSend(){
 /* ---------- 성경 통독: 순서대로, 내 속도대로 ---------- */
 const PLAN_LS='selah.plan',PLANS=[[90,'90일','하루 13장쯤'],[180,'6개월','하루 6~7장'],[365,'1년','하루 3~4장'],[730,'2년','하루 1~2장']];
 const SEQ=[];CNT.forEach((n,b)=>{for(let c=1;c<=n;c++)SEQ.push([b,c])});
-function planGet(){try{const p=JSON.parse(localStorage.getItem(PLAN_LS)||'null');return p&&PLANS.some(x=>x[0]===p.days)&&typeof p.start==='number'?p:null}catch(e){return null}}
-function planSet(p){try{if(p)localStorage.setItem(PLAN_LS,JSON.stringify(p));else localStorage.removeItem(PLAN_LS)}catch(e){}renderPlan()}
+/* 통독 설정과 완독 기록: {days,start,at,hist:[{start,end,days}]}. 로그인하면 서버(profiles.plan)에도 둔다. */
+function planClean(p){if(!p||typeof p!=='object')return{days:null,start:0,at:0,hist:[]};
+  const ok=PLANS.some(x=>x[0]===p.days)&&typeof p.start==='number',hist=(Array.isArray(p.hist)?p.hist:[]).filter(h=>h&&typeof h.start==='number'&&typeof h.end==='number').map(h=>({start:h.start,end:h.end,days:+h.days||0})).slice(-200);
+  return{days:ok?p.days:null,start:ok?p.start:0,at:typeof p.at==='number'?p.at:0,hist}}
+function planAll(){try{return planClean(JSON.parse(localStorage.getItem(PLAN_LS)||'null'))}catch(e){return planClean(null)}}
+function planGet(){const p=planAll();return p.days?p:null}
+function planPush(){if(sb&&me){const d=planAll();sb.from('profiles').update({plan:d}).eq('id',me.id).then(()=>{},()=>{})}}
+function planSave(d){d.at=Date.now();try{localStorage.setItem(PLAN_LS,JSON.stringify(d))}catch(e){}planPush();renderPlan()}
+function planSet(p){const d=planAll();d.days=p?p.days:null;d.start=p?p.start:0;planSave(d)}
+function planMerge(remote){const l=planAll(),r=planClean(remote),m=r.at>l.at?{days:r.days,start:r.start,at:r.at}:{days:l.days,start:l.start,at:l.at},seen=new Set();
+  m.hist=l.hist.concat(r.hist).filter(h=>!seen.has(h.start)&&seen.add(h.start)).sort((a,b)=>a.end-b.end);
+  try{localStorage.setItem(PLAN_LS,JSON.stringify(m))}catch(e){}
+  if(r.at<l.at||m.hist.length!==r.hist.length)planPush();renderPlan()}
+const ymd=t=>{const d=new Date(t);return `${d.getFullYear()}. ${d.getMonth()+1}. ${d.getDate()}.`};
+function planHistHTML(){const h=planAll().hist;return h.length?`<div class="tier"><b>완독 기록 · ${h.length}회</b>${h.map((x,i)=>`<p class="note" style="margin:4px 0">${i+1}독 · ${ymd(x.start)} ~ ${ymd(x.end)} (${Math.max(1,Math.round((x.end-x.start)/864e5))}일)</p>`).join('')}</div>`:''}
 function planState(p){
   const last={};S.logs.forEach(l=>{if(l.type==='READ'&&l.mid&&l.ts>=p.start)last[l.mid]=l.ts});
   const T=SEQ.length,N=p.days,bound=i=>Math.floor(i*T/N),isRead=k=>last['R'+SEQ[k][0]+'-'+SEQ[k][1]]!=null;
@@ -967,24 +980,28 @@ function planState(p){
   let cur=-1,done=0,doneToday=0;const d0=new Date();d0.setHours(0,0,0,0);const t0=d0.getTime();
   for(let i=0;i<N;i++){let all=true,mx=0;for(let k=bound(i);k<bound(i+1);k++){if(!isRead(k)){all=false;break}mx=Math.max(mx,last['R'+SEQ[k][0]+'-'+SEQ[k][1]])}
     if(all){done++;if(mx>=t0)doneToday++}else if(cur<0)cur=i}
-  return{T,N,read,done,doneToday,cur,from:cur<0?0:bound(cur),to:cur<0?0:bound(cur+1),isRead}}
+  let end=0;if(cur<0)for(const k in last)end=Math.max(end,last[k]);
+  return{T,N,read,done,doneToday,cur,end,from:cur<0?0:bound(cur),to:cur<0?0:bound(cur+1),isRead}}
 function planLabel(from,to){const g=[];for(let k=from;k<to;k++){const [b,c]=SEQ[k],x=g[g.length-1];if(x&&x.b===b)x.z=c;else g.push({b,a:c,z:c})}
   return g.map(x=>KO[x.b]+' '+(x.a===x.z?x.a:x.a+'–'+x.z)+(x.b===18?'편':'장')).join(', ')}
 function renderPlan(){
   const el=$('#planCard');if(!el)return;const p=planGet();
   const ico='<div class="cico s" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M32 16C26 11 18 10 8 10v38c10 0 18 1 24 6 6-5 14-6 24-6V10c-10 0-18 1-24 6z" fill="#FBF8F3" stroke="#5C7A67" stroke-width="4" stroke-linejoin="round"/><path d="M32 16v38" stroke="#5C7A67" stroke-width="4"/><path d="m39 29 5 5 9-10" fill="none" stroke="#C96F4A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>';
-  if(!p){el.innerHTML=`<div class="ccard">${ico}<div class="cbody"><span class="cbadge">창세기부터 요한계시록까지</span><b class="ct">성경 통독</b><p>순서대로 읽어 가요. 기간을 고르면 한 번에 읽을 분량을 나눠 드립니다. 며칠 쉬어도 밀리지 않고, 읽던 곳에서 이어집니다.</p><div class="row" id="planPick" style="flex-wrap:wrap">${PLANS.map(x=>`<button class="chip" data-act="planStart" data-n="${x[0]}">${x[1]} · ${x[2]}</button>`).join('')}</div></div></div>`;return}
+  const hn=planAll().hist.length,hb=hn?`<button class="link" data-act="planHist">완독 기록 ${hn}회 보기</button>`:'';
+  if(!p){el.innerHTML=`<div class="ccard">${ico}<div class="cbody"><span class="cbadge">${hn?`지금까지 ${hn}번 완독`:'창세기부터 요한계시록까지'}</span><b class="ct">성경 통독</b><p>순서대로 읽어 가요. 기간을 고르면 한 번에 읽을 분량을 나눠 드립니다. 며칠 쉬어도 밀리지 않고, 읽던 곳에서 이어집니다.</p><div class="row" id="planPick" style="flex-wrap:wrap">${PLANS.map(x=>`<button class="chip" data-act="planStart" data-n="${x[0]}">${x[1]} · ${x[2]}</button>`).join('')}</div>${hb}</div></div>`;return}
   const st=planState(p),pct=Math.floor(st.read/st.T*100);
   const bar=`<div style="align-self:stretch;height:8px;border-radius:4px;background:var(--sub)"><i style="display:block;height:8px;border-radius:4px;background:var(--sage);width:${st.read?Math.max(2,st.read/st.T*100):0}%"></i></div>`;
-  if(st.cur<0){el.innerHTML=`<div class="ccard">${ico}<div class="cbody"><span class="cbadge">1,189장 완독</span><b class="ct">성경을 처음부터 끝까지 읽었어요</b><p>말씀을 끝까지 읽게 하신 주님께 감사해요. 생명의 강이 가득 찼습니다.</p>${bar}<div class="row"><button class="btn sage" data-act="planOpt">다시 통독하기</button></div></div></div>`;return}
+  if(st.cur<0){const all=planAll();if(!all.hist.some(h=>h.start===p.start)){all.hist.push({start:p.start,end:st.end||Date.now(),days:p.days});all.at=Date.now();try{localStorage.setItem(PLAN_LS,JSON.stringify(all))}catch(e){}planPush()}
+    const n=planAll().hist.length;el.innerHTML=`<div class="ccard">${ico}<div class="cbody"><span class="cbadge">1,189장 완독 · ${n}독</span><b class="ct">성경을 처음부터 끝까지 읽었어요</b><p>말씀을 끝까지 읽게 하신 주님께 감사해요. 이 완독은 평생 기록으로 남습니다.</p>${bar}<div class="row"><button class="btn sage" data-act="planOpt">다시 통독하기</button><button class="btn line" data-act="planHist">완독 기록</button></div></div></div>`;return}
   const left=st.N-st.done,fin=new Date(Date.now()+(left-(st.doneToday?0:1))*864e5),finTxt=`${fin.getFullYear()}년 ${fin.getMonth()+1}월 ${fin.getDate()}일`;
   const chips=[];for(let k=st.from;k<st.to;k++){const [b,c]=SEQ[k],r=st.isRead(k);chips.push(`<button class="chip${r?' on':''}" data-act="chap" data-b="${b}" data-c="${c}">${r?'✓ ':''}${KO[b]} ${c}</button>`)}
-  el.innerHTML=`<div class="ccard">${ico}<div class="cbody"><span class="cbadge">통독 ${st.done+1}/${st.N}회 · ${st.read.toLocaleString()}/1,189장 · ${pct}%</span><b class="ct">${st.doneToday?'오늘 분량을 마쳤어요':'이번에 읽을 분량'}</b><p>${st.doneToday?'더 읽고 싶다면 다음 분량이에요: ':''}${planLabel(st.from,st.to)}</p><div class="row" id="planChips" style="flex-wrap:wrap">${chips.join('')}</div>${bar}<p class="note">장을 눌러 읽고 「읽었어요」를 누르면 표시됩니다. 하루 한 번씩 읽으면 ${finTxt}쯤 완독해요.</p><button class="link" data-act="planOpt">통독 설정</button></div></div>`}
+  el.innerHTML=`<div class="ccard">${ico}<div class="cbody"><span class="cbadge">통독 ${st.done+1}/${st.N}회 · ${st.read.toLocaleString()}/1,189장 · ${pct}%</span><b class="ct">${st.doneToday?'오늘 분량을 마쳤어요':'이번에 읽을 분량'}</b><p>${st.doneToday?'더 읽고 싶다면 다음 분량이에요: ':''}${planLabel(st.from,st.to)}</p><div class="row" id="planChips" style="flex-wrap:wrap">${chips.join('')}</div>${bar}<p class="note">장을 눌러 읽고 「읽었어요」를 누르면 표시됩니다. 하루 한 번씩 읽으면 ${finTxt}쯤 완독해요.${hn?` 지금 ${hn+1}독째예요.`:''}</p><div class="row"><button class="link" data-act="planOpt">통독 설정</button>${hb}</div></div></div>`}
+function planHist(){openSheet(`<h2 class="h">평생 통독 기록</h2><p class="note">완독할 때마다 여기에 남습니다. ${me?'로그인되어 있어 서버에도 보관됩니다.':'가입하면 서버에 보관되어 휴대폰을 바꿔도 남습니다.'}</p>${planHistHTML()||'<p>아직 완독 기록이 없어요. 첫 완독을 향해 가 볼까요?</p>'}<div class="tier"><b>지금까지 읽은 장</b><p class="note">한 번이라도 읽은 장 ${readSet().size.toLocaleString()}/1,189장 · 읽기 기록 ${S.logs.filter(l=>l.type==='READ').length.toLocaleString()}번</p></div><button class="btn sage" data-act="closeSheet">닫기</button>`)}
 function planOpt(){const p=planGet();if(!p){renderPlan();return}
   openSheet(`<h2 class="h">통독 설정</h2><span class="lbl">기간 바꾸기</span><p class="note">지금까지 읽은 장은 그대로 두고 남은 분량만 다시 나눕니다.</p><div class="row" id="planPick" style="flex-wrap:wrap">${PLANS.map(x=>`<button class="chip${x[0]===p.days?' on':''}" data-act="planDays" data-n="${x[0]}">${x[1]} · ${x[2]}</button>`).join('')}</div>
-<div class="tier"><b>처음부터 다시</b><p class="note">창세기 1장부터 새로 시작합니다. 순례노트에 쌓인 읽기 기록과 생명의 강은 그대로 남아요.</p><button class="btn line" data-act="planRestart">처음부터 다시 통독</button></div>
-<div class="tier"><b>통독 그만두기</b><p class="note">통독 카드만 처음 상태로 돌아갑니다. 읽은 기록은 지워지지 않아요.</p><button class="btn line" data-act="planStop">그만두기</button></div>
-<button class="btn sage" data-act="closeSheet">닫기</button>`)}
+<div class="tier"><b>처음부터 다시</b><p class="note">창세기 1장부터 새로 시작합니다. 순례노트에 쌓인 읽기 기록과 생명의 강, 완독 기록은 그대로 남아요.</p><button class="btn line" data-act="planRestart">처음부터 다시 통독</button></div>
+<div class="tier"><b>통독 그만두기</b><p class="note">통독 카드만 처음 상태로 돌아갑니다. 읽은 기록과 완독 기록은 지워지지 않아요.</p><button class="btn line" data-act="planStop">그만두기</button></div>
+${planHistHTML()}<button class="btn sage" data-act="closeSheet">닫기</button>`)}
 {const rn=renderNote;renderNote=function(){rn.apply(this,arguments);try{renderPlan()}catch(e){}}}
 window.addEventListener('load',()=>{try{renderPlan()}catch(e){}});
 /* ---------- 계정: 가입, 로그인, 기록 보관 ---------- */
@@ -1004,19 +1021,20 @@ function okLog(x){return x&&typeof x.id==='string'&&typeof x.type==='string'&&ty
 async function acctSync(){
   if(!sb||!me||syncing)return;syncing=true;const uid=me.id;
   try{
-    let r=await sb.from('profiles').select('nickname,region').eq('id',uid).maybeSingle();if(r.error)throw r.error;prof=r.data||null;
+    let r=await sb.from('profiles').select('nickname,region,plan').eq('id',uid).maybeSingle();if(r.error)throw r.error;prof=r.data||null;const rplan=prof?prof.plan:null;
     if(!prof){const md=me.user_metadata||{},nick=String(md.nickname||md.name||md.full_name||'순례자').trim().slice(0,20)||'순례자',region=REGIONS.includes(md.region)?md.region:null;
       r=await sb.from('profiles').upsert({id:uid,nickname:nick,region});if(r.error)throw r.error;prof={nickname:nick,region}}
     sb.rpc('is_admin').then(x=>{isAdmin=x.data===true}).catch(()=>{});
     let remote=[];for(let from=0;;from+=1000){const q=await sb.from('user_logs').select('id,data').order('id').range(from,from+999);if(q.error)throw q.error;remote=remote.concat(q.data||[]);if(!q.data||q.data.length<1000)break}
     let owner=null;try{owner=localStorage.getItem('selah.owner')}catch(e){}
-    if(owner&&owner!==uid)S.logs=[];
+    if(owner&&owner!==uid){S.logs=[];try{localStorage.removeItem(PLAN_LS)}catch(e){}}
     const have=new Set(S.logs.map(l=>l.id)),rset=new Set();let add=0;
     remote.forEach(x=>{rset.add(x.id);const l=x.data;if(okLog(l)&&!have.has(l.id)){have.add(l.id);S.logs.push(l);add++}});
     const up=S.logs.filter(l=>!rset.has(l.id)).map(l=>({user_id:uid,id:l.id,data:l}));
     for(let i=0;i<up.length;i+=200){const w=await sb.from('user_logs').upsert(up.slice(i,i+200));if(w.error)throw w.error}
     S.logs.sort((a,b)=>a.ts-b.ts);lsSave();try{localStorage.setItem('selah.owner',uid)}catch(e){}
     store={base:'',db:{doc:path=>{const id=path.replace(/^\//,'');return{set:l=>sb.from('user_logs').upsert({user_id:uid,id,data:l}).then(x=>{if(x.error)throw x.error}),delete:()=>sb.from('user_logs').delete().eq('user_id',uid).eq('id',id).then(x=>{if(x.error)throw x.error})}}}};
+    planMerge(rplan);
     renderNote();renderAction();toast(add?`서버에서 기록 ${add}건을 불러왔어요`:up.length?`기록 ${up.length}건을 서버에 보관했어요`:'기록이 서버와 같아요')
   }catch(e){toast('기록을 서버와 맞추지 못했어요. 다시 열면 다시 시도합니다')}
   syncing=false}
@@ -1082,7 +1100,7 @@ async function acSave(){if(acBusy||!me)return;const nick=(($('#acNick')||{}).val
   try{const r=await sb.from('profiles').upsert({id:me.id,nickname:nick,region,updated_at:new Date().toISOString()});if(r.error)throw r.error;prof={nickname:nick,region};acBusy=false;member();toast('저장했어요')}catch(e){toast(acErr(e));acLock(false,'저장')}}
 function acOut(){openSheet(`<h2 class="h">로그아웃</h2><p>기록은 서버에 그대로 보관됩니다. 이 휴대폰에 남아 있는 기록은 어떻게 할까요?</p><div class="row"><button class="btn sage" data-act="acOutKeep">이 휴대폰에 남기고 로그아웃</button><button class="btn line" data-act="acOutWipe">이 휴대폰에서 지우고 로그아웃</button></div><p class="note">여럿이 함께 쓰는 휴대폰이라면 지우고 로그아웃하세요.</p><button class="btn line" data-act="member">뒤로</button>`)}
 async function acDoOut(wipe){try{await sb.auth.signOut()}catch(e){}me=null;prof=null;store=null;
-  if(wipe){S.logs=[];lsSave();try{localStorage.removeItem('selah.owner')}catch(e){}renderNote();renderAction()}closeSheet();toast('로그아웃했어요')}
+  if(wipe){S.logs=[];lsSave();try{localStorage.removeItem('selah.owner');localStorage.removeItem(PLAN_LS)}catch(e){}renderPlan();renderNote();renderAction()}closeSheet();toast('로그아웃했어요')}
 function acBye(){openSheet(`<h2 class="h">탈퇴하기</h2><p>계정과 서버에 보관된 기록이 <b>모두 지워지고 되돌릴 수 없어요.</b> 이 휴대폰에 있는 기록은 남습니다.</p><div class="row"><button class="btn" id="acBtn" data-act="acDoBye">탈퇴하고 서버 기록 지우기</button><button class="btn line" data-act="member">취소</button></div>`)}
 async function acDoBye(){if(acBusy||!me)return;acLock(true,'지우는 중…');
   try{const r=await sb.rpc('delete_my_account');if(r.error)throw r.error;try{await sb.auth.signOut({scope:'local'})}catch(e){}me=null;prof=null;store=null;try{localStorage.removeItem('selah.owner')}catch(e){}acBusy=false;closeSheet();toast('탈퇴했어요. 서버의 기록을 지웠습니다')}
@@ -1107,7 +1125,7 @@ function adminDraw(){
 ${list.length?list.map(f=>`<div style="border-top:1px solid var(--line);padding:10px 0"><span class="note">${kst(f.created_at)} · ${esc(f.area)}${f.ver?' · '+esc(f.ver):''}</span><p style="margin:4px 0;white-space:pre-wrap;word-break:break-word">${esc(f.body)}</p>${f.contact?`<span class="note">연락처: ${esc(f.contact)}</span>`:''}</div>`).join(''):'<p class="note">아직 받은 의견이 없어요</p>'}</div>
 <div class="row"><button class="btn" data-act="admin">새로 고침</button><button class="btn line" data-act="member">뒤로</button></div>`)}
 function privacy(){openSheet(`<h2 class="h">개인정보 처리방침</h2>
-<div class="tier"><b>무엇을 받나요</b><p class="note">가입할 때: 이메일, 비밀번호, 별명, 지역(선택).<br>카카오로 가입할 때: 카카오가 전해 주는 닉네임과 프로필 사진 주소, (동의한 경우) 이메일.<br>쓰는 동안: 내가 남긴 기록(실천, 은혜 한 줄, 읽은 장, 「발견」 진도 등).<br>의견 보내기: 적은 글, 고른 화면, 연락처(적은 경우), 기기 종류.<br>가입하지 않으면 기록은 이 휴대폰 안에만 있고 서버로 가지 않습니다.</p></div>
+<div class="tier"><b>무엇을 받나요</b><p class="note">가입할 때: 이메일, 비밀번호, 별명, 지역(선택).<br>카카오로 가입할 때: 카카오가 전해 주는 닉네임과 프로필 사진 주소, (동의한 경우) 이메일.<br>쓰는 동안: 내가 남긴 기록(실천, 은혜 한 줄, 읽은 장, 통독 진도와 완독 기록, 「발견」 진도 등).<br>의견 보내기: 적은 글, 고른 화면, 연락처(적은 경우), 기기 종류.<br>가입하지 않으면 기록은 이 휴대폰 안에만 있고 서버로 가지 않습니다.</p></div>
 <div class="tier"><b>왜 받나요</b><p class="note">로그인하고, 기록을 보관해 다른 기기에서도 순례노트를 이어 보도록 하기 위해서입니다. 광고나 판매에 쓰지 않고 다른 곳에 넘기지 않습니다.</p></div>
 <div class="tier"><b>어디에, 언제까지 두나요</b><p class="note">Supabase(서울 지역 서버)에 보관합니다. 비밀번호는 암호화되어 운영자도 볼 수 없습니다. 기록은 본인만 읽을 수 있게 막아 두었습니다. 탈퇴하면 계정과 서버의 기록을 바로 지웁니다.</p></div>
 <div class="tier"><b>내 권리</b><p class="note">안내 → 내 정보 수정에서 별명과 지역을 고치거나 탈퇴할 수 있습니다. 만 14세 미만은 가입할 수 없습니다. 문의는 안내 → 의견 보내기로 해 주세요.</p></div>
@@ -1210,6 +1228,7 @@ document.addEventListener('click',e=>{
     case 'planRestart':{const pp=planGet();planSet({days:pp?pp.days:365,start:Date.now()});closeSheet();toast('창세기 1장부터 다시 시작해요');break}
     case 'planStop':planSet(null);closeSheet();toast('통독을 멈췄어요. 읽은 기록은 남아 있어요');break;
     case 'planOpt':planOpt();break;
+    case 'planHist':planHist();break;
     case 'acUp':acctSheet(true);break;
     case 'acIn':acctSheet(false);break;
     case 'acDoUp':acDoUp();break;
