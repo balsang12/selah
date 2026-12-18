@@ -38,7 +38,8 @@ body{display:flex;align-items:center;justify-content:center}
 .brand small{font-family:var(--body);font-weight:400;font-size:11px;color:var(--mute);margin-left:6px;letter-spacing:0}
 .top .sp{flex:1}
 .app{padding-top:env(safe-area-inset-top)}
-#fbAreas .chip.on,#admAreas .chip.on{background:var(--terra);border-color:var(--terra);color:#fff}
+#fbAreas .chip.on,#admAreas .chip.on,#planPick .chip.on{background:var(--terra);border-color:var(--terra);color:#fff}
+#planChips .chip.on{background:var(--sage);border-color:var(--sage);color:#fff}#planCard:empty{display:none}
 #fbAreas{margin:6px 0 10px}#fbContact{margin-top:8px}
 .ghost{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 12px;font-size:12.5px;white-space:nowrap;flex:none}
 main{flex:1;overflow-y:auto;min-height:0}
@@ -160,6 +161,7 @@ h2.h{font-family:var(--display);font-size:19px}
 </style>
 <section class="view" id="v-standard">
   <div id="stdTop" style="display:flex;flex-direction:column;gap:10px;align-items:flex-start"></div>
+  <div id="planCard"></div>
   <div class="ccard"><div class="cico s" aria-hidden="true"><svg viewBox="0 0 64 64"><circle cx="27" cy="27" r="17" fill="#FBF8F3" stroke="#5C7A67" stroke-width="4"/><path d="M19 27a8 8 0 0 1 8-8" fill="none" stroke="#9DB58A" stroke-width="3" stroke-linecap="round"/><path d="M40 40l16 16" stroke="#7A5C48" stroke-width="7" stroke-linecap="round"/></svg></div><div class="cbody"><span class="cbadge">66권 31,104절</span><b class="ct">성경 전체 검색</b><p>낱말이나 장절로 찾아보세요.</p><label for="q" class="note" style="position:absolute;left:-9999px">검색어</label><input class="inp" id="q" type="search" style="align-self:stretch" placeholder="평강, 시편 23, 요한복음 3:16 …" autocomplete="off"><div id="qres" style="display:flex;flex-direction:column;gap:6px;align-self:stretch"></div></div></div>
   <div id="stdBody" style="display:flex;flex-direction:column;gap:18px"></div>
 </section>
@@ -935,7 +937,7 @@ ${acctTier()}
 const FB_URL='https://zuvyeojsbpoueinzkukb.supabase.co/rest/v1/feedback',FB_KEY='sb_publishable_ApLwYUZ0ewieZE_qD1Szog_nDwTDFol',FB_AREAS=['찬양','성경','오늘실천','순례노트','기타'];
 let fbArea='기타',fbBusy=false;
 function feedback(){
-  const h=location.hash.slice(1);fbArea={praise:'찬양',bible:'성경',action:'오늘실천',note:'순례노트'}[h]||'기타';let d='';try{d=sessionStorage.getItem('selah.fb')||''}catch(e){}
+  const h=location.hash.slice(1);fbArea={rest:'찬양',standard:'성경',action:'오늘실천',note:'순례노트'}[h]||'기타';let d='';try{d=sessionStorage.getItem('selah.fb')||''}catch(e){}
   openSheet(`<h2 class="h">의견 보내기</h2><p class="note">시험 운영 중인 셀라를 써 보신 느낌을 적어 주세요. 좋았던 점, 불편한 점, 틀린 곳 모두 좋습니다.</p>
 <span class="lbl">어느 화면 이야기인가요?</span><div class="row" id="fbAreas" style="flex-wrap:wrap">${FB_AREAS.map(a=>`<button class="chip${a===fbArea?' on':''}" data-act="fbArea" data-v="${a}">${a}</button>`).join('')}</div>
 <textarea id="fbBody" rows="6" maxlength="2000" placeholder="예) 성경에서 글씨가 작아요. 찬양을 고른 뒤 뒤로 가기가 헷갈려요."></textarea>
@@ -953,6 +955,38 @@ async function fbSend(){
     openSheet(`<h2 class="h">고맙습니다</h2><p>보내 주신 의견을 잘 받았어요. 하나씩 읽고 고쳐 나가겠습니다.</p><div class="row"><button class="btn sage" data-act="closeSheet">닫기</button><button class="btn line" data-act="feedback">하나 더 보내기</button></div>`)}
   catch(e){toast('보내지 못했어요. 잠시 뒤 다시 눌러 주세요');if(btn){btn.disabled=false;btn.textContent='보내기'}}
   fbBusy=false}
+/* ---------- 성경 통독: 순서대로, 내 속도대로 ---------- */
+const PLAN_LS='selah.plan',PLANS=[[90,'90일','하루 13장쯤'],[180,'6개월','하루 6~7장'],[365,'1년','하루 3~4장'],[730,'2년','하루 1~2장']];
+const SEQ=[];CNT.forEach((n,b)=>{for(let c=1;c<=n;c++)SEQ.push([b,c])});
+function planGet(){try{const p=JSON.parse(localStorage.getItem(PLAN_LS)||'null');return p&&PLANS.some(x=>x[0]===p.days)&&typeof p.start==='number'?p:null}catch(e){return null}}
+function planSet(p){try{if(p)localStorage.setItem(PLAN_LS,JSON.stringify(p));else localStorage.removeItem(PLAN_LS)}catch(e){}renderPlan()}
+function planState(p){
+  const last={};S.logs.forEach(l=>{if(l.type==='READ'&&l.mid&&l.ts>=p.start)last[l.mid]=l.ts});
+  const T=SEQ.length,N=p.days,bound=i=>Math.floor(i*T/N),isRead=k=>last['R'+SEQ[k][0]+'-'+SEQ[k][1]]!=null;
+  let read=0;for(let k=0;k<T;k++)if(isRead(k))read++;
+  let cur=-1,done=0,doneToday=0;const d0=new Date();d0.setHours(0,0,0,0);const t0=d0.getTime();
+  for(let i=0;i<N;i++){let all=true,mx=0;for(let k=bound(i);k<bound(i+1);k++){if(!isRead(k)){all=false;break}mx=Math.max(mx,last['R'+SEQ[k][0]+'-'+SEQ[k][1]])}
+    if(all){done++;if(mx>=t0)doneToday++}else if(cur<0)cur=i}
+  return{T,N,read,done,doneToday,cur,from:cur<0?0:bound(cur),to:cur<0?0:bound(cur+1),isRead}}
+function planLabel(from,to){const g=[];for(let k=from;k<to;k++){const [b,c]=SEQ[k],x=g[g.length-1];if(x&&x.b===b)x.z=c;else g.push({b,a:c,z:c})}
+  return g.map(x=>KO[x.b]+' '+(x.a===x.z?x.a:x.a+'–'+x.z)+(x.b===18?'편':'장')).join(', ')}
+function renderPlan(){
+  const el=$('#planCard');if(!el)return;const p=planGet();
+  const ico='<div class="cico s" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M32 16C26 11 18 10 8 10v38c10 0 18 1 24 6 6-5 14-6 24-6V10c-10 0-18 1-24 6z" fill="#FBF8F3" stroke="#5C7A67" stroke-width="4" stroke-linejoin="round"/><path d="M32 16v38" stroke="#5C7A67" stroke-width="4"/><path d="m39 29 5 5 9-10" fill="none" stroke="#C96F4A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>';
+  if(!p){el.innerHTML=`<div class="ccard">${ico}<div class="cbody"><span class="cbadge">창세기부터 요한계시록까지</span><b class="ct">성경 통독</b><p>순서대로 읽어 가요. 기간을 고르면 한 번에 읽을 분량을 나눠 드립니다. 며칠 쉬어도 밀리지 않고, 읽던 곳에서 이어집니다.</p><div class="row" id="planPick" style="flex-wrap:wrap">${PLANS.map(x=>`<button class="chip" data-act="planStart" data-n="${x[0]}">${x[1]} · ${x[2]}</button>`).join('')}</div></div></div>`;return}
+  const st=planState(p),pct=Math.floor(st.read/st.T*100);
+  const bar=`<div style="align-self:stretch;height:8px;border-radius:4px;background:var(--sub)"><i style="display:block;height:8px;border-radius:4px;background:var(--sage);width:${st.read?Math.max(2,st.read/st.T*100):0}%"></i></div>`;
+  if(st.cur<0){el.innerHTML=`<div class="ccard">${ico}<div class="cbody"><span class="cbadge">1,189장 완독</span><b class="ct">성경을 처음부터 끝까지 읽었어요</b><p>말씀을 끝까지 읽게 하신 주님께 감사해요. 생명의 강이 가득 찼습니다.</p>${bar}<div class="row"><button class="btn sage" data-act="planOpt">다시 통독하기</button></div></div></div>`;return}
+  const left=st.N-st.done,fin=new Date(Date.now()+(left-(st.doneToday?0:1))*864e5),finTxt=`${fin.getFullYear()}년 ${fin.getMonth()+1}월 ${fin.getDate()}일`;
+  const chips=[];for(let k=st.from;k<st.to;k++){const [b,c]=SEQ[k],r=st.isRead(k);chips.push(`<button class="chip${r?' on':''}" data-act="chap" data-b="${b}" data-c="${c}">${r?'✓ ':''}${KO[b]} ${c}</button>`)}
+  el.innerHTML=`<div class="ccard">${ico}<div class="cbody"><span class="cbadge">통독 ${st.done+1}/${st.N}회 · ${st.read.toLocaleString()}/1,189장 · ${pct}%</span><b class="ct">${st.doneToday?'오늘 분량을 마쳤어요':'이번에 읽을 분량'}</b><p>${st.doneToday?'더 읽고 싶다면 다음 분량이에요: ':''}${planLabel(st.from,st.to)}</p><div class="row" id="planChips" style="flex-wrap:wrap">${chips.join('')}</div>${bar}<p class="note">장을 눌러 읽고 「읽었어요」를 누르면 표시됩니다. 하루 한 번씩 읽으면 ${finTxt}쯤 완독해요.</p><button class="link" data-act="planOpt">통독 설정</button></div></div>`}
+function planOpt(){const p=planGet();if(!p){renderPlan();return}
+  openSheet(`<h2 class="h">통독 설정</h2><span class="lbl">기간 바꾸기</span><p class="note">지금까지 읽은 장은 그대로 두고 남은 분량만 다시 나눕니다.</p><div class="row" id="planPick" style="flex-wrap:wrap">${PLANS.map(x=>`<button class="chip${x[0]===p.days?' on':''}" data-act="planDays" data-n="${x[0]}">${x[1]} · ${x[2]}</button>`).join('')}</div>
+<div class="tier"><b>처음부터 다시</b><p class="note">창세기 1장부터 새로 시작합니다. 순례노트에 쌓인 읽기 기록과 생명의 강은 그대로 남아요.</p><button class="btn line" data-act="planRestart">처음부터 다시 통독</button></div>
+<div class="tier"><b>통독 그만두기</b><p class="note">통독 카드만 처음 상태로 돌아갑니다. 읽은 기록은 지워지지 않아요.</p><button class="btn line" data-act="planStop">그만두기</button></div>
+<button class="btn sage" data-act="closeSheet">닫기</button>`)}
+{const rn=renderNote;renderNote=function(){rn.apply(this,arguments);try{renderPlan()}catch(e){}}}
+window.addEventListener('load',()=>{try{renderPlan()}catch(e){}});
 /* ---------- 계정: 가입, 로그인, 기록 보관 ---------- */
 const SB_URL='https://zuvyeojsbpoueinzkukb.supabase.co',REGIONS=['서울','부산','대구','인천','광주','대전','울산','세종','경기','강원','충북','충남','전북','전남','경북','경남','제주','해외'];
 let sb=null,me=null,prof=null,acBusy=false,syncing=false,isAdmin=false,adm=null,admArea='전체',kakaoOn=false;
@@ -1171,6 +1205,11 @@ document.addEventListener('click',e=>{
     case 'install':if(installEvt){installEvt.prompt();installEvt=null;closeSheet()}break;
     case 'outside':openOutside();break;
     case 'feedback':feedback();break;
+    case 'planStart':planSet({days:+d.n,start:Date.now()});toast('통독을 시작했어요. 창세기 1장부터예요');break;
+    case 'planDays':{const pp=planGet();if(pp){planSet({days:+d.n,start:pp.start});planOpt()}break}
+    case 'planRestart':{const pp=planGet();planSet({days:pp?pp.days:365,start:Date.now()});closeSheet();toast('창세기 1장부터 다시 시작해요');break}
+    case 'planStop':planSet(null);closeSheet();toast('통독을 멈췄어요. 읽은 기록은 남아 있어요');break;
+    case 'planOpt':planOpt();break;
     case 'acUp':acctSheet(true);break;
     case 'acIn':acctSheet(false);break;
     case 'acDoUp':acDoUp();break;
