@@ -914,7 +914,13 @@ function renderNote(){
   <div class="tl">${tl.length?tl.map(l=>`<div class="e"><span class="dot" style="background:${FRUITS[l.fruit]||'#D9CFC0'}"></span><div><div class="k">${TYPES[l.type]||'기록'}${l.fruit?' · '+esc(l.fruit):''} · ${fmt(l.ts)}</div><div>${esc(l.content)}</div></div>${l.fruit?'<span></span>':`<button class="x" data-act="del" data-id="${esc(l.id)}" aria-label="기록 지우기">×</button>`}</div>`).join(''):'<p class="note" style="padding:10px 0">아직 기록이 없어요. 찬양 탭에서 선곡을 받고 1분 실천을 하나 해 보면 첫 열매가 맺혀요.</p>'}</div></div>`;
 }
 const UA=navigator.userAgent||'',IN_KAKAO=/KAKAOTALK/i.test(UA),IS_IOS=/iPhone|iPad|iPod/i.test(UA),STANDALONE=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
-let installEvt=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e});
+let installEvt=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;const s=document.getElementById('instSlot');if(s)s.innerHTML='<button class="btn" data-act="install">셀라 앱 설치하기</button>'});
+window.addEventListener('appinstalled',()=>{installEvt=null;closeSheet();toast('홈 화면에 셀라가 추가됐어요')});
+/* 카카오톡 안에서 열리면 기본 브라우저로 넘긴다(카카오톡 안에서는 홈 화면 추가가 안 됨). 넘어가지 않으면 화면은 그대로 남는다. */
+function openOutside(){const u=location.href.split('#')[0];
+  if(IN_KAKAO){location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(u);return}
+  if(!IS_IOS)location.href='intent://'+u.replace(/^https?:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;end'}
+if(IN_KAKAO){let tried=false;try{tried=sessionStorage.getItem('selah.out')==='1';sessionStorage.setItem('selah.out','1')}catch(e){}if(!tried)setTimeout(openOutside,300)}
 function member(){openSheet(`<h2 class="h">셀라는 시험 운영 중이에요</h2>
 <div class="tier"><b>누구나, 평생 무료</b><p class="note">찬양, 성경, 오늘실천, 순례노트, 「발견」은 조건 없이 쓸 수 있고, 앞으로도 무료입니다.</p></div>
 <div class="tier"><b>기록은 이 기기에 저장돼요</b><p class="note">지금은 기록을 서버로 보내지 않고 이 휴대폰(브라우저) 안에만 둡니다. 브라우저 기록을 지우거나 기기를 바꾸면 사라질 수 있으니, 가끔 아래 버튼으로 파일로 내보내 두세요. 로그인해서 기기 사이에 이어 보는 기능을 준비하고 있습니다.</p>
@@ -925,14 +931,14 @@ function a2hs(){
   const how=IN_KAKAO?`<p><b>카카오톡 안에서는 홈 화면에 추가할 수 없어요.</b></p><p>${IS_IOS?'화면 오른쪽 아래의 공유(또는 ⋯) 버튼을 누르고 "Safari로 열기"를':'화면 오른쪽 위의 ⋮ 버튼을 누르고 "다른 브라우저로 열기"를'} 고른 뒤, 그 브라우저에서 다시 이 안내를 열어 주세요.</p>`
    :IS_IOS?`<ol><li>사파리 화면 아래 가운데의 <b>공유 버튼</b>(네모에서 화살표가 올라가는 모양)을 누릅니다.</li><li>목록을 내려 <b>"홈 화면에 추가"</b>를 누릅니다.</li><li>오른쪽 위 <b>"추가"</b>를 누르면 셀라 아이콘이 생깁니다.</li></ol><p class="note">크롬 같은 다른 브라우저에서는 메뉴에 이 항목이 없을 수 있어요. 그럴 때는 사파리로 열어 주세요.</p>`
    :`<ol><li>브라우저 오른쪽 위의 <b>⋮ 메뉴</b>를 누릅니다.</li><li><b>"홈 화면에 추가"</b> 또는 <b>"앱 설치"</b>를 누릅니다.</li><li>확인을 누르면 셀라 아이콘이 생깁니다.</li></ol>`;
-  openSheet(`<h2 class="h">홈 화면에 셀라 추가하기</h2><p>아이콘을 만들어 두면 다음부터 앱처럼 한 번에 열 수 있어요.</p>${how}<div class="row">${installEvt?'<button class="btn" data-act="install">지금 설치하기</button>':''}<button class="btn line" data-act="closeSheet">닫기</button></div>`)}
+  openSheet(`<h2 class="h">홈 화면에 셀라 추가하기</h2><p>아이콘을 만들어 두면 다음부터 앱처럼 한 번에 열 수 있어요.</p>${how}<div class="row">${IN_KAKAO?'<button class="btn" data-act="outside">다른 브라우저로 열기</button>':installEvt?'<button class="btn" data-act="install">셀라 앱 설치하기</button>':''}<button class="btn line" data-act="closeSheet">닫기</button></div>`)}
 function firstRun(){
   let seen=false;try{seen=localStorage.getItem('selah.seen')==='1'}catch(e){}
   if(seen||S.logs.length)return;try{localStorage.setItem('selah.seen','1')}catch(e){}
   openSheet(`<h2 class="h">셀라에 오신 것을 환영해요</h2><p>셀라는 잠깐 멈추어 마음을 주님께 두는 시간이에요.</p>
 <ol><li><b>찬양</b> 탭에서 지금 마음을 고르거나 한 줄 적어 보세요.</li><li>그 마음에 맞는 <b>찬양과 말씀, 1분 실천</b>을 받아요.</li><li>실천하고 기록할 때마다 <b>순례노트</b>의 그림이 조금씩 자랍니다. 처음에는 비바람 치는 광야에서 시작해요.</li></ol>
 <p class="note">시험 운영 중이라 부족한 곳이 있어요. 기록은 이 기기에만 저장됩니다.${IN_KAKAO?' 지금은 카카오톡 안에서 열려 있어요. 다른 브라우저로 열면 홈 화면에 추가할 수 있어요.':''}</p>
-<div class="row"><button class="btn sage" data-act="closeSheet">시작하기</button>${STANDALONE?'':'<button class="btn line" data-act="a2hs">홈 화면에 추가하는 법</button>'}</div>`)}
+<div class="row">${STANDALONE?'':IN_KAKAO?'<button class="btn" data-act="outside">다른 브라우저로 열기</button>':`<span id="instSlot">${installEvt?'<button class="btn" data-act="install">셀라 앱 설치하기</button>':''}</span>`}<button class="btn sage" data-act="closeSheet">시작하기</button>${STANDALONE?'':'<button class="btn line" data-act="a2hs">홈 화면에 추가하는 법</button>'}</div>`)}
 function exportData(){
   const extra={};['selah.stk','selah.en','selah.last'].forEach(k=>{try{const v=localStorage.getItem(k);if(v!=null)extra[k]=v}catch(e){}});
   const blob=new Blob([JSON.stringify({app:'selah',v:1,at:new Date().toISOString(),logs:S.logs,extra})],{type:'application/json'});
@@ -1008,6 +1014,7 @@ document.addEventListener('click',e=>{
     case 'member':member();break;
     case 'a2hs':a2hs();break;
     case 'install':if(installEvt){installEvt.prompt();installEvt=null;closeSheet()}break;
+    case 'outside':openOutside();break;
     case 'exportData':exportData();break;
     case 'importData':{const f=$('#impFile');if(f){f.value='';f.click()}break}
     case 'closeSheet':closeSheet();break;
