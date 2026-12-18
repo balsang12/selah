@@ -38,7 +38,7 @@ body{display:flex;align-items:center;justify-content:center}
 .brand small{font-family:var(--body);font-weight:400;font-size:11px;color:var(--mute);margin-left:6px;letter-spacing:0}
 .top .sp{flex:1}
 .app{padding-top:env(safe-area-inset-top)}
-#fbAreas .chip.on{background:var(--terra);border-color:var(--terra);color:#fff}
+#fbAreas .chip.on,#admAreas .chip.on{background:var(--terra);border-color:var(--terra);color:#fff}
 #fbAreas{margin:6px 0 10px}#fbContact{margin-top:8px}
 .ghost{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 12px;font-size:12.5px;white-space:nowrap;flex:none}
 main{flex:1;overflow-y:auto;min-height:0}
@@ -955,13 +955,13 @@ async function fbSend(){
   fbBusy=false}
 /* ---------- 계정: 가입, 로그인, 기록 보관 ---------- */
 const SB_URL='https://zuvyeojsbpoueinzkukb.supabase.co',REGIONS=['서울','부산','대구','인천','광주','대전','울산','세종','경기','강원','충북','충남','전북','전남','경북','경남','제주','해외'];
-let sb=null,me=null,prof=null,acBusy=false,syncing=false;
+let sb=null,me=null,prof=null,acBusy=false,syncing=false,isAdmin=false,adm=null,admArea='전체';
 const here=()=>location.origin+location.pathname;
 function acctInit(){
   if(sb||!window.supabase)return;try{sb=window.supabase.createClient(SB_URL,FB_KEY)}catch(e){sb=null;return}
   sb.auth.onAuthStateChange((ev,sess)=>{const u=(sess&&sess.user)||null,changed=(u&&u.id)!==(me&&me.id);me=u;
     if(ev==='PASSWORD_RECOVERY'){setTimeout(newPwSheet,0);return}
-    if(!u){store=null;prof=null;return}
+    if(!u){store=null;prof=null;isAdmin=false;adm=null;return}
     if(changed)setTimeout(acctSync,0)})}
 window.addEventListener('load',acctInit);
 function okLog(x){return x&&typeof x.id==='string'&&typeof x.type==='string'&&typeof x.ts==='number'}
@@ -971,6 +971,7 @@ async function acctSync(){
     let r=await sb.from('profiles').select('nickname,region').eq('id',uid).maybeSingle();if(r.error)throw r.error;prof=r.data||null;
     if(!prof){const md=me.user_metadata||{},nick=String(md.nickname||md.name||md.full_name||'순례자').trim().slice(0,20)||'순례자',region=REGIONS.includes(md.region)?md.region:null;
       r=await sb.from('profiles').upsert({id:uid,nickname:nick,region});if(r.error)throw r.error;prof={nickname:nick,region}}
+    sb.rpc('is_admin').then(x=>{isAdmin=x.data===true}).catch(()=>{});
     let remote=[];for(let from=0;;from+=1000){const q=await sb.from('user_logs').select('id,data').order('id').range(from,from+999);if(q.error)throw q.error;remote=remote.concat(q.data||[]);if(!q.data||q.data.length<1000)break}
     let owner=null;try{owner=localStorage.getItem('selah.owner')}catch(e){}
     if(owner&&owner!==uid)S.logs=[];
@@ -985,7 +986,7 @@ async function acctSync(){
   syncing=false}
 function acctTier(){
   if(!sb)return '';
-  if(me)return `<div class="tier"><b>${esc((prof&&prof.nickname)||'순례자')}님${prof&&prof.region?' · '+esc(prof.region):''}</b><p class="note">${esc(me.email||'')}<br>기록 ${S.logs.length}건이 서버에 보관되고 있어요. 다른 휴대폰에서 로그인해도 순례노트가 이어집니다.</p><div class="row"><button class="btn line" data-act="acEdit">내 정보 수정</button><button class="btn line" data-act="acOut">로그아웃</button></div></div>`;
+  if(me)return `<div class="tier"><b>${esc((prof&&prof.nickname)||'순례자')}님${prof&&prof.region?' · '+esc(prof.region):''}</b><p class="note">${esc(me.email||'')}<br>기록 ${S.logs.length}건이 서버에 보관되고 있어요. 다른 휴대폰에서 로그인해도 순례노트가 이어집니다.</p><div class="row"><button class="btn line" data-act="acEdit">내 정보 수정</button><button class="btn line" data-act="acOut">로그아웃</button></div>${isAdmin?'<div class="row"><button class="btn sage" data-act="admin">운영자 화면</button></div>':''}</div>`;
   return `<div class="tier"><b>가입하면 기록이 안전하게 보관돼요</b><p class="note">가입은 무료이고, 하지 않아도 지금처럼 쓸 수 있어요. 가입하면 휴대폰을 바꾸거나 잃어버려도 순례노트가 이어집니다.</p><div class="row"><button class="btn" data-act="acUp">가입하기</button><button class="btn line" data-act="acIn">로그인</button></div></div>`}
 function acctSheet(up){
   if(!sb){toast('인터넷에 연결된 뒤 다시 열어 주세요');return}
@@ -1044,6 +1045,25 @@ function acBye(){openSheet(`<h2 class="h">탈퇴하기</h2><p>계정과 서버�
 async function acDoBye(){if(acBusy||!me)return;acLock(true,'지우는 중…');
   try{const r=await sb.rpc('delete_my_account');if(r.error)throw r.error;try{await sb.auth.signOut({scope:'local'})}catch(e){}me=null;prof=null;store=null;try{localStorage.removeItem('selah.owner')}catch(e){}acBusy=false;closeSheet();toast('탈퇴했어요. 서버의 기록을 지웠습니다')}
   catch(e){toast(acErr(e));acLock(false,'탈퇴하고 서버 기록 지우기')}}
+const LOGNAME={ACTION:'1분 실천',OBEY:'순종',NOTE:'은혜 한 줄',SCRAP_WORD:'말씀 담기',SCRAP_SONG:'찬양 담기',PRAY:'중보기도',COMPANION:'전도 기록',MET:'예수님 만남',PRAISE:'찬양 듣기',SHARE:'나눔 실천',STUDY:'「발견」 공부',READ:'성경 읽기'};
+const kst=t=>{try{return new Date(t).toLocaleString('ko-KR',{timeZone:'Asia/Seoul',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false})}catch(e){return ''}};
+async function adminLoad(){
+  if(!sb||!me||!isAdmin)return;openSheet(`<h2 class="h">운영자 화면</h2><p class="note">불러오는 중…</p>`);
+  try{const [a,b]=await Promise.all([sb.rpc('admin_summary'),sb.rpc('admin_feedback',{p_limit:200})]);if(a.error)throw a.error;if(b.error)throw b.error;adm={s:a.data||{},f:b.data||[],at:Date.now()};adminDraw()}
+  catch(e){openSheet(`<h2 class="h">운영자 화면</h2><p>불러오지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.</p><div class="row"><button class="btn" data-act="admin">다시 불러오기</button><button class="btn line" data-act="member">뒤로</button></div>`)}}
+function adminDraw(){
+  if(!adm)return;const s=adm.s,bar=(rows,key,name)=>{const mx=Math.max(1,...rows.map(r=>r.n));return rows.length?rows.map(r=>`<div style="display:flex;align-items:center;gap:8px;font-size:13px;margin:3px 0"><span style="flex:0 0 92px">${esc(name?name(r[key]):r[key])}</span><span style="flex:1;height:8px;border-radius:4px;background:var(--sub)"><i style="display:block;height:8px;border-radius:4px;background:var(--sage);width:${Math.max(3,Math.round(r.n/mx*100))}%"></i></span><b style="flex:0 0 34px;text-align:right">${r.n}</b></div>`).join(''):'<p class="note">아직 없어요</p>'};
+  const areas=['전체','찬양','성경','오늘실천','순례노트','기타'],list=adm.f.filter(f=>admArea==='전체'||f.area===admArea);
+  const stat=(n,l)=>`<div style="flex:1;min-width:0;background:var(--sub);border-radius:12px;padding:10px 8px;text-align:center"><b style="font-size:20px;display:block">${n==null?'-':n}</b><span class="note">${l}</span></div>`;
+  openSheet(`<h2 class="h">운영자 화면</h2><p class="note">${kst(adm.at)} 기준. 개인의 기록 내용은 운영자도 볼 수 없고 건수만 보입니다.</p>
+<div style="display:flex;gap:8px;margin:8px 0">${stat(s.users,'가입자')}${stat(s.users_7d,'최근 7일 가입')}${stat(s.active_7d,'최근 7일 기록한 사람')}</div>
+<div style="display:flex;gap:8px;margin:8px 0">${stat(s.logs,'보관된 기록')}${stat(s.feedback,'받은 의견')}${stat(s.feedback_7d,'최근 7일 의견')}</div>
+<div class="tier"><b>지역별 가입자</b>${bar(s.by_region||[],'region')}</div>
+<div class="tier"><b>날짜별 가입 (최근 14일)</b>${bar(s.by_day||[],'day')}</div>
+<div class="tier"><b>기록 종류별 건수</b>${bar(s.by_type||[],'type',t=>LOGNAME[t]||t)}</div>
+<div class="tier"><b>받은 의견 ${list.length}건</b><div class="row" id="admAreas" style="flex-wrap:wrap;margin:6px 0 8px">${areas.map(a=>`<button class="chip${a===admArea?' on':''}" data-act="admArea" data-v="${a}">${a}</button>`).join('')}</div>
+${list.length?list.map(f=>`<div style="border-top:1px solid var(--line);padding:10px 0"><span class="note">${kst(f.created_at)} · ${esc(f.area)}${f.ver?' · '+esc(f.ver):''}</span><p style="margin:4px 0;white-space:pre-wrap;word-break:break-word">${esc(f.body)}</p>${f.contact?`<span class="note">연락처: ${esc(f.contact)}</span>`:''}</div>`).join(''):'<p class="note">아직 받은 의견이 없어요</p>'}</div>
+<div class="row"><button class="btn" data-act="admin">새로 고침</button><button class="btn line" data-act="member">뒤로</button></div>`)}
 function privacy(){openSheet(`<h2 class="h">개인정보 처리방침</h2>
 <div class="tier"><b>무엇을 받나요</b><p class="note">가입할 때: 이메일, 비밀번호, 별명, 지역(선택).<br>쓰는 동안: 내가 남긴 기록(실천, 은혜 한 줄, 읽은 장, 「발견」 진도 등).<br>의견 보내기: 적은 글, 고른 화면, 연락처(적은 경우), 기기 종류.<br>가입하지 않으면 기록은 이 휴대폰 안에만 있고 서버로 가지 않습니다.</p></div>
 <div class="tier"><b>왜 받나요</b><p class="note">로그인하고, 기록을 보관해 다른 기기에서도 순례노트를 이어 보도록 하기 위해서입니다. 광고나 판매에 쓰지 않고 다른 곳에 넘기지 않습니다.</p></div>
@@ -1153,6 +1173,8 @@ document.addEventListener('click',e=>{
     case 'acBye':acBye();break;
     case 'acDoBye':acDoBye();break;
     case 'privacy':privacy();break;
+    case 'admin':adminLoad();break;
+    case 'admArea':admArea=d.v;adminDraw();break;
     case 'fbArea':fbArea=d.v;document.querySelectorAll('#fbAreas .chip').forEach(x=>x.classList.toggle('on',x.dataset.v===fbArea));break;
     case 'fbSend':fbSend();break;
     case 'exportData':exportData();break;
