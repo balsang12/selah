@@ -633,11 +633,12 @@ async function fillOrig(my){
     el.innerHTML=v.split(' ').map(t=>{const k=t.lastIndexOf('|'),w=t.slice(0,k),n=t.slice(k+1),p=P==='H'?hgHebrew(w,n):hgGreek(w),in2=`<span class="oo">${esc(w)}</span><span class="op" lang="ko">${esc(p)||'&nbsp;'}</span><span class="og" lang="${/[가-힣]/.test(g[n]||'')?'ko':'en'}">${esc(g[n]||'')||'&nbsp;'}</span>`;
       return n?`<button class="ow2" data-act="word" data-s="${P}${esc(n)}">${in2}</button>`:`<span class="ow2">${in2}</span>`}).join(' ')});
 }
-function enVer(){let v='bsb';try{v=localStorage.getItem('selah.en')||'bsb'}catch(e){}return v==='kjv'?'kjv':'bsb'}
+const ENPATH={bsb:'bsb/',web:'web/',asv:'asv/',kjv:'en/'};
+function enVer(){let v='bsb';try{v=localStorage.getItem('selah.en')||'bsb'}catch(e){}return ENPATH[v]?v:'bsb'}
 async function fillEn(my){
   const on=$('#enT').checked;$('#rBody').classList.toggle('showe',on);if(!on)return;const b=R.b,c=R.c;
   const ver=enVer(),key=ver+b;
-  try{if(!EC[key])EC[key]=await getJSON((ver==='kjv'?'en/':'bsb/')+String(b+1).padStart(2,'0')+'.json')}catch(e){if(my===rq)toast('영어 본문을 불러오지 못했어요');return}
+  try{if(!EC[key])EC[key]=await getJSON(ENPATH[ver]+String(b+1).padStart(2,'0')+'.json')}catch(e){if(my===rq)toast('영어 본문을 불러오지 못했어요');return}
   if(my!==rq||ver!==enVer())return;const ch=EC[key][c-1]||[];
   document.querySelectorAll('#rBody [data-act=enVer]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===ver));
   document.querySelectorAll('#rBody .en').forEach(el=>{if(el.dataset.ver===ver)return;el.dataset.ver=ver;el.textContent=ch[+el.dataset.n-1]||''});
@@ -669,10 +670,10 @@ async function openChapter(b,c,hs,he,vid){
   const pv=c>1?[b,c-1]:b>0?[b-1,CNT[b-1]]:null,nx=c<CNT[b]?[b,c+1]:b<65?[b+1,1]:null;
   const nb=(x,l)=>x?`<button class="btn line" data-act="chap" data-b="${x[0]}" data-c="${x[1]}">${l?'‹ ':''}${chName(x[0],x[1])}${l?'':' ›'}</button>`:'<span></span>';
   const nav=`<div class="row" style="justify-content:space-between">${nb(pv,1)}${nb(nx,0)}</div>`;
-  body.innerHTML=nav+`<div class="row enpick"><span class="lbl">영어 번역</span><button class="chip" data-act="enVer" data-v="bsb" aria-pressed="false">현대 영어 BSB</button><button class="chip" data-act="enVer" data-v="kjv" aria-pressed="false">옛 영어 KJV</button></div>`+vs.map((ko,i)=>{const n=i+1,x=om[n];let t=esc(ko);
+  body.innerHTML=nav+`<div class="row enpick"><span class="lbl">영어 번역</span><button class="chip" data-act="enVer" data-v="bsb" aria-pressed="false">현대 영어 BSB</button><button class="chip" data-act="enVer" data-v="web" aria-pressed="false">현대 영어 WEB</button><button class="chip" data-act="enVer" data-v="asv" aria-pressed="false">옛 영어 ASV</button><button class="chip" data-act="enVer" data-v="kjv" aria-pressed="false">옛 영어 KJV</button></div>`+vs.map((ko,i)=>{const n=i+1,x=om[n];let t=esc(ko);
     if(x)x[3].forEach(([w,sid])=>{t=t.replace(esc(w),`<button class="w" data-act="word" data-s="${sid}">${esc(w)}</button>`)});
     return `<div data-v="${n}"><p class="vv${hs&&n>=hs&&n<=he?' hl':''}"><sup>${n}</sup>${t}</p><p class="en" lang="en" data-n="${n}"></p><p class="orig" lang="${b<39?'he':'el'}" data-n="${n}"></p></div>`}).join('')
-    +`<p class="note">영어를 켜면 절마다 영어 본문이 함께 나오고, 현대 영어(BSB)와 옛 영어(KJV) 가운데 고를 수 있어요. 원어를 켜면 ${b<39?'히브리어':'헬라어'} 낱말마다 한글 발음과 짧은 뜻이 붙고, 낱말을 누르면 한국어 뜻과 스트롱 사전이 열려요. 한글 발음은 규칙으로 옮긴 근사값입니다. 주석을 켜면 단락마다 매튜 헨리 간추린 주석이 나옵니다. <button class="link" data-act="sources">자료 출처</button></p>`+`<button class="btn sage" data-act="readDone" data-b="${b}" data-c="${c}" ${readToday(b,c)?'disabled':''}>${readToday(b,c)?'오늘 읽었어요 · 기록됨':`${chName(b,c)}을 읽었어요`}</button>`+nav;
+    +`<p class="note">영어를 켜면 절마다 영어 본문이 함께 나오고, 현대 영어(BSB, WEB)와 옛 영어(ASV, KJV) 가운데 고를 수 있어요. 원어를 켜면 ${b<39?'히브리어':'헬라어'} 낱말마다 한글 발음과 짧은 뜻이 붙고, 낱말을 누르면 한국어 뜻과 스트롱 사전이 열려요. 한글 발음은 규칙으로 옮긴 근사값입니다. 주석을 켜면 단락마다 매튜 헨리 간추린 주석이 나옵니다. <button class="link" data-act="sources">자료 출처</button></p>`+`<button class="btn sage" data-act="readDone" data-b="${b}" data-c="${c}" ${readToday(b,c)?'disabled':''}>${readToday(b,c)?'오늘 읽었어요 · 기록됨':`${chName(b,c)}을 읽었어요`}</button>`+nav;
   R.b=b;R.c=c;try{localStorage.setItem('selah.last',JSON.stringify({b,c}))}catch(e){}
   await fillEn(my);if(my!==rq)return;await fillOrig(my);if(my!==rq)return;await fillComm(my);if(my!==rq)return;
   const h=body.querySelector('.hl');if(h)h.scrollIntoView({block:'center'});else body.scrollTop=0;
@@ -767,7 +768,7 @@ async function openWord(sid){
 }
 function sources(){openSheet(`<h2 class="h">자료 출처</h2>
 <div class="tier"><b>한글 본문</b><p class="note">개역성경 공개 데이터 KorRV (scrollmapper/bible_databases)</p></div>
-<div class="tier"><b>영어 본문</b><p class="note">현대 영어는 Berean Standard Bible (BSB). 2023년에 퍼블릭 도메인으로 공개된 번역입니다. 옛 영어는 King James Version (1769 판). 둘 다 scrollmapper/bible_databases 자료입니다.</p></div>
+<div class="tier"><b>영어 본문</b><p class="note">현대 영어는 Berean Standard Bible (BSB). 2023년에 퍼블릭 도메인으로 공개된 번역입니다. World English Bible (WEB)도 퍼블릭 도메인인 현대 영어 번역입니다. 옛 영어는 King James Version (1769 판)과 American Standard Version (1901). BSB, KJV, ASV는 scrollmapper/bible_databases, WEB은 TehShrike/world-english-bible 자료입니다. WEB은 일부 사본에 없는 절(예: 누가복음 17:36)을 본문에 싣지 않아 그 절이 비어 보입니다.</p></div>
 <div class="tier"><b>구약 히브리어</b><p class="note">Open Scriptures Hebrew Bible. Westminster Leningrad Codex 본문에 스트롱 번호를 붙인 자료이며 CC BY 4.0입니다. 읽기 쉽도록 낭독 부호는 빼고 모음 부호만 남겼습니다. 절 구분은 한글 성경에 맞췄습니다.</p></div>
 <div class="tier"><b>신약 헬라어</b><p class="note">Robinson-Pierpont 비잔틴 본문 (2018 판, 2023 수정). 스트롱 번호 포함, 퍼블릭 도메인.</p></div>
 <div class="tier"><b>원어 사전</b><p class="note">James Strong의 히브리어·헬라어 사전 (1890, 1894). Open Scriptures JSON 판, CC BY-SA. 뜻풀이는 영어 원문입니다. 낱말의 한국어 뜻은 자주 나오는 약 790개(히브리어 386개, 헬라어 401개)를 직접 옮겨 담았고, 나머지는 사전의 영어 뜻으로 나옵니다. 원어 해설에는 AI를 쓰지 않습니다. 한글 발음은 원문 철자를 규칙으로 옮긴 근사값입니다.</p></div>
