@@ -1080,8 +1080,12 @@ function privacy(){openSheet(`<h2 class="h">개인정보 처리방침</h2>
 <p class="note">운영: 셀라 순례노트 · 시행일 2026년 12월 18일</p><button class="btn line" data-act="${me?'acEdit':'member'}">뒤로</button>`)}
 function a2hs(){
   const how=IN_KAKAO?`<p><b>카카오톡 안에서는 홈 화면에 추가할 수 없어요.</b></p><p>${IS_IOS?'화면 오른쪽 아래의 공유(또는 ⋯) 버튼을 누르고 "Safari로 열기"를':'화면 오른쪽 위의 ⋮ 버튼을 누르고 "다른 브라우저로 열기"를'} 고른 뒤, 그 브라우저에서 다시 이 안내를 열어 주세요.</p>`
+   :IS_IOS&&/CriOS|FxiOS|EdgiOS/i.test(UA)?`<ol><li>주소창 오른쪽의 <b>공유 버튼</b>(네모에서 화살표가 올라가는 모양)을 누릅니다.</li><li>목록을 내려 <b>"홈 화면에 추가"</b>를 누릅니다.</li><li>"추가"를 누르면 셀라 아이콘이 생깁니다.</li></ol><p class="note">항목이 안 보이면 사파리로 열어 주세요.</p>`
    :IS_IOS?`<ol><li>사파리 화면 아래 가운데의 <b>공유 버튼</b>(네모에서 화살표가 올라가는 모양)을 누릅니다.</li><li>목록을 내려 <b>"홈 화면에 추가"</b>를 누릅니다.</li><li>오른쪽 위 <b>"추가"</b>를 누르면 셀라 아이콘이 생깁니다.</li></ol><p class="note">크롬 같은 다른 브라우저에서는 메뉴에 이 항목이 없을 수 있어요. 그럴 때는 사파리로 열어 주세요.</p>`
-   :`<ol><li>브라우저 오른쪽 위의 <b>⋮ 메뉴</b>를 누릅니다.</li><li><b>"홈 화면에 추가"</b> 또는 <b>"앱 설치"</b>를 누릅니다.</li><li>확인을 누르면 셀라 아이콘이 생깁니다.</li></ol>`;
+   :/SamsungBrowser/i.test(UA)?`<ol><li>화면 <b>아래 오른쪽의 ≡(줄 세 개) 메뉴</b>를 누릅니다.</li><li><b>"현재 페이지 추가"</b>를 누르고 <b>"홈 화면"</b>을 고릅니다.</li><li>"추가"를 누르면 셀라 아이콘이 생깁니다.</li></ol><p class="note">삼성 인터넷으로 보고 계세요. 메뉴가 안 보이면 화면을 살짝 내려 아래 도구 막대를 띄워 주세요.</p>`
+   :/NAVER\(inapp|DaumApps|Whale|Line\//i.test(UA)?`<p><b>지금 쓰는 앱 안에서는 홈 화면에 추가하기 어려워요.</b></p><p>아래 버튼을 눌러 크롬으로 연 뒤, 크롬에서 다시 이 안내를 열어 주세요.</p><button class="btn" data-act="outside">다른 브라우저로 열기</button>`
+   :!/Mobi|Android/i.test(UA)?`<ol><li>주소창 오른쪽 끝의 <b>설치 아이콘</b>(모니터에 화살표 모양)을 누릅니다.</li><li>아이콘이 없으면 오른쪽 위 <b>⋮ 메뉴 → "전송, 저장, 공유" → "페이지를 앱으로 설치"</b>를 누릅니다.</li><li>"설치"를 누르면 바탕 화면에 셀라가 생깁니다.</li></ol><p class="note">컴퓨터로 보고 계세요. 휴대폰 홈 화면에 넣으려면 휴대폰에서 이 주소를 열어 주세요.</p>`
+   :`<ol><li>크롬 <b>오른쪽 위의 ⋮ 메뉴</b>를 누릅니다.</li><li>메뉴를 아래로 내려 <b>"홈 화면에 추가"</b>를 누릅니다. 그다음 <b>"설치"</b>를 고릅니다.</li><li>확인을 누르면 셀라 아이콘이 생깁니다.</li></ol><p class="note">메뉴에 "홈 화면에 추가"가 없고 <b>"셀라 열기"</b>나 "앱 열기"가 보이면 이미 설치된 것입니다. 홈 화면이나 앱 서랍에서 "셀라"를 찾아보세요.</p>`;
   openSheet(`<h2 class="h">홈 화면에 셀라 추가하기</h2><p>아이콘을 만들어 두면 다음부터 앱처럼 한 번에 열 수 있어요.</p>${how}<div class="row">${IN_KAKAO?'<button class="btn" data-act="outside">다른 브라우저로 열기</button>':installEvt?'<button class="btn" data-act="install">셀라 앱 설치하기</button>':''}<button class="btn line" data-act="closeSheet">닫기</button></div>`)}
 function firstRun(){
   let seen=false;try{seen=localStorage.getItem('selah.seen')==='1'}catch(e){}
