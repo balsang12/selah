@@ -214,13 +214,17 @@ button.ow2:hover{background:#E8EFE9}
 .tier b{font-family:var(--display);font-size:16px}
 .toast{position:absolute;left:50%;bottom:76px;transform:translate(-50%,12px);background:var(--ink);color:#fff;padding:9px 16px;border-radius:999px;font-size:13.5px;opacity:0;transition:.25s;pointer-events:none;z-index:12;white-space:nowrap;max-width:92%}
 .toast.on{opacity:1;transform:translate(-50%,0)}
+#reader .bar{flex-wrap:wrap;row-gap:8px}
+#rTitle{white-space:nowrap;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+#rVer{font-size:12px;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:2px 8px;white-space:nowrap;flex:none}
+#reader .bar>.row{margin-left:auto;flex:none}
 </style>
 <div class="ov" id="study">
   <div class="bar"><button class="ghost" data-act="studyBack">← 돌아가기</button><b id="sTitle" style="cursor:default"></b></div>
   <div class="body" id="sBody"></div>
 </div>
 <div class="ov" id="reader">
-  <div class="bar"><button class="ghost" data-act="closeReader" aria-label="돌아가기">← 뒤로</button><b id="rTitle" data-act="books" role="button" tabindex="0" title="다른 책과 장 고르기"></b>
+  <div class="bar"><button class="ghost" data-act="closeReader" aria-label="돌아가기">← 뒤로</button><b id="rTitle" data-act="books" role="button" tabindex="0" title="다른 책과 장 고르기"></b><span id="rVer">개역한글</span>
     <span class="row" style="margin-left:auto;gap:9px;flex-wrap:nowrap"><label class="sw" for="enT"><input type="checkbox" id="enT">영어</label><label class="sw" for="origT"><input type="checkbox" id="origT">원어</label><label class="sw" for="commT"><input type="checkbox" id="commT">주석</label></span></div>
   <div class="body" id="rBody"></div>
 </div>
