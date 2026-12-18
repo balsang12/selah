@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>셀라 Selah</title>
+<title>셀라 순례노트</title>
 <meta name="description" content="셀라(Selah). 지금 마음에서 시작해 찬양과 말씀, 1분 실천으로 이어지고, 삶의 기록으로 순례노트 그림이 자라는 신앙 루틴.">
 <meta name="theme-color" content="#FBF8F3">
 <link rel="manifest" href="manifest.webmanifest">
@@ -50,7 +50,7 @@ main{flex:1;overflow-y:auto;min-height:0}
 </style>
 <div class="app" id="app">
 <header class="top">
-  <span class="brand">셀라<i>,</i><small>Selah · 시험 운영</small></span>
+  <span class="brand">셀라<i>,</i><small>순례노트 · 시험 운영</small></span>
   <span class="sp"></span>
   <button class="ghost" data-act="member">안내</button>
 </header>
@@ -923,7 +923,7 @@ function openOutside(){const u=location.href.split('#')[0];
   if(IN_KAKAO){location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(u);return}
   if(!IS_IOS)location.href='intent://'+u.replace(/^https?:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;end'}
 if(IN_KAKAO){let tried=false;try{tried=sessionStorage.getItem('selah.out')==='1';sessionStorage.setItem('selah.out','1')}catch(e){}if(!tried)setTimeout(openOutside,300)}
-function member(){openSheet(`<h2 class="h">셀라는 시험 운영 중이에요</h2>
+function member(){openSheet(`<h2 class="h">셀라 순례노트는 시험 운영 중이에요</h2>
 <div class="tier"><b>누구나, 평생 무료</b><p class="note">찬양, 성경, 오늘실천, 순례노트, 「발견」은 조건 없이 쓸 수 있고, 앞으로도 무료입니다.</p></div>
 <div class="tier"><b>기록은 이 기기에 저장돼요</b><p class="note">지금은 기록을 서버로 보내지 않고 이 휴대폰(브라우저) 안에만 둡니다. 브라우저 기록을 지우거나 기기를 바꾸면 사라질 수 있으니, 가끔 아래 버튼으로 파일로 내보내 두세요. 로그인해서 기기 사이에 이어 보는 기능을 준비하고 있습니다.</p>
 <div class="row"><button class="btn sage" data-act="exportData">기록 내보내기</button><button class="btn line" data-act="importData">기록 가져오기</button></div><input type="file" id="impFile" accept="application/json,.json" hidden></div>
@@ -959,7 +959,7 @@ function a2hs(){
 function firstRun(){
   let seen=false;try{seen=localStorage.getItem('selah.seen')==='1'}catch(e){}
   if(seen||S.logs.length)return;try{localStorage.setItem('selah.seen','1')}catch(e){}
-  openSheet(`<h2 class="h">셀라에 오신 것을 환영해요</h2><p>셀라는 잠깐 멈추어 마음을 주님께 두는 시간이에요.</p>
+  openSheet(`<h2 class="h">셀라 순례노트에 오신 것을 환영해요</h2><p>셀라는 잠깐 멈추어 마음을 주님께 두는 시간이에요.</p>
 <ol><li><b>찬양</b> 탭에서 지금 마음을 고르거나 한 줄 적어 보세요.</li><li>그 마음에 맞는 <b>찬양과 말씀, 1분 실천</b>을 받아요.</li><li>실천하고 기록할 때마다 <b>순례노트</b>의 그림이 조금씩 자랍니다. 처음에는 비바람 치는 광야에서 시작해요.</li></ol>
 <p class="note">시험 운영 중이라 부족한 곳이 있어요. 기록은 이 기기에만 저장됩니다.${IN_KAKAO?' 지금은 카카오톡 안에서 열려 있어요. 다른 브라우저로 열면 홈 화면에 추가할 수 있어요.':''}</p>
 <div class="row">${STANDALONE?'':IN_KAKAO?'<button class="btn" data-act="outside">다른 브라우저로 열기</button>':`<span id="instSlot">${installEvt?'<button class="btn" data-act="install">셀라 앱 설치하기</button>':''}</span>`}<button class="btn sage" data-act="closeSheet">시작하기</button>${STANDALONE?'':'<button class="btn line" data-act="a2hs">홈 화면에 추가하는 법</button>'}</div>`)}
