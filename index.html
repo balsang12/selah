@@ -12,6 +12,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="셀라">
+<script defer src="vendor/supabase.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=IBM+Plex+Sans+KR:wght@400;500;600&family=Frank+Ruhl+Libre:wght@400;500&family=Noto+Serif:wght@400&display=swap" rel="stylesheet">
 <style>
@@ -924,6 +925,7 @@ function openOutside(){const u=location.href.split('#')[0];
   if(!IS_IOS)location.href='intent://'+u.replace(/^https?:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;end'}
 if(IN_KAKAO){let tried=false;try{tried=sessionStorage.getItem('selah.out')==='1';sessionStorage.setItem('selah.out','1')}catch(e){}if(!tried)setTimeout(openOutside,300)}
 function member(){openSheet(`<h2 class="h">셀라 순례노트는 시험 운영 중이에요</h2>
+${acctTier()}
 <div class="tier"><b>누구나, 평생 무료</b><p class="note">찬양, 성경, 오늘실천, 순례노트, 「발견」은 조건 없이 쓸 수 있고, 앞으로도 무료입니다.</p></div>
 <div class="tier"><b>기록은 이 기기에 저장돼요</b><p class="note">지금은 기록을 서버로 보내지 않고 이 휴대폰(브라우저) 안에만 둡니다. 브라우저 기록을 지우거나 기기를 바꾸면 사라질 수 있으니, 가끔 아래 버튼으로 파일로 내보내 두세요. 로그인해서 기기 사이에 이어 보는 기능을 준비하고 있습니다.</p>
 <div class="row"><button class="btn sage" data-act="exportData">기록 내보내기</button><button class="btn line" data-act="importData">기록 가져오기</button></div><input type="file" id="impFile" accept="application/json,.json" hidden></div>
@@ -951,6 +953,103 @@ async function fbSend(){
     openSheet(`<h2 class="h">고맙습니다</h2><p>보내 주신 의견을 잘 받았어요. 하나씩 읽고 고쳐 나가겠습니다.</p><div class="row"><button class="btn sage" data-act="closeSheet">닫기</button><button class="btn line" data-act="feedback">하나 더 보내기</button></div>`)}
   catch(e){toast('보내지 못했어요. 잠시 뒤 다시 눌러 주세요');if(btn){btn.disabled=false;btn.textContent='보내기'}}
   fbBusy=false}
+/* ---------- 계정: 가입, 로그인, 기록 보관 ---------- */
+const SB_URL='https://zuvyeojsbpoueinzkukb.supabase.co',REGIONS=['서울','부산','대구','인천','광주','대전','울산','세종','경기','강원','충북','충남','전북','전남','경북','경남','제주','해외'];
+let sb=null,me=null,prof=null,acBusy=false,syncing=false;
+const here=()=>location.origin+location.pathname;
+function acctInit(){
+  if(sb||!window.supabase)return;try{sb=window.supabase.createClient(SB_URL,FB_KEY)}catch(e){sb=null;return}
+  sb.auth.onAuthStateChange((ev,sess)=>{const u=(sess&&sess.user)||null,changed=(u&&u.id)!==(me&&me.id);me=u;
+    if(ev==='PASSWORD_RECOVERY'){setTimeout(newPwSheet,0);return}
+    if(!u){store=null;prof=null;return}
+    if(changed)setTimeout(acctSync,0)})}
+window.addEventListener('load',acctInit);
+function okLog(x){return x&&typeof x.id==='string'&&typeof x.type==='string'&&typeof x.ts==='number'}
+async function acctSync(){
+  if(!sb||!me||syncing)return;syncing=true;const uid=me.id;
+  try{
+    let r=await sb.from('profiles').select('nickname,region').eq('id',uid).maybeSingle();if(r.error)throw r.error;prof=r.data||null;
+    if(!prof){const md=me.user_metadata||{},nick=String(md.nickname||md.name||md.full_name||'순례자').trim().slice(0,20)||'순례자',region=REGIONS.includes(md.region)?md.region:null;
+      r=await sb.from('profiles').upsert({id:uid,nickname:nick,region});if(r.error)throw r.error;prof={nickname:nick,region}}
+    let remote=[];for(let from=0;;from+=1000){const q=await sb.from('user_logs').select('id,data').order('id').range(from,from+999);if(q.error)throw q.error;remote=remote.concat(q.data||[]);if(!q.data||q.data.length<1000)break}
+    let owner=null;try{owner=localStorage.getItem('selah.owner')}catch(e){}
+    if(owner&&owner!==uid)S.logs=[];
+    const have=new Set(S.logs.map(l=>l.id)),rset=new Set();let add=0;
+    remote.forEach(x=>{rset.add(x.id);const l=x.data;if(okLog(l)&&!have.has(l.id)){have.add(l.id);S.logs.push(l);add++}});
+    const up=S.logs.filter(l=>!rset.has(l.id)).map(l=>({user_id:uid,id:l.id,data:l}));
+    for(let i=0;i<up.length;i+=200){const w=await sb.from('user_logs').upsert(up.slice(i,i+200));if(w.error)throw w.error}
+    S.logs.sort((a,b)=>a.ts-b.ts);lsSave();try{localStorage.setItem('selah.owner',uid)}catch(e){}
+    store={base:'',db:{doc:path=>{const id=path.replace(/^\//,'');return{set:l=>sb.from('user_logs').upsert({user_id:uid,id,data:l}).then(x=>{if(x.error)throw x.error}),delete:()=>sb.from('user_logs').delete().eq('user_id',uid).eq('id',id).then(x=>{if(x.error)throw x.error})}}}};
+    renderNote();renderAction();toast(add?`서버에서 기록 ${add}건을 불러왔어요`:up.length?`기록 ${up.length}건을 서버에 보관했어요`:'기록이 서버와 같아요')
+  }catch(e){toast('기록을 서버와 맞추지 못했어요. 다시 열면 다시 시도합니다')}
+  syncing=false}
+function acctTier(){
+  if(!sb)return '';
+  if(me)return `<div class="tier"><b>${esc((prof&&prof.nickname)||'순례자')}님${prof&&prof.region?' · '+esc(prof.region):''}</b><p class="note">${esc(me.email||'')}<br>기록 ${S.logs.length}건이 서버에 보관되고 있어요. 다른 휴대폰에서 로그인해도 순례노트가 이어집니다.</p><div class="row"><button class="btn line" data-act="acEdit">내 정보 수정</button><button class="btn line" data-act="acOut">로그아웃</button></div></div>`;
+  return `<div class="tier"><b>가입하면 기록이 안전하게 보관돼요</b><p class="note">가입은 무료이고, 하지 않아도 지금처럼 쓸 수 있어요. 가입하면 휴대폰을 바꾸거나 잃어버려도 순례노트가 이어집니다.</p><div class="row"><button class="btn" data-act="acUp">가입하기</button><button class="btn line" data-act="acIn">로그인</button></div></div>`}
+function acctSheet(up){
+  if(!sb){toast('인터넷에 연결된 뒤 다시 열어 주세요');return}
+  openSheet(`<h2 class="h">${up?'셀라 순례노트 가입':'로그인'}</h2>
+<span class="lbl">이메일</span><input class="inp" id="acEmail" type="email" inputmode="email" autocomplete="email" maxlength="120" placeholder="name@example.com">
+<span class="lbl">비밀번호${up?' (8자 이상)':''}</span><input class="inp" id="acPw" type="password" autocomplete="${up?'new-password':'current-password'}" maxlength="72">
+${up?`<span class="lbl">별명</span><input class="inp" id="acNick" maxlength="20" placeholder="앱에서 불릴 이름">
+<span class="lbl">지역 (선택)</span><select class="inp" id="acRegion"><option value="">고르지 않음</option>${REGIONS.map(r=>`<option>${r}</option>`).join('')}</select>
+<label class="note" style="display:flex;gap:8px;align-items:flex-start;margin-top:12px"><input type="checkbox" id="acAgree" style="margin-top:3px"><span>만 14세 이상이며, 이메일·별명·지역과 내가 남긴 신앙 기록을 서버에 보관하는 데 동의합니다. <button class="link" data-act="privacy">개인정보 처리방침 보기</button></span></label>`:''}
+<div class="row" style="margin-top:14px"><button class="btn" id="acBtn" data-act="${up?'acDoUp':'acDoIn'}">${up?'가입하기':'로그인'}</button><button class="btn line" data-act="member">뒤로</button></div>
+<p class="note">${up?'이미 가입하셨나요? <button class="link" data-act="acIn">로그인</button>':'<button class="link" data-act="acUp">처음이라면 가입하기</button> · <button class="link" data-act="acReset">비밀번호를 잊었어요</button>'}</p>`)}
+function acErr(e){const m=String((e&&e.message)||e||'');
+  if(/already registered|already been registered/i.test(m))return '이미 가입된 이메일이에요. 로그인해 주세요';
+  if(/invalid login/i.test(m))return '이메일이나 비밀번호가 맞지 않아요';
+  if(/not confirmed/i.test(m))return '메일함에서 가입 확인 메일의 링크를 먼저 눌러 주세요';
+  if(/rate limit|too many|security purposes/i.test(m))return '요청이 많아 잠시 막혔어요. 조금 뒤 다시 해 주세요';
+  if(/password/i.test(m))return '비밀번호를 8자 이상으로 다르게 정해 주세요';
+  if(/valid email|invalid.*email/i.test(m))return '이메일 주소를 다시 확인해 주세요';
+  if(/fetch|network/i.test(m))return '인터넷 연결을 확인해 주세요';
+  return '처리하지 못했어요. 잠시 뒤 다시 해 주세요'}
+function acVals(){const email=(($('#acEmail')||{}).value||'').trim(),pw=($('#acPw')||{}).value||'';
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){toast('이메일 주소를 확인해 주세요');return null}
+  if(pw.length<8){toast('비밀번호는 8자 이상이어야 해요');return null}return{email,pw}}
+function acLock(on,label){acBusy=on;const b=$('#acBtn');if(b){b.disabled=on;if(label)b.textContent=label}}
+async function acDoUp(){
+  if(acBusy)return;const v=acVals();if(!v)return;const nick=(($('#acNick')||{}).value||'').trim(),region=($('#acRegion')||{}).value||'';
+  if(!nick){toast('별명을 적어 주세요');return}if(!($('#acAgree')||{}).checked){toast('동의에 체크해 주세요');return}
+  acLock(true,'가입하는 중…');
+  try{const r=await sb.auth.signUp({email:v.email,password:v.pw,options:{data:{nickname:nick.slice(0,20),region:region||null},emailRedirectTo:here()}});if(r.error)throw r.error;
+    if(r.data.user&&r.data.user.identities&&!r.data.user.identities.length)throw new Error('already registered');
+    acBusy=false;
+    if(r.data.session)openSheet(`<h2 class="h">가입됐어요</h2><p>${esc(nick)}님, 환영해요. 지금부터 기록이 서버에 보관됩니다.</p><button class="btn sage" data-act="closeSheet">시작하기</button>`);
+    else openSheet(`<h2 class="h">메일함을 확인해 주세요</h2><p>${esc(v.email)} 로 확인 메일을 보냈어요. 메일 안의 링크를 누르면 가입이 끝납니다.</p><p class="note">메일이 안 보이면 스팸함도 확인해 주세요.</p><button class="btn line" data-act="closeSheet">닫기</button>`)}
+  catch(e){toast(acErr(e));acLock(false,'가입하기')}}
+async function acDoIn(){
+  if(acBusy)return;const v=acVals();if(!v)return;acLock(true,'로그인하는 중…');
+  try{const r=await sb.auth.signInWithPassword({email:v.email,password:v.pw});if(r.error)throw r.error;acBusy=false;closeSheet();toast('로그인했어요')}
+  catch(e){toast(acErr(e));acLock(false,'로그인')}}
+async function acReset(){const email=(($('#acEmail')||{}).value||'').trim();
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){toast('위 칸에 가입한 이메일을 먼저 적어 주세요');return}
+  try{const r=await sb.auth.resetPasswordForEmail(email,{redirectTo:here()});if(r.error)throw r.error;toast('비밀번호를 다시 정하는 메일을 보냈어요')}catch(e){toast(acErr(e))}}
+function newPwSheet(){openSheet(`<h2 class="h">새 비밀번호 정하기</h2><span class="lbl">새 비밀번호 (8자 이상)</span><input class="inp" id="acPw" type="password" autocomplete="new-password" maxlength="72"><div class="row" style="margin-top:14px"><button class="btn" id="acBtn" data-act="acNewPw">바꾸기</button><button class="btn line" data-act="closeSheet">닫기</button></div>`)}
+async function acNewPw(){if(acBusy)return;const pw=($('#acPw')||{}).value||'';if(pw.length<8){toast('비밀번호는 8자 이상이어야 해요');return}acLock(true,'바꾸는 중…');
+  try{const r=await sb.auth.updateUser({password:pw});if(r.error)throw r.error;acBusy=false;closeSheet();toast('비밀번호를 바꿨어요')}catch(e){toast(acErr(e));acLock(false,'바꾸기')}}
+function acEdit(){if(!me)return;openSheet(`<h2 class="h">내 정보</h2><p class="note">${esc(me.email||'')}</p>
+<span class="lbl">별명</span><input class="inp" id="acNick" maxlength="20" value="${esc((prof&&prof.nickname)||'')}">
+<span class="lbl">지역 (선택)</span><select class="inp" id="acRegion"><option value="">고르지 않음</option>${REGIONS.map(r=>`<option${prof&&prof.region===r?' selected':''}>${r}</option>`).join('')}</select>
+<div class="row" style="margin-top:14px"><button class="btn" id="acBtn" data-act="acSave">저장</button><button class="btn line" data-act="member">뒤로</button></div>
+<p class="note"><button class="link" data-act="privacy">개인정보 처리방침</button> · <button class="link" data-act="acBye">탈퇴하기</button></p>`)}
+async function acSave(){if(acBusy||!me)return;const nick=(($('#acNick')||{}).value||'').trim().slice(0,20),region=($('#acRegion')||{}).value||null;if(!nick){toast('별명을 적어 주세요');return}acLock(true,'저장하는 중…');
+  try{const r=await sb.from('profiles').upsert({id:me.id,nickname:nick,region,updated_at:new Date().toISOString()});if(r.error)throw r.error;prof={nickname:nick,region};acBusy=false;member();toast('저장했어요')}catch(e){toast(acErr(e));acLock(false,'저장')}}
+function acOut(){openSheet(`<h2 class="h">로그아웃</h2><p>기록은 서버에 그대로 보관됩니다. 이 휴대폰에 남아 있는 기록은 어떻게 할까요?</p><div class="row"><button class="btn sage" data-act="acOutKeep">이 휴대폰에 남기고 로그아웃</button><button class="btn line" data-act="acOutWipe">이 휴대폰에서 지우고 로그아웃</button></div><p class="note">여럿이 함께 쓰는 휴대폰이라면 지우고 로그아웃하세요.</p><button class="btn line" data-act="member">뒤로</button>`)}
+async function acDoOut(wipe){try{await sb.auth.signOut()}catch(e){}me=null;prof=null;store=null;
+  if(wipe){S.logs=[];lsSave();try{localStorage.removeItem('selah.owner')}catch(e){}renderNote();renderAction()}closeSheet();toast('로그아웃했어요')}
+function acBye(){openSheet(`<h2 class="h">탈퇴하기</h2><p>계정과 서버에 보관된 기록이 <b>모두 지워지고 되돌릴 수 없어요.</b> 이 휴대폰에 있는 기록은 남습니다.</p><div class="row"><button class="btn" id="acBtn" data-act="acDoBye">탈퇴하고 서버 기록 지우기</button><button class="btn line" data-act="member">취소</button></div>`)}
+async function acDoBye(){if(acBusy||!me)return;acLock(true,'지우는 중…');
+  try{const r=await sb.rpc('delete_my_account');if(r.error)throw r.error;try{await sb.auth.signOut({scope:'local'})}catch(e){}me=null;prof=null;store=null;try{localStorage.removeItem('selah.owner')}catch(e){}acBusy=false;closeSheet();toast('탈퇴했어요. 서버의 기록을 지웠습니다')}
+  catch(e){toast(acErr(e));acLock(false,'탈퇴하고 서버 기록 지우기')}}
+function privacy(){openSheet(`<h2 class="h">개인정보 처리방침</h2>
+<div class="tier"><b>무엇을 받나요</b><p class="note">가입할 때: 이메일, 비밀번호, 별명, 지역(선택).<br>쓰는 동안: 내가 남긴 기록(실천, 은혜 한 줄, 읽은 장, 「발견」 진도 등).<br>의견 보내기: 적은 글, 고른 화면, 연락처(적은 경우), 기기 종류.<br>가입하지 않으면 기록은 이 휴대폰 안에만 있고 서버로 가지 않습니다.</p></div>
+<div class="tier"><b>왜 받나요</b><p class="note">로그인하고, 기록을 보관해 다른 기기에서도 순례노트를 이어 보도록 하기 위해서입니다. 광고나 판매에 쓰지 않고 다른 곳에 넘기지 않습니다.</p></div>
+<div class="tier"><b>어디에, 언제까지 두나요</b><p class="note">Supabase(서울 지역 서버)에 보관합니다. 비밀번호는 암호화되어 운영자도 볼 수 없습니다. 기록은 본인만 읽을 수 있게 막아 두었습니다. 탈퇴하면 계정과 서버의 기록을 바로 지웁니다.</p></div>
+<div class="tier"><b>내 권리</b><p class="note">안내 → 내 정보 수정에서 별명과 지역을 고치거나 탈퇴할 수 있습니다. 만 14세 미만은 가입할 수 없습니다. 문의는 안내 → 의견 보내기로 해 주세요.</p></div>
+<p class="note">운영: 셀라 순례노트 · 시행일 2026년 12월 18일</p><button class="btn line" data-act="${me?'acEdit':'member'}">뒤로</button>`)}
 function a2hs(){
   const how=IN_KAKAO?`<p><b>카카오톡 안에서는 홈 화면에 추가할 수 없어요.</b></p><p>${IS_IOS?'화면 오른쪽 아래의 공유(또는 ⋯) 버튼을 누르고 "Safari로 열기"를':'화면 오른쪽 위의 ⋮ 버튼을 누르고 "다른 브라우저로 열기"를'} 고른 뒤, 그 브라우저에서 다시 이 안내를 열어 주세요.</p>`
    :IS_IOS?`<ol><li>사파리 화면 아래 가운데의 <b>공유 버튼</b>(네모에서 화살표가 올라가는 모양)을 누릅니다.</li><li>목록을 내려 <b>"홈 화면에 추가"</b>를 누릅니다.</li><li>오른쪽 위 <b>"추가"</b>를 누르면 셀라 아이콘이 생깁니다.</li></ol><p class="note">크롬 같은 다른 브라우저에서는 메뉴에 이 항목이 없을 수 있어요. 그럴 때는 사파리로 열어 주세요.</p>`
@@ -1040,6 +1139,20 @@ document.addEventListener('click',e=>{
     case 'install':if(installEvt){installEvt.prompt();installEvt=null;closeSheet()}break;
     case 'outside':openOutside();break;
     case 'feedback':feedback();break;
+    case 'acUp':acctSheet(true);break;
+    case 'acIn':acctSheet(false);break;
+    case 'acDoUp':acDoUp();break;
+    case 'acDoIn':acDoIn();break;
+    case 'acReset':acReset();break;
+    case 'acNewPw':acNewPw();break;
+    case 'acEdit':acEdit();break;
+    case 'acSave':acSave();break;
+    case 'acOut':acOut();break;
+    case 'acOutKeep':acDoOut(false);break;
+    case 'acOutWipe':acDoOut(true);break;
+    case 'acBye':acBye();break;
+    case 'acDoBye':acDoBye();break;
+    case 'privacy':privacy();break;
     case 'fbArea':fbArea=d.v;document.querySelectorAll('#fbAreas .chip').forEach(x=>x.classList.toggle('on',x.dataset.v===fbArea));break;
     case 'fbSend':fbSend();break;
     case 'exportData':exportData();break;
