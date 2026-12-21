@@ -348,6 +348,8 @@ header.top:has(~ #main #v-action.on){display:none}
 .sh-ytb{border:0;background:none;padding:0;font:inherit;color:var(--mute);display:flex;flex-direction:column;gap:6px;text-align:left;font-size:13px}
 .sh-vt.big{border-radius:10px}
 .brand small.pre{font-size:11px;font-weight:400;color:var(--mute);margin-right:4px}
+.sh-wr{flex:none;display:inline-flex;align-items:center;gap:3px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;font:inherit;font-size:14.5px;font-weight:600;padding:0 12px 0 9px}
+.sh-wr svg{width:17px;height:17px;fill:none;stroke:var(--terra);stroke-width:2.4;stroke-linecap:round}
 </style>
 <div class="ov" id="study">
   <div class="bar"><button class="ghost" data-act="studyBack">← 돌아가기</button><b id="sTitle" style="cursor:default"></b></div>
@@ -999,7 +1001,7 @@ function shView(id){const x=shGet(id);if(!x)return;const k=SHK[x.kind]||SHK.OFFE
 function shOpts(list,cur,first){return (first?`<option value="">${first}</option>`:'')+list.map(o=>{const v=Array.isArray(o)?o[0]:o,l=Array.isArray(o)?o[1]:o;return `<option value="${v}"${v===cur?' selected':''}>${l}</option>`}).join('')}
 function shLive(what){return `<div class="sh-card"><h3>${what}</h3><p class="note" style="margin:0">이웃과 직접 주고받는 나눔은 아직 열지 않았어요. 본인 확인, 신고와 차단, 운영 기준을 갖춘 뒤에 열어요.</p></div>`}
 function shFind(){const s=shS(),all=shPool(),a=shFilter(all);
-  return `<div class="sh-kind"><div class="sh-kseg" role="group" aria-label="글 종류">${[['','전체'],['OFFER','나눌게요'],['REQUEST','필요해요'],['TALENT','도울게요']].map(k=>`<button data-sa="kind" data-k="${k[0]}" aria-pressed="${s.kind===k[0]}">${k[1]}</button>`).join('')}</div><button class="btn sh-wr" data-sa="compose">올리기</button></div>
+  return `<div class="sh-kind"><div class="sh-kseg" role="group" aria-label="글 종류">${[['','전체'],['OFFER','나눌게요'],['REQUEST','필요해요'],['TALENT','도울게요']].map(k=>`<button data-sa="kind" data-k="${k[0]}" aria-pressed="${s.kind===k[0]}">${k[1]}</button>`).join('')}</div><button class="sh-wr" data-sa="compose"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>올리기</button></div>
   ${s.so||s.q?`<div class="sh-q"><input id="shQ" type="search" enterkeyhint="search" maxlength="30" placeholder="찾을 낱말" aria-label="검색어" value="${esc(s.q)}"><button class="btn line" data-sa="search">검색</button></div>`:''}
   ${SHV.length?`<div class="sh-vids"><b>나눔 이야기</b><div class="sh-vrow">${SHV.map(v=>`<button data-sa="vplay" data-yt="${v.yt}" data-title="${esc(v.title)}">${shThumb(v.yt,'sh-vt')}<span class="sh-vn">${esc(v.title)}</span></button>`).join('')}</div></div>`:''}
   <p class="sh-info">이웃 나눔이 열리기 전이라, 「내 글」 말고는 모두 예시예요.</p>
