@@ -329,6 +329,12 @@ header.top:has(~ #main #v-action.on){display:none}
 .ac-card .btn{flex:none;padding:7px 11px;font-size:13px}
 .ac-adm{display:flex;gap:8px;flex-wrap:wrap}.ac-adm .btn{flex:1}
 .ac-card .note{margin:0}
+.top .ghost[data-act=member]{display:none}
+.my-more{border-top:1px solid var(--line);padding-top:16px}
+.my-more .sh-menu button{font-size:15px;padding:13px 2px}
+.tabs button.hasnew .ti{position:relative}
+.tabs button.hasnew .ti::after{content:'';position:absolute;top:0;left:calc(50% + 8px);width:8px;height:8px;border-radius:50%;background:var(--terra);border:2px solid var(--card)}
+.sh-menu button span.newtag{color:#fff;font-size:11.5px;padding:2px 6px}
 </style>
 <div class="ov" id="study">
   <div class="bar"><button class="ghost" data-act="studyBack">← 돌아가기</button><b id="sTitle" style="cursor:default"></b></div>
@@ -1002,13 +1008,13 @@ function shDone(){const mine=shMine().filter(x=>x.done).sort((p,q)=>q.done-p.don
   <button class="btn line" data-act="shareLog">적어 두지 않은 나눔 기록하기</button></div>`}
 function shFund(){return `<div class="sh-card"><h3>후원</h3><p class="note" style="margin:0">개인 계좌로 모금하는 글은 받지 않아요. 후원은 운영팀이 확인한 단체와 미자립교회로만 연결할 예정이고, 아직 받고 있지 않아요.</p>
   ${shS().mode==='demo'?`<div class="sh-list">${MISSIONS.map(m=>`<div class="sh-item"><div class="row"><span class="pill ex">예시 · 실제 단체 아님</span></div><b>${m[0]}</b><p>${m[1]}</p></div>`).join('')}</div>`:'<div class="sh-empty">연결된 곳이 아직 없어요.</div>'}
-  <p class="note" style="margin:0">셀라 파트너 안내는 화면 위 「안내」에 있어요.</p></div>`}
+  <p class="note" style="margin:0">셀라 파트너 안내는 「나의 셀라」 맨 아래 「앱 안내」에 있어요.</p></div>`}
 var SHM=[['mine','내 글'],['wish','소원나무'],['match','나와 맞는 글'],['done','마친 나눔'],['map','지역별'],['church','협력교회'],['fund','후원']];
 function renderAction(){const s=shS();S.sub='share';s.mode=s.tab==='mine'?'mine':'demo';
   const home=s.tab==='find',fn={mine:shMinePage,talent:shTalent,wish:shWish,church:shChurch,map:shMap,match:shMatch,done:shDone,fund:shFund}[s.tab];
   const top=`<div class="sh-top">${home?`<label class="sh-reg"><span class="sr">지역</span><select id="shRegion">${shOpts(REGIONS,s.region,'전국')}</select></label><label class="sh-reg"><span class="sr">분야</span><select id="shCatSel">${shOpts(SHC.map(c=>[c[0],c[1]]),s.cat,'모든 분야')}</select></label>`:`<button class="sh-back" data-sa="tab" data-t="find">‹ 나눔</button>`}<span style="flex:1"></span>${home?`<button class="sh-ic" data-sa="so" aria-label="검색" aria-pressed="${!!s.so}"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/></svg></button>`:''}<button class="sh-ic" data-sa="menu" aria-label="나눔 메뉴"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>`;
   $('#v-action').innerHTML=top+(home||!fn?shFind():fn());}
-function shMenu(){const n=shMine().length;openSheet(`<h2 class="h">나눔</h2><div class="sh-menu">${SHM.map(m=>`<button data-sa="tab" data-t="${m[0]}">${m[1]}${m[0]==='mine'&&n?`<span>${n}</span>`:''}</button>`).join('')}<button data-sa="rules">나눔 약속</button><button data-sa="prayLog">내 중보기도</button><button data-sa="my">로그인 · 내 정보</button><button data-act="member">안내</button></div><button class="btn line" data-act="closeSheet">닫기</button>`)}
+function shMenu(){const n=shMine().length;openSheet(`<h2 class="h">나눔</h2><div class="sh-menu">${SHM.map(m=>`<button data-sa="tab" data-t="${m[0]}">${m[1]}${m[0]==='mine'&&n?`<span>${n}</span>`:''}</button>`).join('')}<button data-sa="rules">나눔 약속</button><button data-sa="prayLog">내 중보기도</button><button data-sa="my">나의 셀라 (로그인 · 공지 · 의견)</button></div><button class="btn line" data-act="closeSheet">닫기</button>`)}
 function shCompose(){openSheet(`<h2 class="h">어떤 글을 쓸까요?</h2><p class="note">지금은 이 기기에만 저장되고 다른 사람에게 보이지 않아요.</p><button class="btn" data-sa="write" data-k="OFFER">나눌게요</button><button class="btn sage" data-sa="write" data-k="REQUEST">필요해요</button><button class="btn line" data-sa="write" data-k="TALENT">도울게요</button><button class="link" data-act="closeSheet" style="align-self:center">닫기</button>`)}
 function shWrite(k){shNewPh='';const lab={OFFER:'나눌게요',REQUEST:'필요해요',TALENT:'도울게요'}[k]||'나눌게요',s=shS(),cats=k==='TALENT'?SHC.filter(c=>['skill','expert','edu','time'].includes(c[0])):SHC,reg=(typeof prof!=='undefined'&&prof&&prof.region)||'';
   openSheet(`<h2 class="h">${lab}</h2><p class="note">이 기기에만 저장돼요. 연락처, 주소, 계좌번호는 쓰지 마세요.</p>
@@ -1182,7 +1188,7 @@ function openOutside(){const u=location.href.split('#')[0];
   if(!IS_IOS)location.href='intent://'+u.replace(/^https?:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;end'}
 if(IN_KAKAO){let tried=false;try{tried=sessionStorage.getItem('selah.out')==='1';sessionStorage.setItem('selah.out','1')}catch(e){}if(!tried)setTimeout(openOutside,300)}
 function member(){openSheet(`<h2 class="h">내 마음의 셀라는 시험 운영 중이에요</h2>
-${noticeTier()}<div class="tier"><b>로그인과 내 정보</b><p class="note">아래 메뉴의 「나의 셀라」 맨 위에 있어요.</p><button class="btn line" data-act="goMy">나의 셀라로 가기</button></div>
+${noticeTier()}
 <div class="tier"><b>누구나, 평생 무료</b><p class="note">찬양, 성경, 나눔, 나의 셀라(순례노트), 「발견」은 조건 없이 쓸 수 있고, 앞으로도 무료입니다. 쓰는 분에게 회비를 받지 않습니다.</p></div>
 <div class="tier"><b>셀라 파트너</b><p class="note">셀라는 뜻을 함께하는 그리스도인 사업가, 후원자, 교회와 단체의 후원으로 운영하려고 합니다. 파트너의 후원금은 셀라를 누구에게나 무료로 열어 두는 데 드는 운영비와 필요 경비, 그리고 도움이 필요한 분들을 돕는 데 쓰입니다.</p><p class="note">지금은 준비 단계라 아직 후원을 받고 있지 않습니다. 함께하고 싶으신 분은 의견 보내기로 알려 주세요.</p></div>
 <div class="tier"><b>기록 보관</b><p class="note">가입하면 기록이 서버에 보관되어 휴대폰을 바꿔도 이어집니다. 가입하지 않으면 이 휴대폰(브라우저) 안에만 있어서 브라우저 기록을 지우거나 기기를 바꾸면 사라질 수 있어요. 아래 버튼으로 파일로 내보내 둘 수도 있습니다.</p>
@@ -1270,7 +1276,14 @@ function acctCardDraw(){let box=document.getElementById('acctBox');const v=docum
   if(!box){const tr=v.querySelector('.tree');if(!tr)return;tr.insertAdjacentHTML('beforebegin','<div id="acctBox" class="ac-card"></div>');box=document.getElementById('acctBox')}
   const h=acctCardHTML();if(box.dataset.h!==h){box.innerHTML=h;box.dataset.h=h;box.style.display=h?'':'none'}}
 {const rn2=renderNote;renderNote=function(){rn2.apply(this,arguments);try{acctCardDraw()}catch(e){}}}
-setInterval(()=>{try{acctCardDraw()}catch(e){}},1200);
+function myMoreHTML(){const n=(typeof nNew==='function')?nNew():0,has=(typeof NOTICES!=='undefined')&&NOTICES.length;
+  return `<p class="lbl" style="margin:0 0 2px">더 보기</p><div class="sh-menu">${has?`<button data-act="notices">공지${n?`<span class="newtag">새 글 ${n}</span>`:''}</button>`:''}<button data-act="feedback">의견 보내기</button><button data-act="member">앱 안내 · 기록 내보내기</button>${STANDALONE?'':'<button data-act="a2hs">홈 화면에 추가하는 법</button>'}<button data-act="privacy">개인정보 처리방침</button></div>`}
+function myMoreDraw(){const v=document.getElementById('v-note');if(!v||!v.querySelector('.tree'))return;let box=document.getElementById('myMore');
+  if(!box){v.insertAdjacentHTML('beforeend','<div id="myMore" class="my-more"></div>');box=document.getElementById('myMore')}
+  const h=myMoreHTML();if(box.dataset.h!==h){box.innerHTML=h;box.dataset.h=h}
+  const tb=document.querySelector('.tabs [data-tab="note"]');if(tb&&typeof nNew==='function')tb.classList.toggle('hasnew',nNew()>0)}
+{const rn3=renderNote;renderNote=function(){rn3.apply(this,arguments);try{myMoreDraw()}catch(e){}}}
+setInterval(()=>{try{acctCardDraw();myMoreDraw()}catch(e){}},1200);
 
 /* ---------- 공지: 새 공지는 안내 버튼의 점으로, 중요 공지만 한 번 띄운다 ---------- */
 let NOTICES=[];const nGet=k=>{try{return +localStorage.getItem(k)||0}catch(e){return 0}},nSet=(k,v)=>{try{localStorage.setItem(k,String(v))}catch(e){}};
