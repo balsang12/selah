@@ -335,6 +335,18 @@ header.top:has(~ #main #v-action.on){display:none}
 .tabs button.hasnew .ti{position:relative}
 .tabs button.hasnew .ti::after{content:'';position:absolute;top:0;left:calc(50% + 8px);width:8px;height:8px;border-radius:50%;background:var(--terra);border:2px solid var(--card)}
 .sh-menu button span.newtag{color:#fff;font-size:11.5px;padding:2px 6px}
+.sh-vids{display:flex;flex-direction:column;gap:8px}.sh-vids>b{font-size:15px;font-weight:700;letter-spacing:-.02em}
+.sh-vrow{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin:0 -16px;padding:0 16px;scroll-snap-type:x proximity}
+.sh-vrow::-webkit-scrollbar{display:none}
+.sh-vrow button{flex:none;width:176px;border:0;background:none;padding:0;text-align:left;font:inherit;color:var(--ink);display:flex;flex-direction:column;gap:6px;scroll-snap-align:start}
+.sh-vt{position:relative;display:block;width:100%;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:#2D2926}
+.sh-vt img{width:100%;height:100%;object-fit:cover;display:block}
+.sh-vt i{position:absolute;left:50%;top:50%;width:36px;height:36px;margin:-18px 0 0 -18px;border-radius:50%;background:rgba(0,0,0,.55)}
+.sh-vt i::after{content:'';position:absolute;left:14px;top:10px;border-style:solid;border-width:8px 0 8px 12px;border-color:transparent transparent transparent #fff}
+.sh-vn{font-size:13.5px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sh-player{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden}.sh-player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.sh-ytb{border:0;background:none;padding:0;font:inherit;color:var(--mute);display:flex;flex-direction:column;gap:6px;text-align:left;font-size:13px}
+.sh-vt.big{border-radius:10px}
 </style>
 <div class="ov" id="study">
   <div class="bar"><button class="ghost" data-act="studyBack">← 돌아가기</button><b id="sTitle" style="cursor:default"></b></div>
@@ -961,22 +973,34 @@ function shPhotoPick(file){return new Promise((ok,no)=>{if(!file||!/^image\//.te
   im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('load'))};im.src=u})}
 var shNewPh='';
 function shPrev(){const p=$('#shwPrev');if(p)p.innerHTML=shNewPh?`<img src="${shNewPh}" alt="고른 사진"><button class="btn line" data-sa="phx" type="button">사진 빼기</button>`:''}
+var SHV=[];
+function ytId(u){u=String(u||'').trim();if(/^[\w-]{11}$/.test(u))return u;const m=u.match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/|\/live\/)([\w-]{11})(?![\w-])/);return m?m[1]:''}
+async function shvLoad(){try{const r=await fetch(SB_URL+'/rest/v1/share_videos?select=id,title,yt&order=id.desc&limit=20',{headers:{apikey:FB_KEY,Authorization:'Bearer '+FB_KEY}});if(!r.ok)return;const j=await r.json();if(!Array.isArray(j))return;SHV=j.filter(v=>v&&/^[\w-]{11}$/.test(v.yt)&&typeof v.title==='string');if(S.tab==='action'||location.hash==='#action')renderAction()}catch(e){}}
+window.addEventListener('load',()=>setTimeout(shvLoad,600));
+function shThumb(yt,cls){return `<span class="${cls}"><img src="https://i.ytimg.com/vi/${yt}/mqdefault.jpg" alt="" loading="lazy" onerror="this.remove()"><i aria-hidden="true"></i></span>`}
+function shvPlay(yt,title){if(!/^[\w-]{11}$/.test(yt))return;openSheet(`<h2 class="h">${esc(title||'영상')}</h2><div class="sh-player"><iframe src="https://www.youtube-nocookie.com/embed/${yt}?autoplay=1&playsinline=1&rel=0" title="${esc(title||'영상')}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div><a class="btn line" style="text-align:center;text-decoration:none" href="https://youtu.be/${yt}" target="_blank" rel="noopener">유튜브에서 보기 ↗</a><button class="btn line" data-act="closeSheet">닫기</button>`)}
+function shvAdmin(){openSheet(`<h2 class="h">나눔 이야기 영상</h2><p class="note">여기에 넣은 영상은 나눔 화면 위쪽에 모든 사람에게 보여요.</p>
+  <div class="sh-form"><label>제목<input id="shvTitle" maxlength="60" placeholder="예: 반찬 나눔 이야기"></label><label>유튜브 주소<input id="shvUrl" maxlength="200" inputmode="url" placeholder="https://youtu.be/..."></label></div>
+  <button class="btn" data-sa="vadd">영상 올리기</button>
+  ${SHV.length?`<div class="sh-menu">${SHV.map(v=>`<button data-sa="vdel" data-id="${v.id}">${esc(v.title)}<span>지우기</span></button>`).join('')}</div>`:'<div class="sh-empty">아직 올린 영상이 없어요.</div>'}
+  <button class="btn line" data-act="closeSheet">닫기</button>`)}
 function shCat(id){return SHC.find(c=>c[0]===id)||SHC[0]}
 function shDemo(){return SHD.map((d,i)=>({id:'d'+i,kind:d[0],cat:d[1],region:d[2],title:d[3],body:d[4],demo:1}))}
 function shPool(){const s=shS(),m=shMine().map(x=>Object.assign({mine:1},x));return s.tab==='mine'?m:s.tab==='find'?m.filter(x=>!x.done).concat(shDemo()):shDemo()}
 function shGet(id){return String(id)[0]==='d'?shDemo()[+String(id).slice(1)]:(shMine().map(x=>Object.assign({mine:1},x)).find(x=>x.id===id))}
 function shFilter(a){const s=shS(),q=s.q.trim().toLowerCase();return a.filter(x=>(!s.cat||x.cat===s.cat)&&(!s.region||x.region===s.region)&&(!s.kind||x.kind===s.kind)&&(!q||(x.title+' '+(x.body||'')+' '+(x.region||'')).toLowerCase().includes(q)))}
 function shItem(x){const k=SHK[x.kind]||SHK.OFFER,c=shCat(x.cat);
-  return `<button class="sh-item${x.done?' done':''}" data-sa="view" data-id="${x.id}">${x.ph&&shPh(x.id)?`<img class="sh-th" src="${shPh(x.id)}" alt="">`:`<span class="sh-th" aria-hidden="true"><svg viewBox="0 0 24 24">${SHI[c[2]]}</svg></span>`}<span class="sh-rb"><b>${esc(x.title)}</b><span class="sh-meta">${x.region?esc(x.region)+' · ':''}${c[1]}</span><span class="sh-tags"><span class="pill ${k[1]}">${k[0]}</span>${x.demo?'<span class="pill ex">예시</span>':x.done?`<span class="pill ex">${x.kind==='REQUEST'?'해결됨':'나눔 완료'}</span>`:'<span class="pill ex">내 글</span>'}</span></span></button>`}
+  return `<button class="sh-item${x.done?' done':''}" data-sa="view" data-id="${x.id}">${x.ph&&shPh(x.id)?`<img class="sh-th" src="${shPh(x.id)}" alt="">`:`<span class="sh-th" aria-hidden="true"><svg viewBox="0 0 24 24">${SHI[c[2]]}</svg></span>`}<span class="sh-rb"><b>${esc(x.title)}</b><span class="sh-meta">${x.region?esc(x.region)+' · ':''}${c[1]}</span><span class="sh-tags"><span class="pill ${k[1]}">${k[0]}</span>${x.demo?'<span class="pill ex">예시</span>':x.done?`<span class="pill ex">${x.kind==='REQUEST'?'해결됨':'나눔 완료'}</span>`:'<span class="pill ex">내 글</span>'}${x.yt?'<span class="pill ex">영상</span>':''}</span></span></button>`}
 function shView(id){const x=shGet(id);if(!x)return;const k=SHK[x.kind]||SHK.OFFER,c=shCat(x.cat);let acts='';
   if(x.mine)acts=(x.done?'':`<button class="btn sage" data-sa="done" data-id="${x.id}">${x.kind==='REQUEST'?'해결됐어요':'나눴어요'}</button>`)+`<button class="btn line" data-sa="del" data-id="${x.id}">지우기</button>`;
   else if(x.cat==='pray')acts=`<button class="btn sage" data-sa="pray" data-id="${x.id}" ${S.prayed&&S.prayed[x.id]?'disabled':''}>${S.prayed&&S.prayed[x.id]?'기도했어요':'기도하기'}</button>`;
-  openSheet(`<div class="row" style="gap:6px"><span class="pill ${k[1]}">${k[0]}</span>${x.demo?'<span class="pill ex">예시</span>':'<span class="pill ex">내 글</span>'}<span class="note">${x.region?esc(x.region)+' · ':''}${c[1]}</span></div>${x.ph&&shPh(x.id)?`<img class="sh-photo" src="${shPh(x.id)}" alt="글에 넣은 사진">`:''}<h2 class="h">${esc(x.title)}</h2>${x.body?`<p style="margin:0;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere">${esc(x.body)}</p>`:''}<p class="note">${x.demo?'예시 글이라 연락할 수 없어요. 이웃 나눔이 열리면 여기에서 이어 드릴게요.':'이 기기에만 저장된 글이에요. 다른 사람에게 보이지 않아요.'}</p>${acts}<button class="btn line" data-act="closeSheet">닫기</button>`)}
+  openSheet(`<div class="row" style="gap:6px"><span class="pill ${k[1]}">${k[0]}</span>${x.demo?'<span class="pill ex">예시</span>':'<span class="pill ex">내 글</span>'}<span class="note">${x.region?esc(x.region)+' · ':''}${c[1]}</span></div>${x.ph&&shPh(x.id)?`<img class="sh-photo" src="${shPh(x.id)}" alt="글에 넣은 사진">`:''}<h2 class="h">${esc(x.title)}</h2>${x.body?`<p style="margin:0;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere">${esc(x.body)}</p>`:''}${x.yt&&/^[\w-]{11}$/.test(x.yt)?`<button class="sh-ytb" data-sa="vplay" data-yt="${x.yt}" data-title="${esc(x.title)}">${shThumb(x.yt,'sh-vt big')}<span>영상 보기</span></button>`:''}<p class="note">${x.demo?'예시 글이라 연락할 수 없어요. 이웃 나눔이 열리면 여기에서 이어 드릴게요.':'이 기기에만 저장된 글이에요. 다른 사람에게 보이지 않아요.'}</p>${acts}<button class="btn line" data-act="closeSheet">닫기</button>`)}
 function shOpts(list,cur,first){return (first?`<option value="">${first}</option>`:'')+list.map(o=>{const v=Array.isArray(o)?o[0]:o,l=Array.isArray(o)?o[1]:o;return `<option value="${v}"${v===cur?' selected':''}>${l}</option>`}).join('')}
 function shLive(what){return `<div class="sh-card"><h3>${what}</h3><p class="note" style="margin:0">이웃과 직접 주고받는 나눔은 아직 열지 않았어요. 본인 확인, 신고와 차단, 운영 기준을 갖춘 뒤에 열어요.</p></div>`}
 function shFind(){const s=shS(),all=shPool(),a=shFilter(all);
   return `<div class="sh-kind"><div class="sh-kseg" role="group" aria-label="글 종류">${[['','전체'],['OFFER','나눌게요'],['REQUEST','필요해요'],['TALENT','도울게요']].map(k=>`<button data-sa="kind" data-k="${k[0]}" aria-pressed="${s.kind===k[0]}">${k[1]}</button>`).join('')}</div><button class="btn sh-wr" data-sa="compose">글쓰기</button></div>
   ${s.so||s.q?`<div class="sh-q"><input id="shQ" type="search" enterkeyhint="search" maxlength="30" placeholder="찾을 낱말" aria-label="검색어" value="${esc(s.q)}"><button class="btn line" data-sa="search">검색</button></div>`:''}
+  ${SHV.length?`<div class="sh-vids"><b>나눔 이야기</b><div class="sh-vrow">${SHV.map(v=>`<button data-sa="vplay" data-yt="${v.yt}" data-title="${esc(v.title)}">${shThumb(v.yt,'sh-vt')}<span class="sh-vn">${esc(v.title)}</span></button>`).join('')}</div></div>`:''}
   <p class="sh-info">이웃 나눔이 열리기 전이라, 「내 글」 말고는 모두 예시예요.</p>
   ${a.length?`<div class="sh-list">${a.map(shItem).join('')}</div>`:`<div class="sh-empty">${s.cat||s.region||s.q?'조건에 맞는 글이 없어요.':s.kind==='REQUEST'?'필요하다는 글이 아직 없어요.':s.kind==='OFFER'?'나누겠다는 글이 아직 없어요.':s.kind==='TALENT'?'돕겠다는 글이 아직 없어요.':'아직 글이 없어요.'}</div>`}`}
 function shMinePage(){const a=shMine().map(x=>Object.assign({mine:1},x));
@@ -1022,11 +1046,18 @@ function shWrite(k){shNewPh='';const lab={OFFER:'나눌게요',REQUEST:'필요�
   <label>지역 (선택)<select id="shwRegion">${shOpts(REGIONS,reg,'고르지 않음')}</select></label>
   <label>제목<input id="shwTitle" maxlength="40" placeholder="${k==='REQUEST'?'예: 유아용 카시트가 필요해요':k==='TALENT'?'예: 어르신 이발 봉사':'예: 겨울 이불 두 채 나눕니다'}"></label>
   <label>내용 (선택)<textarea id="shwBody" rows="3" maxlength="300"></textarea></label>
+  <label>유튜브 영상 주소 (선택)<input id="shwYt" maxlength="200" inputmode="url" placeholder="https://youtu.be/..."></label>
   <label>사진 (선택)<input id="shwPhoto" type="file" accept="image/*"></label><div id="shwPrev" class="sh-prev"></div><span class="note">얼굴이나 주소, 차 번호가 보이는 사진은 피해 주세요. 사진도 이 기기에만 저장돼요.</span></div>
   <button class="btn" data-sa="save">저장</button><button class="btn line" data-act="closeSheet">닫기</button>`)}
 function shAct(e){const b=e.target.closest('[data-sa]');if(!b)return;const d=b.dataset,s=shS();
   switch(d.sa){
     case 'menu':shMenu();break;
+    case 'vplay':shvPlay(d.yt,d.title);break;
+    case 'vadmin':shvAdmin();break;
+    case 'vadd':{if(!sb||!me){toast('로그인한 뒤에 올릴 수 있어요');return}const title=(($('#shvTitle')||{}).value||'').trim().slice(0,60),yt=ytId(($('#shvUrl')||{}).value);if(!title){toast('제목을 적어 주세요');return}if(!yt){toast('유튜브 영상 주소를 다시 확인해 주세요');return}
+      b.disabled=true;sb.from('share_videos').insert({title,yt}).then(r=>{if(r.error){b.disabled=false;toast('올리지 못했어요. 운영자 계정인지 확인해 주세요');return}toast('영상을 올렸어요');shvLoad().then(shvAdmin)});break}
+    case 'vdel':{if(!sb||!me)return;openSheet(`<h2 class="h">이 영상을 내릴까요?</h2><p class="note">나눔 화면에서 사라져요. 유튜브의 영상은 그대로 있어요.</p><button class="btn" data-sa="vdelDo" data-id="${d.id}">내리기</button><button class="btn line" data-sa="vadmin">그만두기</button>`);break}
+    case 'vdelDo':sb.from('share_videos').delete().eq('id',+d.id).then(r=>{if(r.error){toast('내리지 못했어요');return}toast('영상을 내렸어요');shvLoad().then(shvAdmin)});break;
     case 'my':closeSheet();location.hash='note';break;
     case 'kind':s.kind=d.k||'';renderAction();break;
     case 'phx':shNewPh='';{const i=$('#shwPhoto');if(i)i.value=''}shPrev();break;
@@ -1041,8 +1072,9 @@ function shAct(e){const b=e.target.closest('[data-sa]');if(!b)return;const d=b.d
     case 'write':shWrite(d.k);break;
     case 'save':{const f=$('#sheetIn .sh-form');if(!f)return;const title=($('#shwTitle').value||'').trim(),body=($('#shwBody').value||'').trim();if(!title){toast('제목을 적어 주세요');return}
       if(/\d{2,4}[-\s.]?\d{3,4}[-\s.]?\d{4}/.test(title+' '+body)||/@[\w-]+\.[a-z]{2,}/i.test(title+' '+body)){toast('연락처나 계좌번호는 빼고 적어 주세요');return}
+      const yraw=(($('#shwYt')||{}).value||'').trim(),yt=ytId(yraw);if(yraw&&!yt){toast('유튜브 영상 주소를 다시 확인해 주세요');return}
       const nid='s'+Date.now().toString(36);let ph=0;if(shNewPh){try{localStorage.setItem('selah.sp.'+nid,shNewPh);ph=1}catch(e){toast('사진을 저장할 공간이 모자라 글만 저장했어요')}}shNewPh='';
-      const a=shMine();a.unshift({id:nid,ph,kind:f.dataset.k,cat:$('#shwCat').value,region:$('#shwRegion').value||'',title:title.slice(0,40),body:body.slice(0,300),ts:Date.now(),done:null});shSave(a);closeSheet();
+      const a=shMine();a.unshift({id:nid,ph,yt,kind:f.dataset.k,cat:$('#shwCat').value,region:$('#shwRegion').value||'',title:title.slice(0,40),body:body.slice(0,300),ts:Date.now(),done:null});shSave(a);closeSheet();
       if(s.tab!=='match'&&s.tab!=='wish'&&s.tab!=='mine'){s.tab='find';s.cat='';s.region='';s.kind=s.kind?f.dataset.k:'';s.q='';s.so=false}renderAction();$('#main').scrollTop=0;toast('저장했어요');break}
     case 'done':{const a=shMine(),x=a.find(y=>y.id===d.id);if(!x||x.done)return;x.done=Date.now();shSave(a);closeSheet();if(x.kind!=='REQUEST'){const c=shCat(x.cat);addLog('SHARE',c[1]+' 나눔을 실천했어요: '+x.title,c[3])}else toast('해결로 표시했어요');renderAction();break}
     case 'del':openSheet(`<h2 class="h">이 기록을 지울까요?</h2><p class="note">지우면 되돌릴 수 없어요. 나의 셀라에 남은 나눔 기록은 그대로 있어요.</p><button class="btn" data-sa="delDo" data-id="${d.id}">지우기</button><button class="btn line" data-act="closeSheet">그만두기</button>`);break;
@@ -1055,6 +1087,8 @@ document.addEventListener('click',shAct);
 document.addEventListener('change',e=>{const s=shS();if(e.target.id==='shwPhoto'){const f=e.target.files&&e.target.files[0];if(!f)return;shPhotoPick(f).then(u=>{shNewPh=u;shPrev()}).catch(()=>{e.target.value='';toast('이 사진은 넣을 수 없어요')});return}if(e.target.id==='shCatSel'){s.cat=e.target.value;s.q=($('#shQ')||{}).value||'';renderAction();$('#main').scrollTop=0}else if(e.target.id==='shRegion'){s.region=e.target.value;s.q=($('#shQ')||{}).value||'';renderAction();$('#main').scrollTop=0}else if(e.target.id==='shKind'){s.kind=e.target.value;s.q=($('#shQ')||{}).value||'';renderAction()}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='shQ'){shS().q=e.target.value;renderAction();$('#main').scrollTop=0}});
 
+
+(function(){const sh=document.getElementById('sheet');if(!sh||!window.MutationObserver)return;new MutationObserver(()=>{if(!sh.classList.contains('on'))sh.querySelectorAll('iframe').forEach(f=>f.remove())}).observe(sh,{attributes:true,attributeFilter:['class']})})();
 /* ---------- 여정: 이미 예수님을 만난 분 ---------- */
 var FAITH=[[1,'1년이 안 됐어요',.04],[2,'1년에서 5년 사이예요',.10],[3,'5년에서 20년 사이예요',.20],[4,'20년이 넘었어요',.32]];
 function faithLog(){let b=null;for(const l of S.logs)if(l.type==='FAITH'&&(!b||l.ts>b.ts))b=l;return b}
@@ -1269,7 +1303,7 @@ window.addEventListener('load',()=>{try{renderPlan()}catch(e){}});
 /* ---------- 나의 셀라: 맨 위 계정 줄 ---------- */
 function acctCardHTML(){
   if(typeof sb==='undefined'||!sb)return '';
-  if(me)return `<div class="ac-row"><div class="ac-who"><b>${esc((prof&&prof.nickname)||'순례자')}님</b><span>${prof&&prof.region?esc(prof.region)+' · ':''}기록 ${S.logs.length}건 보관 중</span></div><button class="btn line" data-act="acEdit">내 정보</button><button class="btn line" data-act="acOut">로그아웃</button></div>${isAdmin?'<div class="ac-adm"><button class="btn sage" data-act="admin">운영자 화면</button><button class="btn line" data-act="nWrite">공지 쓰기</button></div>':''}`;
+  if(me)return `<div class="ac-row"><div class="ac-who"><b>${esc((prof&&prof.nickname)||'순례자')}님</b><span>${prof&&prof.region?esc(prof.region)+' · ':''}기록 ${S.logs.length}건 보관 중</span></div><button class="btn line" data-act="acEdit">내 정보</button><button class="btn line" data-act="acOut">로그아웃</button></div>${isAdmin?'<div class="ac-adm"><button class="btn sage" data-act="admin">운영자 화면</button><button class="btn line" data-act="nWrite">공지 쓰기</button><button class="btn line" data-sa="vadmin">나눔 영상</button></div>':''}`;
   return `<div class="ac-row"><div class="ac-who"><b>로그인하면 기록이 보관돼요</b><span>휴대폰을 바꿔도 이어져요. 하지 않아도 쓸 수 있어요.</span></div></div><div class="ac-adm">${kakaoBtn()}<button class="btn${kakaoOn?' line':''}" data-act="acUp">${kakaoOn?'이메일로 가입':'가입'}</button><button class="btn line" data-act="acIn">로그인</button></div>${kakaoNote()}`}
 var acctSig='';
 function acctCardDraw(){let box=document.getElementById('acctBox');const v=document.getElementById('v-note');if(!v)return;
