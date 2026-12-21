@@ -321,6 +321,14 @@ img.sh-th{object-fit:cover;display:block}
 header.top:has(~ #main #v-action.on){display:none}
 #main:has(#v-action.on){padding-top:env(safe-area-inset-top)}
 .sh-reg select{-webkit-appearance:none;appearance:none;padding:4px 17px 4px 2px;margin-right:8px;max-width:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.500 4.500L6 8l3.500-3.500' fill='none' stroke='%232D2926' stroke-width='1.800' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 1px center/12px}
+.ac-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.ac-row{display:flex;align-items:center;gap:8px}
+.ac-who{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.ac-who b{font-size:16px;font-weight:700;letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ac-who span{font-size:12.5px;color:var(--mute)}
+.ac-card .btn{flex:none;padding:7px 11px;font-size:13px}
+.ac-adm{display:flex;gap:8px;flex-wrap:wrap}.ac-adm .btn{flex:1}
+.ac-card .note{margin:0}
 </style>
 <div class="ov" id="study">
   <div class="bar"><button class="ghost" data-act="studyBack">← 돌아가기</button><b id="sTitle" style="cursor:default"></b></div>
@@ -1000,7 +1008,7 @@ function renderAction(){const s=shS();S.sub='share';s.mode=s.tab==='mine'?'mine'
   const home=s.tab==='find',fn={mine:shMinePage,talent:shTalent,wish:shWish,church:shChurch,map:shMap,match:shMatch,done:shDone,fund:shFund}[s.tab];
   const top=`<div class="sh-top">${home?`<label class="sh-reg"><span class="sr">지역</span><select id="shRegion">${shOpts(REGIONS,s.region,'전국')}</select></label><label class="sh-reg"><span class="sr">분야</span><select id="shCatSel">${shOpts(SHC.map(c=>[c[0],c[1]]),s.cat,'모든 분야')}</select></label>`:`<button class="sh-back" data-sa="tab" data-t="find">‹ 나눔</button>`}<span style="flex:1"></span>${home?`<button class="sh-ic" data-sa="so" aria-label="검색" aria-pressed="${!!s.so}"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/></svg></button>`:''}<button class="sh-ic" data-sa="menu" aria-label="나눔 메뉴"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>`;
   $('#v-action').innerHTML=top+(home||!fn?shFind():fn());}
-function shMenu(){const n=shMine().length;openSheet(`<h2 class="h">나눔</h2><div class="sh-menu">${SHM.map(m=>`<button data-sa="tab" data-t="${m[0]}">${m[1]}${m[0]==='mine'&&n?`<span>${n}</span>`:''}</button>`).join('')}<button data-sa="rules">나눔 약속</button><button data-sa="prayLog">내 중보기도</button><button data-act="member">안내 · 로그인</button></div><button class="btn line" data-act="closeSheet">닫기</button>`)}
+function shMenu(){const n=shMine().length;openSheet(`<h2 class="h">나눔</h2><div class="sh-menu">${SHM.map(m=>`<button data-sa="tab" data-t="${m[0]}">${m[1]}${m[0]==='mine'&&n?`<span>${n}</span>`:''}</button>`).join('')}<button data-sa="rules">나눔 약속</button><button data-sa="prayLog">내 중보기도</button><button data-sa="my">로그인 · 내 정보</button><button data-act="member">안내</button></div><button class="btn line" data-act="closeSheet">닫기</button>`)}
 function shCompose(){openSheet(`<h2 class="h">어떤 글을 쓸까요?</h2><p class="note">지금은 이 기기에만 저장되고 다른 사람에게 보이지 않아요.</p><button class="btn" data-sa="write" data-k="OFFER">나눌게요</button><button class="btn sage" data-sa="write" data-k="REQUEST">필요해요</button><button class="btn line" data-sa="write" data-k="TALENT">재능 적기</button><button class="link" data-act="closeSheet" style="align-self:center">닫기</button>`)}
 function shWrite(k){shNewPh='';const lab={OFFER:'나눌게요',REQUEST:'필요해요',TALENT:'재능 적기'}[k]||'나눌게요',s=shS(),cats=k==='TALENT'?SHC.filter(c=>['skill','expert','edu','time'].includes(c[0])):SHC,reg=(typeof prof!=='undefined'&&prof&&prof.region)||'';
   openSheet(`<h2 class="h">${lab}</h2><p class="note">이 기기에만 저장돼요. 연락처, 주소, 계좌번호는 쓰지 마세요.</p>
@@ -1013,6 +1021,7 @@ function shWrite(k){shNewPh='';const lab={OFFER:'나눌게요',REQUEST:'필요�
 function shAct(e){const b=e.target.closest('[data-sa]');if(!b)return;const d=b.dataset,s=shS();
   switch(d.sa){
     case 'menu':shMenu();break;
+    case 'my':closeSheet();location.hash='note';break;
     case 'kind':s.kind=d.k||'';renderAction();break;
     case 'phx':shNewPh='';{const i=$('#shwPhoto');if(i)i.value=''}shPrev();break;
     case 'co':s.co=!s.co;renderAction();break;
@@ -1173,7 +1182,7 @@ function openOutside(){const u=location.href.split('#')[0];
   if(!IS_IOS)location.href='intent://'+u.replace(/^https?:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;end'}
 if(IN_KAKAO){let tried=false;try{tried=sessionStorage.getItem('selah.out')==='1';sessionStorage.setItem('selah.out','1')}catch(e){}if(!tried)setTimeout(openOutside,300)}
 function member(){openSheet(`<h2 class="h">내 마음의 셀라는 시험 운영 중이에요</h2>
-${noticeTier()}${acctTier()}
+${noticeTier()}<div class="tier"><b>로그인과 내 정보</b><p class="note">아래 메뉴의 「나의 셀라」 맨 위에 있어요.</p><button class="btn line" data-act="goMy">나의 셀라로 가기</button></div>
 <div class="tier"><b>누구나, 평생 무료</b><p class="note">찬양, 성경, 나눔, 나의 셀라(순례노트), 「발견」은 조건 없이 쓸 수 있고, 앞으로도 무료입니다. 쓰는 분에게 회비를 받지 않습니다.</p></div>
 <div class="tier"><b>셀라 파트너</b><p class="note">셀라는 뜻을 함께하는 그리스도인 사업가, 후원자, 교회와 단체의 후원으로 운영하려고 합니다. 파트너의 후원금은 셀라를 누구에게나 무료로 열어 두는 데 드는 운영비와 필요 경비, 그리고 도움이 필요한 분들을 돕는 데 쓰입니다.</p><p class="note">지금은 준비 단계라 아직 후원을 받고 있지 않습니다. 함께하고 싶으신 분은 의견 보내기로 알려 주세요.</p></div>
 <div class="tier"><b>기록 보관</b><p class="note">가입하면 기록이 서버에 보관되어 휴대폰을 바꿔도 이어집니다. 가입하지 않으면 이 휴대폰(브라우저) 안에만 있어서 브라우저 기록을 지우거나 기기를 바꾸면 사라질 수 있어요. 아래 버튼으로 파일로 내보내 둘 수도 있습니다.</p>
@@ -1251,6 +1260,18 @@ function planOpt(){const p=planGet();if(!p){renderPlan();return}
 ${planHistHTML()}<button class="btn sage" data-act="closeSheet">닫기</button>`)}
 {const rn=renderNote;renderNote=function(){rn.apply(this,arguments);try{const tr=document.querySelector('#v-note .tree');if(tr&&!document.getElementById('misBox'))tr.insertAdjacentHTML('afterend',misHTML())}catch(e){}try{renderPlan()}catch(e){}}}
 window.addEventListener('load',()=>{try{renderPlan()}catch(e){}});
+/* ---------- 나의 셀라: 맨 위 계정 줄 ---------- */
+function acctCardHTML(){
+  if(typeof sb==='undefined'||!sb)return '';
+  if(me)return `<div class="ac-row"><div class="ac-who"><b>${esc((prof&&prof.nickname)||'순례자')}님</b><span>${prof&&prof.region?esc(prof.region)+' · ':''}기록 ${S.logs.length}건 보관 중</span></div><button class="btn line" data-act="acEdit">내 정보</button><button class="btn line" data-act="acOut">로그아웃</button></div>${isAdmin?'<div class="ac-adm"><button class="btn sage" data-act="admin">운영자 화면</button><button class="btn line" data-act="nWrite">공지 쓰기</button></div>':''}`;
+  return `<div class="ac-row"><div class="ac-who"><b>로그인하면 기록이 보관돼요</b><span>휴대폰을 바꿔도 이어져요. 하지 않아도 쓸 수 있어요.</span></div></div><div class="ac-adm">${kakaoBtn()}<button class="btn${kakaoOn?' line':''}" data-act="acUp">${kakaoOn?'이메일로 가입':'가입'}</button><button class="btn line" data-act="acIn">로그인</button></div>${kakaoNote()}`}
+var acctSig='';
+function acctCardDraw(){let box=document.getElementById('acctBox');const v=document.getElementById('v-note');if(!v)return;
+  if(!box){const tr=v.querySelector('.tree');if(!tr)return;tr.insertAdjacentHTML('beforebegin','<div id="acctBox" class="ac-card"></div>');box=document.getElementById('acctBox')}
+  const h=acctCardHTML();if(box.dataset.h!==h){box.innerHTML=h;box.dataset.h=h;box.style.display=h?'':'none'}}
+{const rn2=renderNote;renderNote=function(){rn2.apply(this,arguments);try{acctCardDraw()}catch(e){}}}
+setInterval(()=>{try{acctCardDraw()}catch(e){}},1200);
+
 /* ---------- 공지: 새 공지는 안내 버튼의 점으로, 중요 공지만 한 번 띄운다 ---------- */
 let NOTICES=[];const nGet=k=>{try{return +localStorage.getItem(k)||0}catch(e){return 0}},nSet=(k,v)=>{try{localStorage.setItem(k,String(v))}catch(e){}};
 const nNew=()=>NOTICES.filter(n=>n.id>nGet('selah.nseen')).length;
@@ -1371,7 +1392,7 @@ function acEdit(){if(!me)return;openSheet(`<h2 class="h">내 정보</h2><p class
 <div class="row" style="margin-top:14px"><button class="btn" id="acBtn" data-act="acSave">저장</button><button class="btn line" data-act="member">뒤로</button></div>
 <p class="note"><button class="link" data-act="privacy">개인정보 처리방침</button> · <button class="link" data-act="acBye">탈퇴하기</button></p>`)}
 async function acSave(){if(acBusy||!me)return;const nick=(($('#acNick')||{}).value||'').trim().slice(0,20),region=($('#acRegion')||{}).value||null;if(!nick){toast('별명을 적어 주세요');return}acLock(true,'저장하는 중…');
-  try{const r=await sb.from('profiles').upsert({id:me.id,nickname:nick,region,updated_at:new Date().toISOString()});if(r.error)throw r.error;prof=Object.assign({},prof,{nickname:nick,region});acBusy=false;member();toast('저장했어요')}catch(e){toast(acErr(e));acLock(false,'저장')}}
+  try{const r=await sb.from('profiles').upsert({id:me.id,nickname:nick,region,updated_at:new Date().toISOString()});if(r.error)throw r.error;prof=Object.assign({},prof,{nickname:nick,region});acBusy=false;closeSheet();toast('저장했어요')}catch(e){toast(acErr(e));acLock(false,'저장')}}
 function acOut(){openSheet(`<h2 class="h">로그아웃</h2><p>기록은 서버에 그대로 보관됩니다. 이 휴대폰에 남아 있는 기록은 어떻게 할까요?</p><div class="row"><button class="btn sage" data-act="acOutKeep">이 휴대폰에 남기고 로그아웃</button><button class="btn line" data-act="acOutWipe">이 휴대폰에서 지우고 로그아웃</button></div><p class="note">여럿이 함께 쓰는 휴대폰이라면 지우고 로그아웃하세요.</p><button class="btn line" data-act="member">뒤로</button>`)}
 async function acDoOut(wipe){try{await sb.auth.signOut()}catch(e){}me=null;prof=null;store=null;
   if(wipe){S.logs=[];lsSave();try{localStorage.removeItem('selah.owner');localStorage.removeItem(PLAN_LS)}catch(e){}renderPlan();renderNote();renderAction()}closeSheet();toast('로그아웃했어요')}
@@ -1494,6 +1515,7 @@ document.addEventListener('click',e=>{
     case 'shareDone':{const c=CATS.find(x=>x[0]===d.c);addLog('SHARE',c[1]+' 나눔을 실천했어요',{ITEM_FINANCE:'양선',TIME_HEART:'사랑',EXPERT:'충성'}[d.c]);closeSheet();renderAction();break}
     case 'companion':{const v=$('#cname').value.trim();addLog('COMPANION',(v?v+'님과':'한 사람과')+' 함께 걷기 시작했어요');toast('순례길에 동행이 늘었어요');break}
     case 'member':member();break;
+    case 'goMy':closeSheet();location.hash='note';break;
     case 'a2hs':a2hs();break;
     case 'install':if(installEvt){installEvt.prompt();installEvt=null;closeSheet()}break;
     case 'outside':openOutside();break;
