@@ -257,14 +257,17 @@ body{letter-spacing:-.01em}
 .sh-ic svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
 .sh-ic[aria-pressed=true]{background:var(--sub)}
 .sh-title{font-size:20px;font-weight:800;letter-spacing:-.03em;padding:4px 2px}
-.sh-tabs{display:flex;gap:18px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin:-8px -16px 0;padding:0 16px;border-bottom:1px solid var(--line)}
+.sh-tabs{display:flex;gap:18px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin:-8px -16px 0;padding:0 40px 0 16px;border-bottom:1px solid var(--line);-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent)}
 .sh-tabs::-webkit-scrollbar{display:none}
 .sh-tabs button{flex:none;white-space:nowrap;border:0;background:none;font:inherit;font-size:15px;color:var(--mute);padding:10px 0;border-bottom:2px solid transparent;margin-bottom:-1px}
 .sh-tabs button[aria-pressed=true]{color:var(--ink);font-weight:700;border-bottom-color:var(--ink)}
 .sh-q{display:flex;gap:6px}.sh-q input{flex:1;min-width:0;font:inherit;font-size:15px;border:1px solid var(--line);border-radius:8px;background:#fff;padding:9px 11px;color:var(--ink)}.sh-q .btn{flex:none;padding:9px 14px}
-.sh-cats{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin:0 -16px;padding:0 16px}
-.sh-cats::-webkit-scrollbar{display:none}
-.sh-cats button{flex:none;white-space:nowrap;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:7px 13px;font-size:13.5px;color:var(--ink)}
+.sh-catw{position:relative}
+.sh-cats{display:flex;flex-wrap:wrap;gap:6px;max-height:37px;overflow:hidden;padding-right:68px}
+.sh-catw.open .sh-cats{max-height:none;padding-right:0}
+.sh-catm{position:absolute;right:0;top:0;height:37px;border:0;background:var(--bg,#FBF8F3);font:inherit;font-size:13px;color:var(--mute);padding:0 2px 0 10px;text-decoration:underline;text-underline-offset:3px}
+.sh-catw.open .sh-catm{position:static;height:auto;padding:8px 2px 0;display:block;margin-left:auto}
+.sh-cats button{white-space:nowrap;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:7px 13px;font-size:13.5px;color:var(--ink)}
 .sh-cats button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:600}
 .sh-info{font-size:12.5px;color:var(--mute);margin:-4px 2px}
 .sh-list{display:flex;flex-direction:column}
@@ -934,7 +937,7 @@ function shOpts(list,cur,first){return (first?`<option value="">${first}</option
 function shLive(what){return `<div class="sh-card"><h3>${what}</h3><p class="note" style="margin:0">이웃과 직접 주고받는 나눔은 아직 열지 않았어요. 본인 확인, 신고와 차단, 운영 기준을 갖춘 뒤에 열어요.</p></div>`}
 function shFind(){const s=shS(),all=shPool(),a=shFilter(all);
   return `${s.so||s.q?`<div class="sh-q"><input id="shQ" type="search" enterkeyhint="search" maxlength="30" placeholder="찾을 낱말" aria-label="검색어" value="${esc(s.q)}"><button class="btn line" data-sa="search">검색</button></div>`:''}
-  <div class="sh-cats"><button data-sa="cat" data-c="" aria-pressed="${!s.cat}">전체</button>${SHC.map(c=>`<button data-sa="cat" data-c="${c[0]}" aria-pressed="${s.cat===c[0]}">${c[1]}</button>`).join('')}</div>
+  <div class="sh-catw${s.co?' open':''}"><div class="sh-cats"><button data-sa="cat" data-c="" aria-pressed="${!s.cat}">전체</button>${SHC.map(c=>`<button data-sa="cat" data-c="${c[0]}" aria-pressed="${s.cat===c[0]}">${c[1]}</button>`).join('')}</div><button class="sh-catm" data-sa="co" aria-expanded="${!!s.co}">${s.co?'접기':'더보기'}</button></div>
   <p class="sh-info">이웃 나눔이 열리기 전이라, 「내 글」 말고는 모두 예시예요.</p>
   ${a.length?`<div class="sh-list">${a.map(shItem).join('')}</div>`:'<div class="sh-empty">조건에 맞는 글이 없어요.</div>'}`}
 function shMinePage(){const a=shMine().map(x=>Object.assign({mine:1},x));
@@ -968,7 +971,7 @@ function shFund(){return `<div class="sh-card"><h3>후원</h3><p class="note" st
   ${shS().mode==='demo'?`<div class="sh-list">${MISSIONS.map(m=>`<div class="sh-item"><div class="row"><span class="pill ex">예시 · 실제 단체 아님</span></div><b>${m[0]}</b><p>${m[1]}</p></div>`).join('')}</div>`:'<div class="sh-empty">연결된 곳이 아직 없어요.</div>'}
   <p class="note" style="margin:0">셀라 파트너 안내는 화면 위 「안내」에 있어요.</p></div>`}
 var SHM=[['mine','내 글'],['talent','재능'],['wish','소원나무'],['match','나와 맞는 글'],['done','마친 나눔'],['map','지역별'],['church','협력교회'],['fund','후원']];
-function renderAction(){const s=shS();S.sub='share';s.mode=s.tab==='mine'?'mine':'demo';
+function renderAction(){const s=shS();S.sub='share';if(s.cat&&SHC.findIndex(c=>c[0]===s.cat)>2)s.co=true;s.mode=s.tab==='mine'?'mine':'demo';
   const home=s.tab==='find',fn={mine:shMinePage,talent:shTalent,wish:shWish,church:shChurch,map:shMap,match:shMatch,done:shDone,fund:shFund}[s.tab];
   const top=`<div class="sh-top">${home?`<label class="sh-reg"><span class="sr">지역</span><select id="shRegion">${shOpts(REGIONS,s.region,'전국')}</select></label>`:'<b class="sh-title">나눔</b>'}<span style="flex:1"></span>${home?`<button class="sh-ic" data-sa="so" aria-label="검색" aria-pressed="${!!s.so}"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/></svg></button>`:''}<button class="sh-ic" data-sa="menu" aria-label="나눔 메뉴"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
   <div class="sh-tabs" role="group" aria-label="나눔 메뉴">${[['find','전체 글']].concat(SHM).map(m=>`<button data-sa="tab" data-t="${m[0]}" aria-pressed="${(home?'find':s.tab)===m[0]}">${m[1]}</button>`).join('')}</div>`;
@@ -986,6 +989,7 @@ function shWrite(k){const lab={OFFER:'나눌게요',REQUEST:'필요해요',TALEN
 function shAct(e){const b=e.target.closest('[data-sa]');if(!b)return;const d=b.dataset,s=shS();
   switch(d.sa){
     case 'menu':shMenu();break;
+    case 'co':s.co=!s.co;renderAction();break;
     case 'compose':shCompose();break;
     case 'view':shView(d.id);break;
     case 'so':s.so=!s.so;if(!s.so)s.q='';renderAction();if(s.so){const q=$('#shQ');q&&q.focus()}break;
