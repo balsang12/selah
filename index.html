@@ -174,7 +174,7 @@ h2.h{font-family:var(--display);font-size:19px}
   <button data-tab="rest" aria-current="page"><span class="ti"><svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg></span>찬양</button>
   <button data-tab="standard"><span class="ti"><svg viewBox="0 0 24 24"><path d="M12 6.5C10 5 7.5 4.5 4 4.5v13c3.5 0 6 .5 8 2 2-1.5 4.500-2 8-2v-13c-3.500 0-6 .5-8 2zM12 6.5v13"/></svg></span>성경</button>
   <button data-tab="action" class="mid"><span class="ti"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-9.6A3.9 3.9 0 0 1 12 8a3.9 3.9 0 0 1 7 2.4C19 15.600 12 20 12 20z"/></svg></span>나눔</button>
-  <button data-tab="note"><span class="ti"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m15.500 8.500-2 5-5 2 2-5z"/></svg></span>여정</button>
+  <button data-tab="note"><span class="ti"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m15.500 8.500-2 5-5 2 2-5z"/></svg></span>나의 셀라</button>
 </nav>
 
 <style>
@@ -989,7 +989,7 @@ function shMatch(){const s=shS(),mine=shMine().filter(x=>!x.done);
     return `<div class="box"><b style="font-size:13.500px">${(SHK[m.kind]||SHK.OFFER)[0]} · ${esc(m.title)}</b>${hit.length?`<div class="sh-list">${hit.map(shItem).join('')}</div>`:'<span class="note">같은 분야의 글이 없어요.</span>'}</div>`}).join('')}</div>`}
 function shDone(){const mine=shMine().filter(x=>x.done).sort((p,q)=>q.done-p.done),logs=S.logs.filter(l=>l.type==='SHARE').slice(-20).reverse();
   return `<div class="sh-card"><h3>마친 나눔<small>${mine.length}건</small></h3>${mine.length?`<div class="sh-list">${mine.map(x=>shItem(Object.assign({mine:1},x))).join('')}</div>`:'<div class="sh-empty">내 기록에서 「나눴어요」를 누르면 여기에 모여요.</div>'}
-  <h3 style="border-top:1px solid var(--line);padding-top:12px">여정에 남은 나눔<small>${S.logs.filter(l=>l.type==='SHARE').length}번</small></h3>
+  <h3 style="border-top:1px solid var(--line);padding-top:12px">나의 셀라에 남은 나눔<small>${S.logs.filter(l=>l.type==='SHARE').length}번</small></h3>
   ${logs.length?`<div class="sh-list">${logs.map(l=>`<div class="sh-item"><span class="note">${esc(l.day||'')}</span><p>${esc(l.content)}</p></div>`).join('')}</div>`:'<div class="sh-empty">아직 없어요.</div>'}
   <button class="btn line" data-act="shareLog">적어 두지 않은 나눔 기록하기</button></div>`}
 function shFund(){return `<div class="sh-card"><h3>후원</h3><p class="note" style="margin:0">개인 계좌로 모금하는 글은 받지 않아요. 후원은 운영팀이 확인한 단체와 미자립교회로만 연결할 예정이고, 아직 받고 있지 않아요.</p>
@@ -1030,7 +1030,7 @@ function shAct(e){const b=e.target.closest('[data-sa]');if(!b)return;const d=b.d
       const a=shMine();a.unshift({id:nid,ph,kind:f.dataset.k,cat:$('#shwCat').value,region:$('#shwRegion').value||'',title:title.slice(0,40),body:body.slice(0,300),ts:Date.now(),done:null});shSave(a);closeSheet();
       if(s.tab!=='match'&&s.tab!=='wish'&&s.tab!=='mine'){s.tab='find';s.cat='';s.region='';s.kind=s.kind?f.dataset.k:'';s.q='';s.so=false}renderAction();$('#main').scrollTop=0;toast('저장했어요');break}
     case 'done':{const a=shMine(),x=a.find(y=>y.id===d.id);if(!x||x.done)return;x.done=Date.now();shSave(a);closeSheet();if(x.kind!=='REQUEST'){const c=shCat(x.cat);addLog('SHARE',c[1]+' 나눔을 실천했어요: '+x.title,c[3])}else toast('해결로 표시했어요');renderAction();break}
-    case 'del':openSheet(`<h2 class="h">이 기록을 지울까요?</h2><p class="note">지우면 되돌릴 수 없어요. 여정에 남은 나눔 기록은 그대로 있어요.</p><button class="btn" data-sa="delDo" data-id="${d.id}">지우기</button><button class="btn line" data-act="closeSheet">그만두기</button>`);break;
+    case 'del':openSheet(`<h2 class="h">이 기록을 지울까요?</h2><p class="note">지우면 되돌릴 수 없어요. 나의 셀라에 남은 나눔 기록은 그대로 있어요.</p><button class="btn" data-sa="delDo" data-id="${d.id}">지우기</button><button class="btn line" data-act="closeSheet">그만두기</button>`);break;
     case 'delDo':try{localStorage.removeItem('selah.sp.'+d.id)}catch(e){}shSave(shMine().filter(y=>y.id!==d.id));closeSheet();renderAction();break;
     case 'pray':{const i=+String(d.id).slice(1),x=SHD[i];if(!x)return;S.prayed=S.prayed||{};if(S.prayed[d.id])return;S.prayed[d.id]=1;closeSheet();addLog('PRAY','중보기도: '+x[3],'사랑');renderAction();break}
     case 'rules':openSheet(`<h2 class="h">나눔 약속</h2><div class="tier"><b>글에 쓰지 않는 것</b><p class="note">전화번호, 집 주소, 계좌번호, 주민번호, 건강과 가정사의 자세한 내용.</p></div><div class="tier"><b>하지 않는 것</b><p class="note">개인 사이의 현금 송금과 모금, 의약품·위험물 나눔, 자격 없는 의료·법률·세무 서비스, 아동과 단둘이 만나는 일.</p></div><div class="tier"><b>만날 때</b><p class="note">낮에, 사람이 있는 곳에서, 가능하면 교회나 공공장소에서 만나세요. 혼자 가기 불편하면 동행을 구하세요.</p></div><div class="tier"><b>급할 때</b><p class="note">생명이 위급하면 119, 범죄와 위협은 112, 복지 위기는 129(보건복지상담센터), 자살 위기는 109로 연락하세요.</p></div><button class="btn line" data-act="closeSheet">닫기</button>`);break;
@@ -1174,7 +1174,7 @@ function openOutside(){const u=location.href.split('#')[0];
 if(IN_KAKAO){let tried=false;try{tried=sessionStorage.getItem('selah.out')==='1';sessionStorage.setItem('selah.out','1')}catch(e){}if(!tried)setTimeout(openOutside,300)}
 function member(){openSheet(`<h2 class="h">내 마음의 셀라는 시험 운영 중이에요</h2>
 ${noticeTier()}${acctTier()}
-<div class="tier"><b>누구나, 평생 무료</b><p class="note">찬양, 성경, 나눔, 여정(순례노트), 「발견」은 조건 없이 쓸 수 있고, 앞으로도 무료입니다. 쓰는 분에게 회비를 받지 않습니다.</p></div>
+<div class="tier"><b>누구나, 평생 무료</b><p class="note">찬양, 성경, 나눔, 나의 셀라(순례노트), 「발견」은 조건 없이 쓸 수 있고, 앞으로도 무료입니다. 쓰는 분에게 회비를 받지 않습니다.</p></div>
 <div class="tier"><b>셀라 파트너</b><p class="note">셀라는 뜻을 함께하는 그리스도인 사업가, 후원자, 교회와 단체의 후원으로 운영하려고 합니다. 파트너의 후원금은 셀라를 누구에게나 무료로 열어 두는 데 드는 운영비와 필요 경비, 그리고 도움이 필요한 분들을 돕는 데 쓰입니다.</p><p class="note">지금은 준비 단계라 아직 후원을 받고 있지 않습니다. 함께하고 싶으신 분은 의견 보내기로 알려 주세요.</p></div>
 <div class="tier"><b>기록 보관</b><p class="note">가입하면 기록이 서버에 보관되어 휴대폰을 바꿔도 이어집니다. 가입하지 않으면 이 휴대폰(브라우저) 안에만 있어서 브라우저 기록을 지우거나 기기를 바꾸면 사라질 수 있어요. 아래 버튼으로 파일로 내보내 둘 수도 있습니다.</p>
 <div class="row"><button class="btn sage" data-act="exportData">기록 내보내기</button><button class="btn line" data-act="importData">기록 가져오기</button></div><input type="file" id="impFile" accept="application/json,.json" hidden></div>
@@ -1186,7 +1186,7 @@ let fbArea='기타',fbBusy=false;
 function feedback(){
   const h=location.hash.slice(1);fbArea={rest:'찬양',standard:'성경',action:'나눔',note:'여정'}[h]||'기타';let d='';try{d=sessionStorage.getItem('selah.fb')||''}catch(e){}
   openSheet(`<h2 class="h">의견 보내기</h2><p class="note">시험 운영 중인 셀라를 써 보신 느낌을 적어 주세요. 좋았던 점, 불편한 점, 틀린 곳 모두 좋습니다.</p>
-<span class="lbl">어느 화면 이야기인가요?</span><div class="row" id="fbAreas" style="flex-wrap:wrap">${FB_AREAS.map(a=>`<button class="chip${a===fbArea?' on':''}" data-act="fbArea" data-v="${a}">${a}</button>`).join('')}</div>
+<span class="lbl">어느 화면 이야기인가요?</span><div class="row" id="fbAreas" style="flex-wrap:wrap">${FB_AREAS.map(a=>`<button class="chip${a===fbArea?' on':''}" data-act="fbArea" data-v="${a}">${a==='여정'?'나의 셀라':a}</button>`).join('')}</div>
 <textarea id="fbBody" rows="6" maxlength="2000" placeholder="예) 성경에서 글씨가 작아요. 찬양을 고른 뒤 뒤로 가기가 헷갈려요."></textarea>
 <input class="inp" id="fbContact" maxlength="100" placeholder="이름이나 연락처 (안 쓰셔도 됩니다)">
 <p class="note">적어 주신 글과 사용 기기 종류만 전달됩니다. 순례노트 기록은 함께 보내지 않습니다.</p>
@@ -1395,8 +1395,8 @@ function adminDraw(){
 <div class="tier"><b>지역별 가입자</b>${bar(s.by_region||[],'region')}</div>
 <div class="tier"><b>날짜별 가입 (최근 14일)</b>${bar(s.by_day||[],'day')}</div>
 <div class="tier"><b>기록 종류별 건수</b>${bar(s.by_type||[],'type',t=>LOGNAME[t]||t)}</div>
-<div class="tier"><b>받은 의견 ${list.length}건</b><div class="row" id="admAreas" style="flex-wrap:wrap;margin:6px 0 8px">${areas.map(a=>`<button class="chip${a===admArea?' on':''}" data-act="admArea" data-v="${a}">${a}</button>`).join('')}</div>
-${list.length?list.map(f=>`<div style="border-top:1px solid var(--line);padding:10px 0"><span class="note">${kst(f.created_at)} · ${esc(f.area)}${f.ver?' · '+esc(f.ver):''}</span><p style="margin:4px 0;white-space:pre-wrap;word-break:break-word">${esc(f.body)}</p>${f.contact?`<span class="note">연락처: ${esc(f.contact)}</span>`:''}</div>`).join(''):'<p class="note">아직 받은 의견이 없어요</p>'}</div>
+<div class="tier"><b>받은 의견 ${list.length}건</b><div class="row" id="admAreas" style="flex-wrap:wrap;margin:6px 0 8px">${areas.map(a=>`<button class="chip${a===admArea?' on':''}" data-act="admArea" data-v="${a}">${a==='여정'?'나의 셀라':a}</button>`).join('')}</div>
+${list.length?list.map(f=>`<div style="border-top:1px solid var(--line);padding:10px 0"><span class="note">${kst(f.created_at)} · ${f.area==='여정'?'나의 셀라':esc(f.area)}${f.ver?' · '+esc(f.ver):''}</span><p style="margin:4px 0;white-space:pre-wrap;word-break:break-word">${esc(f.body)}</p>${f.contact?`<span class="note">연락처: ${esc(f.contact)}</span>`:''}</div>`).join(''):'<p class="note">아직 받은 의견이 없어요</p>'}</div>
 <div class="row"><button class="btn" data-act="admin">새로 고침</button><button class="btn line" data-act="member">뒤로</button></div>`)}
 function privacy(){openSheet(`<h2 class="h">개인정보 처리방침</h2>
 <div class="tier"><b>무엇을 받나요</b><p class="note">가입할 때: 이메일, 비밀번호, 별명, 지역(선택).<br>카카오로 가입할 때: 카카오가 전해 주는 닉네임과 프로필 사진 주소, (동의한 경우) 이메일.<br>쓰는 동안: 내가 남긴 기록(실천, 은혜 한 줄, 읽은 장, 통독 진도와 완독 기록, 「발견」 진도 등).<br>의견 보내기: 적은 글, 고른 화면, 연락처(적은 경우), 기기 종류.<br>가입하지 않으면 기록은 이 휴대폰 안에만 있고 서버로 가지 않습니다.</p></div>
