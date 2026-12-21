@@ -252,7 +252,7 @@ body{letter-spacing:-.01em}
 .sh-hero{display:flex;flex-direction:column;gap:6px;padding:4px 2px 0}
 .sh-hero h2{font-size:24px;font-weight:800;letter-spacing:-.03em;margin:0;color:var(--ink)}
 .sh-hero p{font-size:14px;color:var(--mute);margin:0}
-.sh-hero .row{margin-top:10px;gap:8px}.sh-hero .btn{flex:1;padding:12px 10px;font-size:15px}
+.sh-hero .row{margin-top:8px;gap:8px}.sh-hero .btn{flex:1;padding:10px 10px;font-size:14.5px}
 .sh-seg{display:flex;border-bottom:1px solid var(--line)}
 .sh-seg button{flex:1;border:0;background:none;padding:10px 4px;font-size:14px;font-weight:500;color:var(--mute);border-bottom:2px solid transparent;margin-bottom:-1px}
 .sh-seg button span{font-size:11px;margin-left:4px;font-weight:400}
@@ -265,7 +265,7 @@ body{letter-spacing:-.01em}
 .sh-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 14px;display:flex;flex-direction:column;gap:12px}
 .sh-card h3{font-size:16px;font-weight:700;letter-spacing:-.02em;margin:0;display:flex;align-items:baseline;justify-content:space-between;gap:8px}
 .sh-card h3 small{font-size:12px;font-weight:400;color:var(--mute)}
-.sh-cats{display:flex;flex-wrap:wrap;gap:6px}
+.sh-cats{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin:0 -14px;padding:0 14px}.sh-cats::-webkit-scrollbar{display:none}.sh-cats button{flex:none;white-space:nowrap}
 .sh-cats button{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 10px;font-size:13px;color:var(--ink)}
 .sh-cats button[aria-pressed=true]{background:var(--sage);border-color:var(--sage);color:#fff;font-weight:600}
 .sh-f{display:grid;grid-template-columns:7.5em 1fr;gap:8px;align-items:end}.sh-f label,.sh-form label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mute)}
@@ -910,7 +910,7 @@ var SHT=[['find','찾기'],['talent','재능'],['wish','소원나무'],['church'
 var SHK={OFFER:['나눌게요','o'],REQUEST:['필요해요','r'],TALENT:['재능','t']};
 var SHD=[['OFFER','goods','서울','겨울 이불 두 채 나눕니다','세탁해 둔 깨끗한 이불입니다.'],['REQUEST','goods','경북','유아용 카시트가 필요해요','돌 지난 아이가 쓸 수 있는 것이면 좋겠습니다.'],['OFFER','food','부산','반찬 나눔 (매주 토요일)','혼자 지내시는 어르신 두 가정에 전해 드리고 싶어요.'],['REQUEST','food','전남','지역아동센터 간식','아이들 스무 명이 먹을 간식이 필요합니다.'],['TALENT','skill','경기','이발 봉사 가능합니다','한 달에 한 번, 어르신 이발을 도울 수 있어요.'],['TALENT','skill','대구','교회 음향 점검','작은 교회 음향 장비를 살펴 드립니다.'],['OFFER','time','인천','병원 동행','평일 오전에 병원 가시는 길을 함께할 수 있어요.'],['REQUEST','time','강원','주일 예배 차량 동행','거동이 불편한 어머니가 예배에 가실 수 있도록 도와주실 분을 찾습니다.'],['TALENT','expert','서울','세무 상담 (세무사)','미자립교회와 선교 단체의 세무 질문에 답해 드립니다.'],['TALENT','expert','대전','법률 기초 상담','임대차, 근로 문제의 기본 방향을 안내해 드려요.'],['TALENT','edu','광주','중학생 수학 공부방','주 1회 온라인으로 가르칠 수 있습니다.'],['REQUEST','edu','충남','다문화 가정 한글 교실 선생님','토요일 오전에 도와주실 분을 찾습니다.'],['OFFER','baby','울산','신생아 옷과 젖병 소독기','깨끗하게 쓴 것들입니다.'],['REQUEST','baby','경남','쌍둥이 유모차','출산을 앞둔 가정입니다.'],['REQUEST','pray','제주','수술을 앞둔 아버지를 위해','다음 주 수술이 잘 마쳐지도록 기도해 주세요.'],['REQUEST','pray','해외','선교지 비자 연장을 위해','가족이 함께 머물 수 있도록 기도 부탁드립니다.'],['OFFER','job','경기','카페 주말 근무자 구합니다','청년 한 명에게 일자리를 드리고 싶습니다.'],['REQUEST','job','전북','재취업을 준비하는 50대 가장','사무 보조, 운전 경력이 있습니다.'],['OFFER','space','충북','평일 낮 교육관 사용','소모임이나 공부방으로 쓰실 수 있어요.'],['REQUEST','space','세종','청년 기도 모임 장소','주 1회 저녁, 열 명쯤 모일 곳을 찾습니다.'],['REQUEST','relief','경북','화재 피해 가정 생필품','이불과 겨울옷이 급히 필요합니다.'],['OFFER','fund','서울','선교지 어린이 급식 후원','검증된 공식 단체를 통해서만 연결됩니다.']];
 var SHCH=[['예시 교회 가','경북','반찬 나눔, 어르신 이발'],['예시 교회 나','서울','공부방, 청년 일자리 상담'],['예시 교회 다','전남','지역아동센터 간식, 긴급구호 창고'],['예시 교회 라','강원','예배 차량 동행, 농촌 일손 돕기']];
-function shS(){return S.sh||(S.sh={mode:'mine',tab:'find',cat:'',region:'',kind:'',q:''})}
+function shS(){return S.sh||(S.sh={mode:shMine().length?'mine':'demo',tab:'find',cat:'',region:'',kind:'',q:''})}
 function shMine(){try{const a=JSON.parse(localStorage.getItem('selah.share')||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
 function shSave(a){try{localStorage.setItem('selah.share',JSON.stringify(a))}catch(e){toast('이 기기에 저장하지 못했어요')}}
 function shCat(id){return SHC.find(c=>c[0]===id)||SHC[0]}
@@ -957,11 +957,11 @@ function shFund(){return `<div class="sh-card"><h3>후원</h3><p class="note" st
   ${shS().mode==='demo'?`<div class="sh-list">${MISSIONS.map(m=>`<div class="sh-item"><div class="row"><span class="pill ex">예시 · 실제 단체 아님</span></div><b>${m[0]}</b><p>${m[1]}</p></div>`).join('')}</div>`:'<div class="sh-empty">연결된 곳이 아직 없어요.</div>'}
   <p class="note" style="margin:0">셀라 파트너 안내는 화면 위 「안내」에 있어요.</p></div>`}
 function renderAction(){const s=shS();S.sub='share';
-  const info={mine:'내 기록은 이 기기에만 저장되고 다른 사람에게 보이지 않아요.',demo:'아래 글은 실제 글이 아니라 예시예요.',live:'이웃과 직접 주고받는 나눔은 준비 중이에요.'}[s.mode];
+  const info={mine:'내 기록은 이 기기에만 저장되고 다른 사람에게 보이지 않아요.',demo:'이웃 나눔이 열리기 전이라, 지금 보이는 글은 모두 예시예요.',live:'이웃과 직접 주고받는 나눔은 준비 중이에요.'}[s.mode];
   const body=s.mode==='live'&&s.tab!=='find'&&s.tab!=='church'&&s.tab!=='fund'&&s.tab!=='done'?shLive(SHT.find(t=>t[0]===s.tab)[1]):({find:shFind,talent:shTalent,wish:shWish,church:shChurch,map:shMap,match:shMatch,done:shDone,fund:shFund}[s.tab]||shFind)();
   $('#v-action').innerHTML=`<div class="sh-hero"><h2>셀라 사랑이음</h2><p>가진 것을 나누고, 필요한 것을 구하는 곳이에요.</p>
   <div class="row"><button class="btn" data-sa="write" data-k="OFFER">나눌게요</button><button class="btn line" data-sa="write" data-k="REQUEST">필요해요</button></div></div>
-  <div class="sh-seg" role="group" aria-label="보기 방식">${[['mine','내 기록'],['demo','예시 둘러보기'],['live','이웃 나눔']].map(m=>`<button data-sa="mode" data-m="${m[0]}" aria-pressed="${s.mode===m[0]}">${m[1]}${m[0]==='live'?'<span>준비 중</span>':''}</button>`).join('')}</div>
+  <div class="sh-seg" role="group" aria-label="보기 방식">${[['demo','둘러보기'],['mine','내 기록'],['live','이웃 나눔']].map(m=>`<button data-sa="mode" data-m="${m[0]}" aria-pressed="${s.mode===m[0]}">${m[1]}${m[0]==='live'?'<span>준비 중</span>':''}</button>`).join('')}</div>
   <p class="sh-info">${info}</p>
   <div class="sh-tabs" role="group" aria-label="나눔 메뉴">${SHT.map(t=>`<button data-sa="tab" data-t="${t[0]}" aria-pressed="${s.tab===t[0]}">${t[1]}</button>`).join('')}</div>
   ${body}
