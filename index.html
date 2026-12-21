@@ -353,6 +353,21 @@ header.top:has(~ #main #v-action.on){display:none}
 .tier .note:has(>b.mk){display:flex;gap:10px;align-items:baseline}
 .tier .note b.mk{flex:none;width:4.3em;font-size:inherit;color:var(--ink);font-weight:700;letter-spacing:-.01em}
 .tier .note+.note{margin-top:6px}
+
+/* 글 종류 구분: 탭 한 줄 전체 + 색 점, 목록 그림도 종류별 색 */
+.sh-kseg{gap:0;padding:3px}
+.sh-kseg button{display:flex;align-items:center;justify-content:center;gap:5px;font-size:14px;padding:9px 0;position:relative}
+.sh-kseg button+button:not([aria-pressed=true])::before{content:"";position:absolute;left:0;top:28%;bottom:28%;width:1px;background:#DDD3C4}
+.sh-kseg button[aria-pressed=true]+button::before{display:none}
+.kd{width:7px;height:7px;border-radius:50%;flex:none}
+.kd.k-o{background:var(--sage)}.kd.k-r{background:var(--terra)}.kd.k-t{background:#8A77A8}
+.sh-th.k-o{background:#E8EFE9}.sh-th.k-o svg{stroke:var(--sage)}
+.sh-th.k-r{background:#F8E6DD}.sh-th.k-r svg{stroke:#A2502F}
+.sh-th.k-t{background:#EEE8F3}.sh-th.k-t svg{stroke:#6B5A86}
+.sh-wr.fab{position:fixed;z-index:30;right:max(16px,calc(50vw - 224px));bottom:calc(84px + env(safe-area-inset-bottom));height:46px;padding:0 16px 0 12px;border-radius:23px;background:var(--terra);border-color:var(--terra);color:#fff;font-size:15px;box-shadow:0 3px 10px rgba(45,41,38,.22)}
+.sh-wr.fab svg{stroke:#fff}
+#v-action .sh-list{padding-bottom:64px}
+.sh-kseg{grid-template-columns:.7fr 1fr 1fr 1fr}
 </style>
 <div class="ov" id="study">
   <div class="bar"><button class="ghost" data-act="studyBack">← 돌아가기</button><b id="sTitle" style="cursor:default"></b></div>
@@ -996,7 +1011,7 @@ function shPool(){const s=shS(),m=shMine().map(x=>Object.assign({mine:1},x));ret
 function shGet(id){return String(id)[0]==='d'?shDemo()[+String(id).slice(1)]:(shMine().map(x=>Object.assign({mine:1},x)).find(x=>x.id===id))}
 function shFilter(a){const s=shS(),q=s.q.trim().toLowerCase();return a.filter(x=>(!s.cat||x.cat===s.cat)&&(!s.region||x.region===s.region)&&(!s.kind||x.kind===s.kind)&&(!q||(x.title+' '+(x.body||'')+' '+(x.region||'')).toLowerCase().includes(q)))}
 function shItem(x){const k=SHK[x.kind]||SHK.OFFER,c=shCat(x.cat);
-  return `<button class="sh-item${x.done?' done':''}" data-sa="view" data-id="${x.id}">${x.ph&&shPh(x.id)?`<img class="sh-th" src="${shPh(x.id)}" alt="">`:`<span class="sh-th" aria-hidden="true"><svg viewBox="0 0 24 24">${SHI[c[2]]}</svg></span>`}<span class="sh-rb"><b>${esc(x.title)}</b><span class="sh-meta">${x.region?esc(x.region)+' · ':''}${c[1]}</span><span class="sh-tags"><span class="pill ${k[1]}">${k[0]}</span>${x.demo?'<span class="pill ex">예시</span>':x.done?`<span class="pill ex">${x.kind==='REQUEST'?'해결됨':'나눔 완료'}</span>`:'<span class="pill ex">내 글</span>'}${x.yt?'<span class="pill ex">영상</span>':''}</span></span></button>`}
+  return `<button class="sh-item${x.done?' done':''}" data-sa="view" data-id="${x.id}">${x.ph&&shPh(x.id)?`<img class="sh-th" src="${shPh(x.id)}" alt="">`:`<span class="sh-th k-${k[1]}" aria-hidden="true"><svg viewBox="0 0 24 24">${SHI[{o:'gift',r:'hand',t:'tool'}[k[1]]]}</svg></span>`}<span class="sh-rb"><b>${esc(x.title)}</b><span class="sh-meta">${x.region?esc(x.region)+' · ':''}${c[1]}</span><span class="sh-tags"><span class="pill ${k[1]}">${k[0]}</span>${x.demo?'<span class="pill ex">예시</span>':x.done?`<span class="pill ex">${x.kind==='REQUEST'?'해결됨':'나눔 완료'}</span>`:'<span class="pill ex">내 글</span>'}${x.yt?'<span class="pill ex">영상</span>':''}</span></span></button>`}
 function shView(id){const x=shGet(id);if(!x)return;const k=SHK[x.kind]||SHK.OFFER,c=shCat(x.cat);let acts='';
   if(x.mine)acts=(x.done?'':`<button class="btn sage" data-sa="done" data-id="${x.id}">${x.kind==='REQUEST'?'해결됐어요':'나눴어요'}</button>`)+`<button class="btn line" data-sa="del" data-id="${x.id}">지우기</button>`;
   else if(x.cat==='pray')acts=`<button class="btn sage" data-sa="pray" data-id="${x.id}" ${S.prayed&&S.prayed[x.id]?'disabled':''}>${S.prayed&&S.prayed[x.id]?'기도했어요':'기도하기'}</button>`;
@@ -1004,7 +1019,7 @@ function shView(id){const x=shGet(id);if(!x)return;const k=SHK[x.kind]||SHK.OFFE
 function shOpts(list,cur,first){return (first?`<option value="">${first}</option>`:'')+list.map(o=>{const v=Array.isArray(o)?o[0]:o,l=Array.isArray(o)?o[1]:o;return `<option value="${v}"${v===cur?' selected':''}>${l}</option>`}).join('')}
 function shLive(what){return `<div class="sh-card"><h3>${what}</h3><p class="note" style="margin:0">이웃과 직접 주고받는 나눔은 아직 열지 않았어요. 본인 확인, 신고와 차단, 운영 기준을 갖춘 뒤에 열어요.</p></div>`}
 function shFind(){const s=shS(),all=shPool(),a=shFilter(all);
-  return `<div class="sh-kind"><div class="sh-kseg" role="group" aria-label="글 종류">${[['','전체'],['OFFER','나눌게요'],['REQUEST','필요해요'],['TALENT','도울게요']].map(k=>`<button data-sa="kind" data-k="${k[0]}" aria-pressed="${s.kind===k[0]}">${k[1]}</button>`).join('')}</div><button class="sh-wr" data-sa="compose"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>글쓰기</button></div>
+  return `<div class="sh-kind"><div class="sh-kseg" role="group" aria-label="글 종류">${[['','전체',''],['OFFER','나눌게요','o'],['REQUEST','필요해요','r'],['TALENT','도울게요','t']].map(k=>`<button data-sa="kind" data-k="${k[0]}" aria-pressed="${s.kind===k[0]}">${k[2]?`<i class="kd k-${k[2]}"></i>`:''}${k[1]}</button>`).join('')}</div><button class="sh-wr fab" data-sa="compose"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>글쓰기</button></div>
   ${s.so||s.q?`<div class="sh-q"><input id="shQ" type="search" enterkeyhint="search" maxlength="30" placeholder="찾을 낱말" aria-label="검색어" value="${esc(s.q)}"><button class="btn line" data-sa="search">검색</button></div>`:''}
   ${SHV.length?`<div class="sh-vids"><b>나눔 이야기</b><div class="sh-vrow">${SHV.map(v=>`<button data-sa="vplay" data-yt="${v.yt}" data-title="${esc(v.title)}">${shThumb(v.yt,'sh-vt')}<span class="sh-vn">${esc(v.title)}</span></button>`).join('')}</div></div>`:''}
   <p class="sh-info">이웃 나눔이 열리기 전이라, 「내 글」 말고는 모두 예시예요.</p>
