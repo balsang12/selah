@@ -257,7 +257,7 @@ body{letter-spacing:-.01em}
 .sh-seg button{flex:1;border:0;background:none;padding:10px 4px;font-size:14px;font-weight:500;color:var(--mute);border-bottom:2px solid transparent;margin-bottom:-1px}
 .sh-seg button span{font-size:11px;margin-left:4px;font-weight:400}
 .sh-seg button[aria-pressed=true]{color:var(--ink);font-weight:700;border-bottom-color:var(--ink)}
-.sh-info{font-size:12.5px;color:var(--mute);margin:-6px 2px}
+.sh-info{font-size:12.5px;color:var(--mute);margin:-8px 2px}
 .sh-tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin:0 -16px;padding:0 16px}
 .sh-tabs::-webkit-scrollbar{display:none}
 .sh-tabs button{flex:none;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:7px 12px;font-size:13.5px;color:var(--ink);white-space:nowrap}
@@ -293,6 +293,10 @@ body{letter-spacing:-.01em}
 .tabs button.mid[aria-current=page] .ti{background:var(--sage)}
 .tabs{align-items:stretch}
 .tabs button.mid .ti,.tabs button.mid[aria-current=page] .ti{width:auto;height:26px;border-radius:0;background:none;color:inherit;margin-top:0;box-shadow:none}
+.sh-item .row{margin-top:2px}
+.sh-item p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--mute)}
+.sh-ctrl{display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--line);padding-top:14px}
+.sh-more{display:flex;flex-direction:column;gap:12px}
 </style>
 <div class="ov" id="study">
   <div class="bar"><button class="ghost" data-act="studyBack">← 돌아가기</button><b id="sTitle" style="cursor:default"></b></div>
@@ -919,15 +923,15 @@ function shFilter(a){const s=shS(),q=s.q.trim().toLowerCase();return a.filter(x=
 function shItem(x){const k=SHK[x.kind]||SHK.OFFER,c=shCat(x.cat);let acts='';
   if(x.mine)acts=(x.done?`<span class="note">${x.kind==='REQUEST'?'해결됨':'나눔 완료'}</span>`:`<button class="btn sage" data-sa="done" data-id="${x.id}">${x.kind==='REQUEST'?'해결됐어요':'나눴어요'}</button>`)+`<button class="btn line" data-sa="del" data-id="${x.id}">지우기</button>`;
   else if(x.demo&&x.cat==='pray')acts=`<button class="btn sage" data-sa="pray" data-id="${x.id}" ${S.prayed&&S.prayed[x.id]?'disabled':''}>${S.prayed&&S.prayed[x.id]?'기도했어요':'기도하기'}</button>`;
-  return `<div class="sh-item${x.done?' done':''}"><div class="row"><span class="pill ${k[1]}">${k[0]}</span>${x.demo?'<span class="pill ex">예시</span>':''}<span class="note">${c[1]}${x.region?' · '+esc(x.region):''}</span></div><b>${esc(x.title)}</b>${x.body?`<p>${esc(x.body)}</p>`:''}${acts?`<div class="row acts">${acts}</div>`:''}</div>`}
+  return `<div class="sh-item${x.done?' done':''}"><b>${esc(x.title)}</b>${x.body?`<p>${esc(x.body)}</p>`:''}<div class="row"><span class="pill ${k[1]}">${k[0]}</span>${x.demo?'<span class="pill ex">예시</span>':''}<span class="note">${c[1]}${x.region?' · '+esc(x.region):''}</span></div>${acts?`<div class="row acts">${acts}</div>`:''}</div>`}
 function shOpts(list,cur,first){return (first?`<option value="">${first}</option>`:'')+list.map(o=>{const v=Array.isArray(o)?o[0]:o,l=Array.isArray(o)?o[1]:o;return `<option value="${v}"${v===cur?' selected':''}>${l}</option>`}).join('')}
 function shLive(what){return `<div class="sh-card"><h3>${what}</h3><p class="note" style="margin:0">이웃과 직접 주고받는 나눔은 아직 열지 않았어요. 본인 확인, 신고와 차단, 운영 기준을 갖춘 뒤에 열어요.</p></div>`}
 function shFind(){const s=shS(),all=shPool(),a=shFilter(all);
-  return `<div class="sh-card"><div class="sh-cats"><button data-sa="cat" data-c="" aria-pressed="${!s.cat}">전체</button>${SHC.map(c=>`<button data-sa="cat" data-c="${c[0]}" aria-pressed="${s.cat===c[0]}">${c[1]}</button>`).join('')}</div>
+  return `<div class="sh-card"><h3>${s.mode==='mine'?'내 기록':'목록'}<small>${a.length}건</small></h3>
+  ${a.length?`<div class="sh-list">${a.map(shItem).join('')}</div>`:`<div class="sh-empty">${s.mode==='live'?'아직 열지 않아 글이 없어요.':all.length?'조건에 맞는 글이 없어요.':'아직 적은 것이 없어요.'}</div>`}
+  <div class="sh-ctrl"><div class="sh-cats"><button data-sa="cat" data-c="" aria-pressed="${!s.cat}">전체</button>${SHC.map(c=>`<button data-sa="cat" data-c="${c[0]}" aria-pressed="${s.cat===c[0]}">${c[1]}</button>`).join('')}</div>
   <div class="sh-f"><label>지역<select id="shRegion">${shOpts(REGIONS,s.region,'전국')}</select></label>
-  <div class="q"><label>검색<input id="shQ" type="search" enterkeyhint="search" maxlength="30" placeholder="동네 이름이나 낱말" value="${esc(s.q)}"></label><button class="btn" data-sa="search">검색</button></div></div>
-  <h3 style="border-top:1px solid var(--line);padding-top:12px">${s.mode==='mine'?'내 기록':'목록'}<small>${a.length}건</small></h3>
-  ${a.length?`<div class="sh-list">${a.map(shItem).join('')}</div>`:`<div class="sh-empty">${s.mode==='live'?'아직 열지 않아 글이 없어요.':all.length?'조건에 맞는 글이 없어요.':'아직 적은 것이 없어요.'}</div>`}</div>`}
+  <div class="q"><label>검색<input id="shQ" type="search" enterkeyhint="search" maxlength="30" placeholder="동네 이름이나 낱말" value="${esc(s.q)}"></label><button class="btn" data-sa="search">검색</button></div></div></div></div>`}
 function shTalent(){const mine=shMine().filter(x=>x.kind==='TALENT'),demo=shS().mode==='demo'?shPool().filter(x=>x.kind==='TALENT'):[];
   return `<div class="sh-card"><h3>재능</h3><p class="note" style="margin:0">내가 도울 수 있는 일을 적어 두세요. 이 기기에만 저장돼요.</p>
   <button class="btn" data-sa="write" data-k="TALENT">재능 적기</button>
@@ -961,10 +965,11 @@ function renderAction(){const s=shS();S.sub='share';
   const body=s.mode==='live'&&s.tab!=='find'&&s.tab!=='church'&&s.tab!=='fund'&&s.tab!=='done'?shLive(SHT.find(t=>t[0]===s.tab)[1]):({find:shFind,talent:shTalent,wish:shWish,church:shChurch,map:shMap,match:shMatch,done:shDone,fund:shFund}[s.tab]||shFind)();
   $('#v-action').innerHTML=`<div class="sh-hero"><h2>나눔</h2><p>가진 것을 나누고, 필요한 것을 구하는 곳이에요.</p>
   <div class="row"><button class="btn" data-sa="write" data-k="OFFER">나눌게요</button><button class="btn line" data-sa="write" data-k="REQUEST">필요해요</button></div></div>
-  <div class="sh-seg" role="group" aria-label="보기 방식">${[['demo','둘러보기'],['mine','내 기록'],['live','이웃 나눔']].map(m=>`<button data-sa="mode" data-m="${m[0]}" aria-pressed="${s.mode===m[0]}">${m[1]}${m[0]==='live'?'<span>준비 중</span>':''}</button>`).join('')}</div>
   <p class="sh-info">${info}</p>
-  <div class="sh-tabs" role="group" aria-label="나눔 메뉴">${SHT.map(t=>`<button data-sa="tab" data-t="${t[0]}" aria-pressed="${s.tab===t[0]}">${t[1]}</button>`).join('')}</div>
   ${body}
+  <div class="sh-more"><div class="sh-seg" role="group" aria-label="보기 방식">${[['demo','둘러보기'],['mine','내 기록'],['live','이웃 나눔']].map(m=>`<button data-sa="mode" data-m="${m[0]}" aria-pressed="${s.mode===m[0]}">${m[1]}${m[0]==='live'?'<span>준비 중</span>':''}</button>`).join('')}</div>
+
+  <div class="sh-tabs" role="group" aria-label="나눔 메뉴">${SHT.map(t=>`<button data-sa="tab" data-t="${t[0]}" aria-pressed="${s.tab===t[0]}">${t[1]}</button>`).join('')}</div></div>
   <div class="sh-card sh-safe"><h3>나눔 약속</h3><p>연락처, 주소, 계좌번호는 글에 쓰지 않아요. 개인끼리 돈을 보내거나 받지 않아요. 급한 일은 119, 112, 129로 연락하세요.</p>
   <div class="row"><button class="btn line" data-sa="rules">자세히 보기</button><button class="btn line" data-sa="prayLog">내 중보기도</button></div></div>`;
   const on=document.querySelector('#v-action .sh-tabs [aria-pressed=true]'),box=document.querySelector('#v-action .sh-tabs');if(on&&box)box.scrollLeft=Math.max(0,on.offsetLeft-(box.clientWidth-on.offsetWidth)/2);
@@ -978,11 +983,11 @@ function shWrite(k){const lab={OFFER:'나눌게요',REQUEST:'필요해요',TALEN
   <button class="btn" data-sa="save">저장</button><button class="btn line" data-act="closeSheet">닫기</button>`)}
 function shAct(e){const b=e.target.closest('[data-sa]');if(!b)return;const d=b.dataset,s=shS();
   switch(d.sa){
-    case 'mode':s.mode=d.m;renderAction();break;
-    case 'tab':s.tab=d.t;renderAction();if(b.closest('.sh-safe'))$('#main').scrollTop=0;break;
-    case 'cat':s.cat=d.c;renderAction();break;
-    case 'search':s.q=($('#shQ')||{}).value||'';renderAction();break;
-    case 'goRegion':s.region=d.r;s.cat='';s.kind='';s.q='';s.tab='find';renderAction();break;
+    case 'mode':s.mode=d.m;renderAction();$('#main').scrollTop=0;break;
+    case 'tab':s.tab=d.t;renderAction();$('#main').scrollTop=0;break;
+    case 'cat':s.cat=d.c;renderAction();$('#main').scrollTop=0;break;
+    case 'search':s.q=($('#shQ')||{}).value||'';renderAction();$('#main').scrollTop=0;break;
+    case 'goRegion':s.region=d.r;s.cat='';s.kind='';s.q='';s.tab='find';renderAction();$('#main').scrollTop=0;break;
     case 'write':if(s.mode==='live'){toast('이웃 나눔은 준비 중이라 내 기록에 적어 둘게요')}shWrite(d.k);break;
     case 'save':{const f=$('#sheetIn .sh-form');if(!f)return;const title=($('#shwTitle').value||'').trim(),body=($('#shwBody').value||'').trim();if(!title){toast('제목을 적어 주세요');return}
       if(/\d{2,4}[-\s.]?\d{3,4}[-\s.]?\d{4}/.test(title+' '+body)||/@[\w-]+\.[a-z]{2,}/i.test(title+' '+body)){toast('연락처나 계좌번호는 빼고 적어 주세요');return}
@@ -996,8 +1001,8 @@ function shAct(e){const b=e.target.closest('[data-sa]');if(!b)return;const d=b.d
     case 'prayLog':{const p=S.logs.filter(l=>l.type==='PRAY').slice(-30).reverse();openSheet(`<h2 class="h">내 중보기도</h2><p class="note">지금까지 ${S.logs.filter(l=>l.type==='PRAY').length}번</p>${p.length?p.map(l=>`<div class="tier"><span class="note">${esc(l.day||'')}</span><p style="margin:2px 0 0;font-size:13.500px">${esc(l.content)}</p></div>`).join(''):'<div class="sh-empty">아직 없어요.</div>'}<button class="btn line" data-act="closeSheet">닫기</button>`);break}
   }}
 document.addEventListener('click',shAct);
-document.addEventListener('change',e=>{const s=shS();if(e.target.id==='shRegion'){s.region=e.target.value;s.q=($('#shQ')||{}).value||'';renderAction()}else if(e.target.id==='shKind'){s.kind=e.target.value;s.q=($('#shQ')||{}).value||'';renderAction()}});
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='shQ'){shS().q=e.target.value;renderAction()}});
+document.addEventListener('change',e=>{const s=shS();if(e.target.id==='shRegion'){s.region=e.target.value;s.q=($('#shQ')||{}).value||'';renderAction();$('#main').scrollTop=0}else if(e.target.id==='shKind'){s.kind=e.target.value;s.q=($('#shQ')||{}).value||'';renderAction()}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='shQ'){shS().q=e.target.value;renderAction();$('#main').scrollTop=0}});
 
 /* ---------- 여정: 이미 예수님을 만난 분 ---------- */
 var FAITH=[[1,'1년이 안 됐어요',.04],[2,'1년에서 5년 사이예요',.10],[3,'5년에서 20년 사이예요',.20],[4,'20년이 넘었어요',.32]];
