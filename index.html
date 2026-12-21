@@ -318,6 +318,9 @@ img.sh-th{object-fit:cover;display:block}
 .sh-kseg{grid-template-columns:repeat(4,1fr)}
 .sh-kseg button{font-size:14px;padding:8px 0}
 .sh-back{border:0;background:none;font:inherit;font-size:18px;font-weight:800;letter-spacing:-.03em;color:var(--ink);padding:6px 2px}
+header.top:has(~ #main #v-action.on){display:none}
+#main:has(#v-action.on){padding-top:env(safe-area-inset-top)}
+.sh-reg select{-webkit-appearance:none;appearance:none;padding:4px 17px 4px 2px;margin-right:8px;max-width:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.500 4.500L6 8l3.500-3.500' fill='none' stroke='%232D2926' stroke-width='1.800' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 1px center/12px}
 </style>
 <div class="ov" id="study">
   <div class="bar"><button class="ghost" data-act="studyBack">← 돌아가기</button><b id="sTitle" style="cursor:default"></b></div>
@@ -997,7 +1000,7 @@ function renderAction(){const s=shS();S.sub='share';s.mode=s.tab==='mine'?'mine'
   const home=s.tab==='find',fn={mine:shMinePage,talent:shTalent,wish:shWish,church:shChurch,map:shMap,match:shMatch,done:shDone,fund:shFund}[s.tab];
   const top=`<div class="sh-top">${home?`<label class="sh-reg"><span class="sr">지역</span><select id="shRegion">${shOpts(REGIONS,s.region,'전국')}</select></label><label class="sh-reg"><span class="sr">분야</span><select id="shCatSel">${shOpts(SHC.map(c=>[c[0],c[1]]),s.cat,'모든 분야')}</select></label>`:`<button class="sh-back" data-sa="tab" data-t="find">‹ 나눔</button>`}<span style="flex:1"></span>${home?`<button class="sh-ic" data-sa="so" aria-label="검색" aria-pressed="${!!s.so}"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/></svg></button>`:''}<button class="sh-ic" data-sa="menu" aria-label="나눔 메뉴"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>`;
   $('#v-action').innerHTML=top+(home||!fn?shFind():fn());}
-function shMenu(){const n=shMine().length;openSheet(`<h2 class="h">나눔</h2><div class="sh-menu">${SHM.map(m=>`<button data-sa="tab" data-t="${m[0]}">${m[1]}${m[0]==='mine'&&n?`<span>${n}</span>`:''}</button>`).join('')}<button data-sa="rules">나눔 약속</button><button data-sa="prayLog">내 중보기도</button></div><button class="btn line" data-act="closeSheet">닫기</button>`)}
+function shMenu(){const n=shMine().length;openSheet(`<h2 class="h">나눔</h2><div class="sh-menu">${SHM.map(m=>`<button data-sa="tab" data-t="${m[0]}">${m[1]}${m[0]==='mine'&&n?`<span>${n}</span>`:''}</button>`).join('')}<button data-sa="rules">나눔 약속</button><button data-sa="prayLog">내 중보기도</button><button data-act="member">안내 · 로그인</button></div><button class="btn line" data-act="closeSheet">닫기</button>`)}
 function shCompose(){openSheet(`<h2 class="h">어떤 글을 쓸까요?</h2><p class="note">지금은 이 기기에만 저장되고 다른 사람에게 보이지 않아요.</p><button class="btn" data-sa="write" data-k="OFFER">나눌게요</button><button class="btn sage" data-sa="write" data-k="REQUEST">필요해요</button><button class="btn line" data-sa="write" data-k="TALENT">재능 적기</button><button class="link" data-act="closeSheet" style="align-self:center">닫기</button>`)}
 function shWrite(k){shNewPh='';const lab={OFFER:'나눌게요',REQUEST:'필요해요',TALENT:'재능 적기'}[k]||'나눌게요',s=shS(),cats=k==='TALENT'?SHC.filter(c=>['skill','expert','edu','time'].includes(c[0])):SHC,reg=(typeof prof!=='undefined'&&prof&&prof.region)||'';
   openSheet(`<h2 class="h">${lab}</h2><p class="note">이 기기에만 저장돼요. 연락처, 주소, 계좌번호는 쓰지 마세요.</p>
