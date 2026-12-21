@@ -350,6 +350,9 @@ header.top:has(~ #main #v-action.on){display:none}
 .brand small.pre{font-size:11px;font-weight:400;color:var(--mute);margin-right:4px}
 .sh-wr{flex:none;display:inline-flex;align-items:center;gap:3px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;font:inherit;font-size:14.5px;font-weight:600;padding:0 12px 0 9px}
 .sh-wr svg{width:17px;height:17px;fill:none;stroke:var(--terra);stroke-width:2.4;stroke-linecap:round}
+.tier .note:has(>b.mk){display:flex;gap:10px;align-items:baseline}
+.tier .note b.mk{flex:none;width:4.3em;font-size:inherit;color:var(--ink);font-weight:700;letter-spacing:-.01em}
+.tier .note+.note{margin-top:6px}
 </style>
 <div class="ov" id="study">
   <div class="bar"><button class="ghost" data-act="studyBack">← 돌아가기</button><b id="sTitle" style="cursor:default"></b></div>
@@ -1224,14 +1227,22 @@ function openOutside(){const u=location.href.split('#')[0];
   if(IN_KAKAO){location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(u);return}
   if(!IS_IOS)location.href='intent://'+u.replace(/^https?:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;end'}
 if(IN_KAKAO){let tried=false;try{tried=sessionStorage.getItem('selah.out')==='1';sessionStorage.setItem('selah.out','1')}catch(e){}if(!tried)setTimeout(openOutside,300)}
-function member(){openSheet(`<h2 class="h">내 마음의 셀라는 시험 운영 중이에요</h2>
+function member(){openSheet(`<h2 class="h">셀라 안내</h2>
 ${noticeTier()}
-<div class="tier"><b>누구나, 평생 무료</b><p class="note">찬양, 성경, 나눔, 나의 셀라(순례노트), 「발견」은 조건 없이 쓸 수 있고, 앞으로도 무료입니다. 쓰는 분에게 회비를 받지 않습니다.</p></div>
-<div class="tier"><b>셀라 파트너</b><p class="note">셀라는 뜻을 함께하는 그리스도인 사업가, 후원자, 교회와 단체의 후원으로 운영하려고 합니다. 파트너의 후원금은 셀라를 누구에게나 무료로 열어 두는 데 드는 운영비와 필요 경비, 그리고 도움이 필요한 분들을 돕는 데 쓰입니다.</p><p class="note">지금은 준비 단계라 아직 후원을 받고 있지 않습니다. 함께하고 싶으신 분은 의견 보내기로 알려 주세요.</p></div>
-<div class="tier"><b>기록 보관</b><p class="note">가입하면 기록이 서버에 보관되어 휴대폰을 바꿔도 이어집니다. 가입하지 않으면 이 휴대폰(브라우저) 안에만 있어서 브라우저 기록을 지우거나 기기를 바꾸면 사라질 수 있어요. 아래 버튼으로 파일로 내보내 둘 수도 있습니다.</p>
+<div class="tier"><b>셀라는</b><p class="note">내 생각대로 반응하기 전에 1분 멈추어, 찬양과 말씀으로 마음을 주님께 두는 앱이에요. 지금은 시험 운영 중이라 부족한 곳이 있어요.</p></div>
+<div class="tier"><b>네 가지 메뉴</b>
+<p class="note"><b class="mk">찬양</b> 지금 마음을 고르거나 한 줄 적으면 맞는 찬양과 말씀, 1분 실천을 골라 드려요.</p>
+<p class="note"><b class="mk">성경</b> 66권을 개역한글로 읽고, 영어 네 가지 번역과 원어 낱말 풀이, 주석을 함께 볼 수 있어요. 통독 계획도 여기에 있어요.</p>
+<p class="note"><b class="mk">나눔</b> 나눌 것, 필요한 것, 도울 수 있는 일을 적어요. 사진과 영상도 붙일 수 있어요.</p>
+<p class="note"><b class="mk">나의 셀라</b> 실천할수록 자라는 순례 그림, 오늘의 실천, 내 기록, 로그인이 모여 있어요.</p></div>
+<div class="tier"><b>누구나, 평생 무료</b><p class="note">모든 기능을 조건 없이 쓸 수 있고 앞으로도 무료예요. 쓰는 분에게 회비를 받지 않아요.</p></div>
+<div class="tier"><b>셀라 파트너</b><p class="note">셀라는 뜻을 함께하는 그리스도인 사업가, 후원자, 독지가, 교회와 단체의 후원으로 운영하려고 해요. 후원금은 셀라를 누구에게나 무료로 열어 두는 데 드는 운영비와 필요 경비, 그리고 도움이 필요한 분들을 돕는 데 써요.</p><p class="note">지금은 준비 단계라 아직 후원을 받고 있지 않아요. 함께하고 싶으신 분은 아래 「의견 보내기」로 알려 주세요.</p></div>
+<div class="tier"><b>기록은 어디에 남나요</b><p class="note">로그인하면 찬양, 말씀 읽기, 실천, 통독 기록이 서버에 보관되어 휴대폰을 바꿔도 이어져요. 로그인하지 않으면 이 휴대폰(브라우저) 안에만 있어서, 브라우저 기록을 지우거나 기기를 바꾸면 사라질 수 있어요.</p><p class="note">나눔에 적은 글과 사진은 지금은 로그인해도 이 기기에만 저장돼요.</p>
 <div class="row"><button class="btn sage" data-act="exportData">기록 내보내기</button><button class="btn line" data-act="importData">기록 가져오기</button></div><input type="file" id="impFile" accept="application/json,.json" hidden></div>
-<div class="tier"><b>준비 중인 것</b><p class="note">나눔 글 올리기, 악보, 주석의 한국어 번역은 아직 준비 중입니다. 개역개정과 새번역은 성경 읽기 화면에서 대한성서공회 성경플랫폼으로 이어 볼 수 있어요.</p></div>
-<div class="tier"><b>써 보신 느낌을 들려주세요</b><p class="note">좋았던 점, 불편한 점, 틀린 곳을 알려 주시면 고쳐 나가겠습니다.</p><button class="btn" data-act="feedback">의견 보내기</button></div>
+<div class="tier"><b>내 기록은 내 것이에요</b><p class="note">운영자는 한 사람 한 사람의 기록 내용을 들여다보지 않아요. 광고주, 파트너, 교회와 단체 어디에도 개인의 기록을 넘기지 않아요.</p><button class="btn line" data-act="privacy">개인정보 처리방침 보기</button></div>
+<div class="tier"><b>아직 준비 중인 것</b><p class="note">이웃과 실제로 글을 주고받는 나눔, 악보, 주석의 한국어 번역은 준비하고 있어요. 개역개정과 새번역은 성경 읽기 화면에서 대한성서공회 성경플랫폼으로 이어서 볼 수 있어요.</p></div>
+<div class="tier"><b>써 보신 느낌을 들려주세요</b><p class="note">좋았던 점, 불편한 점, 틀린 곳을 알려 주시면 고쳐 나갈게요.</p><button class="btn" data-act="feedback">의견 보내기</button></div>
+<p class="note" style="text-align:center">내 마음의 셀라 · myselah.kr</p>
 <div class="row">${STANDALONE?'':'<button class="btn" data-act="a2hs">홈 화면에 추가하는 법</button>'}<button class="btn line" data-act="closeSheet">닫기</button></div>`)}
 const FB_URL='https://zuvyeojsbpoueinzkukb.supabase.co/rest/v1/feedback',FB_KEY='sb_publishable_ApLwYUZ0ewieZE_qD1Szog_nDwTDFol',FB_AREAS=['찬양','성경','나눔','여정','기타'];
 let fbArea='기타',fbBusy=false;
