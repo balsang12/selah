@@ -313,6 +313,11 @@ img.sh-th{object-fit:cover;display:block}
 .sh-kseg button{border:0;background:none;border-radius:6px;font:inherit;font-size:14.5px;color:var(--mute);padding:8px 2px;white-space:nowrap}
 .sh-kseg button[aria-pressed=true]{background:#fff;color:var(--ink);font-weight:700;box-shadow:0 1px 2px rgba(45,41,38,.12)}
 .sh-wr{flex:none;padding:8px 14px;font-size:14.5px}
+.sh-reg select{font-size:18px;max-width:7.5em}
+.sh-top{gap:2px}
+.sh-kseg{grid-template-columns:repeat(4,1fr)}
+.sh-kseg button{font-size:14px;padding:8px 0}
+.sh-back{border:0;background:none;font:inherit;font-size:18px;font-weight:800;letter-spacing:-.03em;color:var(--ink);padding:6px 2px}
 </style>
 <div class="ov" id="study">
   <div class="bar"><button class="ghost" data-act="studyBack">← 돌아가기</button><b id="sTitle" style="cursor:default"></b></div>
@@ -953,11 +958,10 @@ function shView(id){const x=shGet(id);if(!x)return;const k=SHK[x.kind]||SHK.OFFE
 function shOpts(list,cur,first){return (first?`<option value="">${first}</option>`:'')+list.map(o=>{const v=Array.isArray(o)?o[0]:o,l=Array.isArray(o)?o[1]:o;return `<option value="${v}"${v===cur?' selected':''}>${l}</option>`}).join('')}
 function shLive(what){return `<div class="sh-card"><h3>${what}</h3><p class="note" style="margin:0">이웃과 직접 주고받는 나눔은 아직 열지 않았어요. 본인 확인, 신고와 차단, 운영 기준을 갖춘 뒤에 열어요.</p></div>`}
 function shFind(){const s=shS(),all=shPool(),a=shFilter(all);
-  return `<div class="sh-kind"><div class="sh-kseg" role="group" aria-label="글 종류">${[['','전체'],['OFFER','나눌게요'],['REQUEST','필요해요']].map(k=>`<button data-sa="kind" data-k="${k[0]}" aria-pressed="${s.kind===k[0]}">${k[1]}</button>`).join('')}</div><button class="btn sh-wr" data-sa="compose">글쓰기</button></div>
+  return `<div class="sh-kind"><div class="sh-kseg" role="group" aria-label="글 종류">${[['','전체'],['OFFER','나눌게요'],['REQUEST','필요해요'],['TALENT','재능']].map(k=>`<button data-sa="kind" data-k="${k[0]}" aria-pressed="${s.kind===k[0]}">${k[1]}</button>`).join('')}</div><button class="btn sh-wr" data-sa="compose">글쓰기</button></div>
   ${s.so||s.q?`<div class="sh-q"><input id="shQ" type="search" enterkeyhint="search" maxlength="30" placeholder="찾을 낱말" aria-label="검색어" value="${esc(s.q)}"><button class="btn line" data-sa="search">검색</button></div>`:''}
-  <div class="sh-catw${s.co?' open':''}"><div class="sh-cats"><button data-sa="cat" data-c="" aria-pressed="${!s.cat}">전체</button>${SHC.map(c=>`<button data-sa="cat" data-c="${c[0]}" aria-pressed="${s.cat===c[0]}">${c[1]}</button>`).join('')}</div><button class="sh-catm" data-sa="co" aria-expanded="${!!s.co}">${s.co?'접기':'더보기'}</button></div>
   <p class="sh-info">이웃 나눔이 열리기 전이라, 「내 글」 말고는 모두 예시예요.</p>
-  ${a.length?`<div class="sh-list">${a.map(shItem).join('')}</div>`:`<div class="sh-empty">${s.kind==='REQUEST'?'필요하다는 글이 아직 없어요.':s.kind==='OFFER'?'나누겠다는 글이 아직 없어요.':'조건에 맞는 글이 없어요.'}</div>`}`}
+  ${a.length?`<div class="sh-list">${a.map(shItem).join('')}</div>`:`<div class="sh-empty">${s.cat||s.region||s.q?'조건에 맞는 글이 없어요.':s.kind==='REQUEST'?'필요하다는 글이 아직 없어요.':s.kind==='OFFER'?'나누겠다는 글이 아직 없어요.':'아직 글이 없어요.'}</div>`}`}
 function shMinePage(){const a=shMine().map(x=>Object.assign({mine:1},x));
   return `<div class="sh-card"><h3>내 글<small>${a.length}건</small></h3><p class="note" style="margin:0">이 기기에만 저장되고 다른 사람에게 보이지 않아요.</p>${a.length?`<div class="sh-list">${a.map(shItem).join('')}</div>`:'<div class="sh-empty">아직 적은 것이 없어요.</div>'}<div class="sh-act"><button class="btn" data-sa="write" data-k="OFFER">나눌게요</button><button class="btn line" data-sa="write" data-k="REQUEST">필요해요</button></div></div>`}
 function shTalent(){const mine=shMine().filter(x=>x.kind==='TALENT'),demo=shS().mode==='demo'?shPool().filter(x=>x.kind==='TALENT'):[];
@@ -988,13 +992,11 @@ function shDone(){const mine=shMine().filter(x=>x.done).sort((p,q)=>q.done-p.don
 function shFund(){return `<div class="sh-card"><h3>후원</h3><p class="note" style="margin:0">개인 계좌로 모금하는 글은 받지 않아요. 후원은 운영팀이 확인한 단체와 미자립교회로만 연결할 예정이고, 아직 받고 있지 않아요.</p>
   ${shS().mode==='demo'?`<div class="sh-list">${MISSIONS.map(m=>`<div class="sh-item"><div class="row"><span class="pill ex">예시 · 실제 단체 아님</span></div><b>${m[0]}</b><p>${m[1]}</p></div>`).join('')}</div>`:'<div class="sh-empty">연결된 곳이 아직 없어요.</div>'}
   <p class="note" style="margin:0">셀라 파트너 안내는 화면 위 「안내」에 있어요.</p></div>`}
-var SHM=[['mine','내 글'],['talent','재능'],['wish','소원나무'],['match','나와 맞는 글'],['done','마친 나눔'],['map','지역별'],['church','협력교회'],['fund','후원']];
-function renderAction(){const s=shS();S.sub='share';if(s.cat&&SHC.findIndex(c=>c[0]===s.cat)>2)s.co=true;s.mode=s.tab==='mine'?'mine':'demo';
+var SHM=[['mine','내 글'],['wish','소원나무'],['match','나와 맞는 글'],['done','마친 나눔'],['map','지역별'],['church','협력교회'],['fund','후원']];
+function renderAction(){const s=shS();S.sub='share';s.mode=s.tab==='mine'?'mine':'demo';
   const home=s.tab==='find',fn={mine:shMinePage,talent:shTalent,wish:shWish,church:shChurch,map:shMap,match:shMatch,done:shDone,fund:shFund}[s.tab];
-  const top=`<div class="sh-top">${home?`<label class="sh-reg"><span class="sr">지역</span><select id="shRegion">${shOpts(REGIONS,s.region,'전국')}</select></label>`:'<b class="sh-title">나눔</b>'}<span style="flex:1"></span>${home?`<button class="sh-ic" data-sa="so" aria-label="검색" aria-pressed="${!!s.so}"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/></svg></button>`:''}<button class="sh-ic" data-sa="menu" aria-label="나눔 메뉴"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
-  <div class="sh-tabs" role="group" aria-label="나눔 메뉴">${[['find','전체 글']].concat(SHM).map(m=>`<button data-sa="tab" data-t="${m[0]}" aria-pressed="${(home?'find':s.tab)===m[0]}">${m[1]}</button>`).join('')}</div>`;
-  $('#v-action').innerHTML=top+(home||!fn?shFind():fn());
-  const on=document.querySelector('#v-action .sh-tabs [aria-pressed=true]'),box=document.querySelector('#v-action .sh-tabs');if(on&&box)box.scrollLeft=Math.max(0,on.offsetLeft-(box.clientWidth-on.offsetWidth)/2)}
+  const top=`<div class="sh-top">${home?`<label class="sh-reg"><span class="sr">지역</span><select id="shRegion">${shOpts(REGIONS,s.region,'전국')}</select></label><label class="sh-reg"><span class="sr">분야</span><select id="shCatSel">${shOpts(SHC.map(c=>[c[0],c[1]]),s.cat,'모든 분야')}</select></label>`:`<button class="sh-back" data-sa="tab" data-t="find">‹ 나눔</button>`}<span style="flex:1"></span>${home?`<button class="sh-ic" data-sa="so" aria-label="검색" aria-pressed="${!!s.so}"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/></svg></button>`:''}<button class="sh-ic" data-sa="menu" aria-label="나눔 메뉴"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>`;
+  $('#v-action').innerHTML=top+(home||!fn?shFind():fn());}
 function shMenu(){const n=shMine().length;openSheet(`<h2 class="h">나눔</h2><div class="sh-menu">${SHM.map(m=>`<button data-sa="tab" data-t="${m[0]}">${m[1]}${m[0]==='mine'&&n?`<span>${n}</span>`:''}</button>`).join('')}<button data-sa="rules">나눔 약속</button><button data-sa="prayLog">내 중보기도</button></div><button class="btn line" data-act="closeSheet">닫기</button>`)}
 function shCompose(){openSheet(`<h2 class="h">어떤 글을 쓸까요?</h2><p class="note">지금은 이 기기에만 저장되고 다른 사람에게 보이지 않아요.</p><button class="btn" data-sa="write" data-k="OFFER">나눌게요</button><button class="btn sage" data-sa="write" data-k="REQUEST">필요해요</button><button class="btn line" data-sa="write" data-k="TALENT">재능 적기</button><button class="link" data-act="closeSheet" style="align-self:center">닫기</button>`)}
 function shWrite(k){shNewPh='';const lab={OFFER:'나눌게요',REQUEST:'필요해요',TALENT:'재능 적기'}[k]||'나눌게요',s=shS(),cats=k==='TALENT'?SHC.filter(c=>['skill','expert','edu','time'].includes(c[0])):SHC,reg=(typeof prof!=='undefined'&&prof&&prof.region)||'';
@@ -1023,7 +1025,7 @@ function shAct(e){const b=e.target.closest('[data-sa]');if(!b)return;const d=b.d
       if(/\d{2,4}[-\s.]?\d{3,4}[-\s.]?\d{4}/.test(title+' '+body)||/@[\w-]+\.[a-z]{2,}/i.test(title+' '+body)){toast('연락처나 계좌번호는 빼고 적어 주세요');return}
       const nid='s'+Date.now().toString(36);let ph=0;if(shNewPh){try{localStorage.setItem('selah.sp.'+nid,shNewPh);ph=1}catch(e){toast('사진을 저장할 공간이 모자라 글만 저장했어요')}}shNewPh='';
       const a=shMine();a.unshift({id:nid,ph,kind:f.dataset.k,cat:$('#shwCat').value,region:$('#shwRegion').value||'',title:title.slice(0,40),body:body.slice(0,300),ts:Date.now(),done:null});shSave(a);closeSheet();
-      if(s.tab!=='match'&&s.tab!=='wish'&&s.tab!=='mine'){s.tab=f.dataset.k==='TALENT'?'talent':'find';s.cat='';s.region='';s.kind=s.kind&&f.dataset.k!=='TALENT'?f.dataset.k:'';s.q='';s.so=false}renderAction();$('#main').scrollTop=0;toast('저장했어요');break}
+      if(s.tab!=='match'&&s.tab!=='wish'&&s.tab!=='mine'){s.tab='find';s.cat='';s.region='';s.kind=s.kind?f.dataset.k:'';s.q='';s.so=false}renderAction();$('#main').scrollTop=0;toast('저장했어요');break}
     case 'done':{const a=shMine(),x=a.find(y=>y.id===d.id);if(!x||x.done)return;x.done=Date.now();shSave(a);closeSheet();if(x.kind!=='REQUEST'){const c=shCat(x.cat);addLog('SHARE',c[1]+' 나눔을 실천했어요: '+x.title,c[3])}else toast('해결로 표시했어요');renderAction();break}
     case 'del':openSheet(`<h2 class="h">이 기록을 지울까요?</h2><p class="note">지우면 되돌릴 수 없어요. 여정에 남은 나눔 기록은 그대로 있어요.</p><button class="btn" data-sa="delDo" data-id="${d.id}">지우기</button><button class="btn line" data-act="closeSheet">그만두기</button>`);break;
     case 'delDo':try{localStorage.removeItem('selah.sp.'+d.id)}catch(e){}shSave(shMine().filter(y=>y.id!==d.id));closeSheet();renderAction();break;
@@ -1032,7 +1034,7 @@ function shAct(e){const b=e.target.closest('[data-sa]');if(!b)return;const d=b.d
     case 'prayLog':{const p=S.logs.filter(l=>l.type==='PRAY').slice(-30).reverse();openSheet(`<h2 class="h">내 중보기도</h2><p class="note">지금까지 ${S.logs.filter(l=>l.type==='PRAY').length}번</p>${p.length?p.map(l=>`<div class="tier"><span class="note">${esc(l.day||'')}</span><p style="margin:2px 0 0;font-size:13.500px">${esc(l.content)}</p></div>`).join(''):'<div class="sh-empty">아직 없어요.</div>'}<button class="btn line" data-act="closeSheet">닫기</button>`);break}
   }}
 document.addEventListener('click',shAct);
-document.addEventListener('change',e=>{const s=shS();if(e.target.id==='shwPhoto'){const f=e.target.files&&e.target.files[0];if(!f)return;shPhotoPick(f).then(u=>{shNewPh=u;shPrev()}).catch(()=>{e.target.value='';toast('이 사진은 넣을 수 없어요')});return}if(e.target.id==='shRegion'){s.region=e.target.value;s.q=($('#shQ')||{}).value||'';renderAction();$('#main').scrollTop=0}else if(e.target.id==='shKind'){s.kind=e.target.value;s.q=($('#shQ')||{}).value||'';renderAction()}});
+document.addEventListener('change',e=>{const s=shS();if(e.target.id==='shwPhoto'){const f=e.target.files&&e.target.files[0];if(!f)return;shPhotoPick(f).then(u=>{shNewPh=u;shPrev()}).catch(()=>{e.target.value='';toast('이 사진은 넣을 수 없어요')});return}if(e.target.id==='shCatSel'){s.cat=e.target.value;s.q=($('#shQ')||{}).value||'';renderAction();$('#main').scrollTop=0}else if(e.target.id==='shRegion'){s.region=e.target.value;s.q=($('#shQ')||{}).value||'';renderAction();$('#main').scrollTop=0}else if(e.target.id==='shKind'){s.kind=e.target.value;s.q=($('#shQ')||{}).value||'';renderAction()}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='shQ'){shS().q=e.target.value;renderAction();$('#main').scrollTop=0}});
 
 /* ---------- 여정: 이미 예수님을 만난 분 ---------- */
