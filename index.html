@@ -959,7 +959,7 @@ function shFund(){return `<div class="sh-card"><h3>후원</h3><p class="note" st
 function renderAction(){const s=shS();S.sub='share';
   const info={mine:'내 기록은 이 기기에만 저장되고 다른 사람에게 보이지 않아요.',demo:'이웃 나눔이 열리기 전이라, 지금 보이는 글은 모두 예시예요.',live:'이웃과 직접 주고받는 나눔은 준비 중이에요.'}[s.mode];
   const body=s.mode==='live'&&s.tab!=='find'&&s.tab!=='church'&&s.tab!=='fund'&&s.tab!=='done'?shLive(SHT.find(t=>t[0]===s.tab)[1]):({find:shFind,talent:shTalent,wish:shWish,church:shChurch,map:shMap,match:shMatch,done:shDone,fund:shFund}[s.tab]||shFind)();
-  $('#v-action').innerHTML=`<div class="sh-hero"><h2>셀라 사랑이음</h2><p>가진 것을 나누고, 필요한 것을 구하는 곳이에요.</p>
+  $('#v-action').innerHTML=`<div class="sh-hero"><h2>사랑이음</h2><p>가진 것을 나누고, 필요한 것을 구하는 곳이에요.</p>
   <div class="row"><button class="btn" data-sa="write" data-k="OFFER">나눌게요</button><button class="btn line" data-sa="write" data-k="REQUEST">필요해요</button></div></div>
   <div class="sh-seg" role="group" aria-label="보기 방식">${[['demo','둘러보기'],['mine','내 기록'],['live','이웃 나눔']].map(m=>`<button data-sa="mode" data-m="${m[0]}" aria-pressed="${s.mode===m[0]}">${m[1]}${m[0]==='live'?'<span>준비 중</span>':''}</button>`).join('')}</div>
   <p class="sh-info">${info}</p>
