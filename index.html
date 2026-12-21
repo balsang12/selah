@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>셀라 순례노트</title>
+<title>내 마음의 셀라</title>
 <meta name="description" content="셀라(Selah). 지금 마음에서 시작해 찬양과 말씀, 1분 실천으로 이어지고, 삶의 기록으로 순례노트 그림이 자라는 신앙 루틴.">
 <meta name="theme-color" content="#FBF8F3">
 <link rel="manifest" href="manifest.webmanifest">
@@ -53,7 +53,7 @@ main{flex:1;overflow-y:auto;min-height:0}
 </style>
 <div class="app" id="app">
 <header class="top">
-  <span class="brand">셀라<i>,</i><small>순례노트 · 시험 운영</small></span>
+  <span class="brand"><small class="pre">내 마음의</small>셀라<i>,</i><small>시험 운영</small></span>
   <span class="sp"></span>
   <button class="ghost" data-act="member">안내</button>
 </header>
@@ -279,6 +279,8 @@ button.ow2:hover{background:#E8EFE9}
 .sh-safe p{font-size:12.5px;line-height:1.6;margin:0}.sh-safe .row{gap:6px}.sh-safe .btn{padding:8px 12px;font-size:12.5px;border-radius:10px}
 .sh-safe h3{justify-content:flex-start}.sh-safe h3 svg{width:30px;height:30px;padding:7px;background:var(--sub);border-radius:9px;fill:none;stroke:var(--sage);stroke-width:2}
 @media(min-width:700px){.sh-grid{grid-template-columns:repeat(6,1fr)}.sh-f{grid-template-columns:1fr 1fr 2fr}.sh-f .q{grid-column:auto}}
+.brand small.pre{margin:0 5px 0 0;font-size:12.5px;color:var(--ink)}
+.brand{font-size:23px}
 </style>
 <div class="ov" id="study">
   <div class="bar"><button class="ghost" data-act="studyBack">← 돌아가기</button><b id="sTitle" style="cursor:default"></b></div>
@@ -1103,7 +1105,7 @@ function openOutside(){const u=location.href.split('#')[0];
   if(IN_KAKAO){location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(u);return}
   if(!IS_IOS)location.href='intent://'+u.replace(/^https?:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;end'}
 if(IN_KAKAO){let tried=false;try{tried=sessionStorage.getItem('selah.out')==='1';sessionStorage.setItem('selah.out','1')}catch(e){}if(!tried)setTimeout(openOutside,300)}
-function member(){openSheet(`<h2 class="h">셀라 순례노트는 시험 운영 중이에요</h2>
+function member(){openSheet(`<h2 class="h">내 마음의 셀라는 시험 운영 중이에요</h2>
 ${noticeTier()}${acctTier()}
 <div class="tier"><b>누구나, 평생 무료</b><p class="note">찬양, 성경, 나눔, 여정(순례노트), 「발견」은 조건 없이 쓸 수 있고, 앞으로도 무료입니다. 쓰는 분에게 회비를 받지 않습니다.</p></div>
 <div class="tier"><b>셀라 파트너</b><p class="note">셀라는 뜻을 함께하는 그리스도인 사업가, 후원자, 교회와 단체의 후원으로 운영하려고 합니다. 파트너의 후원금은 셀라를 누구에게나 무료로 열어 두는 데 드는 운영비와 필요 경비, 그리고 도움이 필요한 분들을 돕는 데 쓰입니다.</p><p class="note">지금은 준비 단계라 아직 후원을 받고 있지 않습니다. 함께하고 싶으신 분은 의견 보내기로 알려 주세요.</p></div>
@@ -1254,7 +1256,7 @@ function acctTier(){
   return `<div class="tier"><b>가입하면 기록이 안전하게 보관돼요</b><p class="note">가입은 무료이고, 하지 않아도 지금처럼 쓸 수 있어요. 가입하면 휴대폰을 바꾸거나 잃어버려도 순례노트가 이어집니다.</p><div class="row">${kakaoBtn()}<button class="btn${kakaoOn?' line':''}" data-act="acUp">${kakaoOn?'이메일로 가입':'가입하기'}</button><button class="btn line" data-act="acIn">로그인</button></div>${kakaoNote()}</div>`}
 function acctSheet(up){
   if(!sb){toast('인터넷에 연결된 뒤 다시 열어 주세요');return}
-  openSheet(`<h2 class="h">${up?'셀라 순례노트 가입':'로그인'}</h2>
+  openSheet(`<h2 class="h">${up?'내 마음의 셀라 가입':'로그인'}</h2>
 ${kakaoOn?`<div class="row">${kakaoBtn()}</div>${kakaoNote()}<p class="note" style="text-align:center;margin:10px 0 2px">또는 이메일로</p>`:''}
 <span class="lbl">이메일</span><input class="inp" id="acEmail" type="email" inputmode="email" autocomplete="email" maxlength="120" placeholder="name@example.com">
 <span class="lbl">비밀번호${up?' (8자 이상)':''}</span><input class="inp" id="acPw" type="password" autocomplete="${up?'new-password':'current-password'}" maxlength="72">
@@ -1334,7 +1336,7 @@ function privacy(){openSheet(`<h2 class="h">개인정보 처리방침</h2>
 <div class="tier"><b>왜 받나요</b><p class="note">로그인하고, 기록을 보관해 다른 기기에서도 순례노트를 이어 보도록 하기 위해서입니다. 개인의 기록은 광고에 쓰지 않고, 팔지 않으며, 교회·단체·기업을 포함한 어느 곳에도 넘기지 않습니다. 서비스 개선에는 개인을 알 수 없는 합계(가입자 수, 기록 종류별 건수 등)만 봅니다.</p></div>
 <div class="tier"><b>어디에, 언제까지 두나요</b><p class="note">Supabase(서울 지역 서버)에 보관합니다. 비밀번호는 암호화되어 운영자도 볼 수 없습니다. 앱에서는 본인만 자기 기록을 읽을 수 있고, 다른 회원이나 운영자 화면에서는 기록 내용이 보이지 않습니다. 운영자는 기록 내용을 열람하지 않으며, 장애 해결이나 본인의 요청처럼 꼭 필요한 경우에만 최소한으로 접근합니다. 탈퇴하면 계정과 서버의 기록을 바로 지웁니다.</p></div>
 <div class="tier"><b>내 권리</b><p class="note">안내 → 내 정보 수정에서 별명과 지역을 고치거나 탈퇴할 수 있습니다. 만 14세 미만은 가입할 수 없습니다. 문의는 안내 → 의견 보내기로 해 주세요.</p></div>
-<p class="note">운영: 셀라 순례노트 · 시행일 2026년 12월 18일 (같은 날 개정)</p><button class="btn line" data-act="${me?'acEdit':'member'}">뒤로</button>`)}
+<p class="note">운영: 내 마음의 셀라 · 시행일 2026년 12월 18일 (같은 날 개정)</p><button class="btn line" data-act="${me?'acEdit':'member'}">뒤로</button>`)}
 function a2hs(){
   const how=IN_KAKAO?`<p><b>카카오톡 안에서는 홈 화면에 추가할 수 없어요.</b></p><p>${IS_IOS?'화면 오른쪽 아래의 공유(또는 ⋯) 버튼을 누르고 "Safari로 열기"를':'화면 오른쪽 위의 ⋮ 버튼을 누르고 "다른 브라우저로 열기"를'} 고른 뒤, 그 브라우저에서 다시 이 안내를 열어 주세요.</p>`
    :IS_IOS&&/CriOS|FxiOS|EdgiOS/i.test(UA)?`<ol><li>주소창 오른쪽의 <b>공유 버튼</b>(네모에서 화살표가 올라가는 모양)을 누릅니다.</li><li>목록을 내려 <b>"홈 화면에 추가"</b>를 누릅니다.</li><li>"추가"를 누르면 셀라 아이콘이 생깁니다.</li></ol><p class="note">항목이 안 보이면 사파리로 열어 주세요.</p>`
@@ -1347,7 +1349,7 @@ function a2hs(){
 function firstRun(){
   let seen=false;try{seen=localStorage.getItem('selah.seen')==='1'}catch(e){}
   if(seen||S.logs.length)return;try{localStorage.setItem('selah.seen','1')}catch(e){}
-  openSheet(`<h2 class="h">셀라 순례노트에 오신 것을 환영해요</h2><p>셀라는 잠깐 멈추어 마음을 주님께 두는 시간이에요.</p>
+  openSheet(`<h2 class="h">내 마음의 셀라에 오신 것을 환영해요</h2><p>셀라는 잠깐 멈추어 마음을 주님께 두는 시간이에요.</p>
 <ol><li><b>찬양</b> 탭에서 지금 마음을 고르거나 한 줄 적어 보세요.</li><li>그 마음에 맞는 <b>찬양과 말씀, 1분 실천</b>을 받아요.</li><li>실천하고 기록할 때마다 <b>순례노트</b>의 그림이 조금씩 자랍니다. 처음에는 비바람 치는 광야에서 시작해요.</li></ol>
 <p class="note">시험 운영 중이라 부족한 곳이 있어요. 기록은 이 기기에만 저장됩니다.${IN_KAKAO?' 지금은 카카오톡 안에서 열려 있어요. 다른 브라우저로 열면 홈 화면에 추가할 수 있어요.':''}</p>
 <div class="row">${STANDALONE?'':IN_KAKAO?'<button class="btn" data-act="outside">다른 브라우저로 열기</button>':`<span id="instSlot">${installEvt?'<button class="btn" data-act="install">셀라 앱 설치하기</button>':''}</span>`}<button class="btn sage" data-act="closeSheet">시작하기</button>${STANDALONE?'':'<button class="btn line" data-act="a2hs">홈 화면에 추가하는 법</button>'}</div>`)}
