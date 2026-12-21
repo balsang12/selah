@@ -263,9 +263,9 @@ body{letter-spacing:-.01em}
 .sh-tabs button[aria-pressed=true]{color:var(--ink);font-weight:700;border-bottom-color:var(--ink)}
 .sh-q{display:flex;gap:6px}.sh-q input{flex:1;min-width:0;font:inherit;font-size:15px;border:1px solid var(--line);border-radius:8px;background:#fff;padding:9px 11px;color:var(--ink)}.sh-q .btn{flex:none;padding:9px 14px}
 .sh-catw{position:relative}
-.sh-cats{display:flex;flex-wrap:wrap;gap:6px;max-height:37px;overflow:hidden;padding-right:68px}
+.sh-cats{display:flex;flex-wrap:wrap;gap:6px;max-height:40px;overflow:hidden;padding-right:68px}
 .sh-catw.open .sh-cats{max-height:none;padding-right:0}
-.sh-catm{position:absolute;right:0;top:0;height:37px;border:0;background:var(--bg,#FBF8F3);font:inherit;font-size:13px;color:var(--mute);padding:0 2px 0 10px;text-decoration:underline;text-underline-offset:3px}
+.sh-catm{position:absolute;right:0;top:0;height:40px;border:0;background:var(--bg,#FBF8F3);font:inherit;font-size:13px;color:var(--mute);padding:0 2px 0 10px;text-decoration:underline;text-underline-offset:3px}
 .sh-catw.open .sh-catm{position:static;height:auto;padding:8px 2px 0;display:block;margin-left:auto}
 .sh-cats button{white-space:nowrap;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:7px 13px;font-size:13.5px;color:var(--ink)}
 .sh-cats button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:600}
@@ -307,6 +307,7 @@ img.sh-th{object-fit:cover;display:block}
 .sh-prev{display:flex;align-items:center;gap:10px}.sh-prev:empty{display:none}
 .sh-prev img{width:84px;height:84px;object-fit:cover;border-radius:8px}.sh-prev .btn{padding:7px 12px;font-size:13px}
 .sh-form input[type=file]{padding:8px;font-size:13px}
+.sh-act{display:flex;gap:8px}.sh-act .btn{flex:1;padding:10px 8px;font-size:14.5px}
 </style>
 <div class="ov" id="study">
   <div class="bar"><button class="ghost" data-act="studyBack">← 돌아가기</button><b id="sTitle" style="cursor:default"></b></div>
@@ -947,12 +948,13 @@ function shView(id){const x=shGet(id);if(!x)return;const k=SHK[x.kind]||SHK.OFFE
 function shOpts(list,cur,first){return (first?`<option value="">${first}</option>`:'')+list.map(o=>{const v=Array.isArray(o)?o[0]:o,l=Array.isArray(o)?o[1]:o;return `<option value="${v}"${v===cur?' selected':''}>${l}</option>`}).join('')}
 function shLive(what){return `<div class="sh-card"><h3>${what}</h3><p class="note" style="margin:0">이웃과 직접 주고받는 나눔은 아직 열지 않았어요. 본인 확인, 신고와 차단, 운영 기준을 갖춘 뒤에 열어요.</p></div>`}
 function shFind(){const s=shS(),all=shPool(),a=shFilter(all);
-  return `${s.so||s.q?`<div class="sh-q"><input id="shQ" type="search" enterkeyhint="search" maxlength="30" placeholder="찾을 낱말" aria-label="검색어" value="${esc(s.q)}"><button class="btn line" data-sa="search">검색</button></div>`:''}
+  return `<div class="sh-act"><button class="btn" data-sa="write" data-k="OFFER">나눌게요</button><button class="btn line" data-sa="write" data-k="REQUEST">필요해요</button></div>
+  ${s.so||s.q?`<div class="sh-q"><input id="shQ" type="search" enterkeyhint="search" maxlength="30" placeholder="찾을 낱말" aria-label="검색어" value="${esc(s.q)}"><button class="btn line" data-sa="search">검색</button></div>`:''}
   <div class="sh-catw${s.co?' open':''}"><div class="sh-cats"><button data-sa="cat" data-c="" aria-pressed="${!s.cat}">전체</button>${SHC.map(c=>`<button data-sa="cat" data-c="${c[0]}" aria-pressed="${s.cat===c[0]}">${c[1]}</button>`).join('')}</div><button class="sh-catm" data-sa="co" aria-expanded="${!!s.co}">${s.co?'접기':'더보기'}</button></div>
   <p class="sh-info">이웃 나눔이 열리기 전이라, 「내 글」 말고는 모두 예시예요.</p>
   ${a.length?`<div class="sh-list">${a.map(shItem).join('')}</div>`:'<div class="sh-empty">조건에 맞는 글이 없어요.</div>'}`}
 function shMinePage(){const a=shMine().map(x=>Object.assign({mine:1},x));
-  return `<div class="sh-card"><h3>내 글<small>${a.length}건</small></h3><p class="note" style="margin:0">이 기기에만 저장되고 다른 사람에게 보이지 않아요.</p>${a.length?`<div class="sh-list">${a.map(shItem).join('')}</div>`:'<div class="sh-empty">아직 적은 것이 없어요.</div>'}</div>`}
+  return `<div class="sh-card"><h3>내 글<small>${a.length}건</small></h3><p class="note" style="margin:0">이 기기에만 저장되고 다른 사람에게 보이지 않아요.</p>${a.length?`<div class="sh-list">${a.map(shItem).join('')}</div>`:'<div class="sh-empty">아직 적은 것이 없어요.</div>'}<div class="sh-act"><button class="btn" data-sa="write" data-k="OFFER">나눌게요</button><button class="btn line" data-sa="write" data-k="REQUEST">필요해요</button></div></div>`}
 function shTalent(){const mine=shMine().filter(x=>x.kind==='TALENT'),demo=shS().mode==='demo'?shPool().filter(x=>x.kind==='TALENT'):[];
   return `<div class="sh-card"><h3>재능</h3><p class="note" style="margin:0">내가 도울 수 있는 일을 적어 두세요. 이 기기에만 저장돼요.</p>
   <button class="btn" data-sa="write" data-k="TALENT">재능 적기</button>
@@ -986,7 +988,7 @@ function renderAction(){const s=shS();S.sub='share';if(s.cat&&SHC.findIndex(c=>c
   const home=s.tab==='find',fn={mine:shMinePage,talent:shTalent,wish:shWish,church:shChurch,map:shMap,match:shMatch,done:shDone,fund:shFund}[s.tab];
   const top=`<div class="sh-top">${home?`<label class="sh-reg"><span class="sr">지역</span><select id="shRegion">${shOpts(REGIONS,s.region,'전국')}</select></label>`:'<b class="sh-title">나눔</b>'}<span style="flex:1"></span>${home?`<button class="sh-ic" data-sa="so" aria-label="검색" aria-pressed="${!!s.so}"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/></svg></button>`:''}<button class="sh-ic" data-sa="menu" aria-label="나눔 메뉴"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
   <div class="sh-tabs" role="group" aria-label="나눔 메뉴">${[['find','전체 글']].concat(SHM).map(m=>`<button data-sa="tab" data-t="${m[0]}" aria-pressed="${(home?'find':s.tab)===m[0]}">${m[1]}</button>`).join('')}</div>`;
-  $('#v-action').innerHTML=top+(home||!fn?shFind():fn())+`<button class="sh-fab" data-sa="compose"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>글쓰기</button>`;
+  $('#v-action').innerHTML=top+(home||!fn?shFind():fn());
   const on=document.querySelector('#v-action .sh-tabs [aria-pressed=true]'),box=document.querySelector('#v-action .sh-tabs');if(on&&box)box.scrollLeft=Math.max(0,on.offsetLeft-(box.clientWidth-on.offsetWidth)/2)}
 function shMenu(){const n=shMine().length;openSheet(`<h2 class="h">나눔</h2><div class="sh-menu">${SHM.map(m=>`<button data-sa="tab" data-t="${m[0]}">${m[1]}${m[0]==='mine'&&n?`<span>${n}</span>`:''}</button>`).join('')}<button data-sa="rules">나눔 약속</button><button data-sa="prayLog">내 중보기도</button></div><button class="btn line" data-act="closeSheet">닫기</button>`)}
 function shCompose(){openSheet(`<h2 class="h">어떤 글을 쓸까요?</h2><p class="note">지금은 이 기기에만 저장되고 다른 사람에게 보이지 않아요.</p><button class="btn" data-sa="write" data-k="OFFER">나눌게요</button><button class="btn sage" data-sa="write" data-k="REQUEST">필요해요</button><button class="btn line" data-sa="write" data-k="TALENT">재능 적기</button><button class="link" data-act="closeSheet" style="align-self:center">닫기</button>`)}
