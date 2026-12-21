@@ -249,54 +249,56 @@ body{letter-spacing:-.01em}
 .banner{background:var(--card);border:1px solid var(--line)}
 .cico,.bart>svg{display:none}
 /* ---- 나눔 ---- */
-.sh-hero{display:flex;flex-direction:column;gap:6px;padding:4px 2px 0}
-.sh-hero h2{font-size:24px;font-weight:800;letter-spacing:-.03em;margin:0;color:var(--ink)}
-.sh-hero p{font-size:14px;color:var(--mute);margin:0}
-.sh-hero .row{margin-top:8px;gap:8px}.sh-hero .btn{flex:1;padding:10px 10px;font-size:14.5px}
-.sh-seg{display:flex;border-bottom:1px solid var(--line)}
-.sh-seg button{flex:1;border:0;background:none;padding:10px 4px;font-size:14px;font-weight:500;color:var(--mute);border-bottom:2px solid transparent;margin-bottom:-1px}
-.sh-seg button span{font-size:11px;margin-left:4px;font-weight:400}
-.sh-seg button[aria-pressed=true]{color:var(--ink);font-weight:700;border-bottom-color:var(--ink)}
-.sh-info{font-size:12.5px;color:var(--mute);margin:-8px 2px}
-.sh-tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin:0 -16px;padding:0 16px}
+#v-action{position:relative}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.sh-top{display:flex;align-items:center;gap:4px;min-height:40px}
+.sh-reg select{font:inherit;font-size:20px;font-weight:800;letter-spacing:-.03em;color:var(--ink);border:0;background:none;padding:4px 2px;max-width:9em}
+.sh-ic{border:0;background:none;width:40px;height:40px;display:grid;place-items:center;border-radius:8px;color:var(--ink)}
+.sh-ic svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.sh-ic[aria-pressed=true]{background:var(--sub)}
+.sh-title{font-size:20px;font-weight:800;letter-spacing:-.03em;padding:4px 2px}
+.sh-tabs{display:flex;gap:18px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin:-8px -16px 0;padding:0 16px;border-bottom:1px solid var(--line)}
 .sh-tabs::-webkit-scrollbar{display:none}
-.sh-tabs button{flex:none;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:7px 12px;font-size:13.5px;color:var(--ink);white-space:nowrap}
-.sh-tabs button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:600}
+.sh-tabs button{flex:none;white-space:nowrap;border:0;background:none;font:inherit;font-size:15px;color:var(--mute);padding:10px 0;border-bottom:2px solid transparent;margin-bottom:-1px}
+.sh-tabs button[aria-pressed=true]{color:var(--ink);font-weight:700;border-bottom-color:var(--ink)}
+.sh-q{display:flex;gap:6px}.sh-q input{flex:1;min-width:0;font:inherit;font-size:15px;border:1px solid var(--line);border-radius:8px;background:#fff;padding:9px 11px;color:var(--ink)}.sh-q .btn{flex:none;padding:9px 14px}
+.sh-cats{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin:0 -16px;padding:0 16px}
+.sh-cats::-webkit-scrollbar{display:none}
+.sh-cats button{flex:none;white-space:nowrap;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:7px 13px;font-size:13.5px;color:var(--ink)}
+.sh-cats button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:600}
+.sh-info{font-size:12.5px;color:var(--mute);margin:-4px 2px}
+.sh-list{display:flex;flex-direction:column}
+.sh-item{display:flex;gap:14px;align-items:flex-start;width:100%;border:0;border-top:1px solid var(--line);background:none;padding:14px 0;text-align:left;font:inherit;color:var(--ink)}
+.sh-list .sh-item:first-child{border-top:0}
+.sh-item.done{opacity:.55}
+.sh-th{flex:none;width:76px;height:76px;border-radius:8px;background:var(--sub);display:grid;place-items:center}
+.sh-th svg{width:28px;height:28px;fill:none;stroke:#B9AD9C;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.sh-rb{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;padding-top:1px}
+.sh-rb b{font-size:16px;font-weight:500;line-height:1.35;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sh-meta{font-size:13px;color:var(--mute)}
+.sh-tags{display:flex;gap:5px;margin-top:2px}
+.pill.t{background:#EEE8F3;color:#6B5A86}
+.sh-empty{padding:28px 4px;font-size:13.5px;color:var(--mute);text-align:center}
+.sh-fab{position:sticky;bottom:14px;align-self:flex-end;margin-top:-6px;display:inline-flex;align-items:center;gap:4px;border:0;border-radius:999px;background:var(--terra);color:#fff;font:inherit;font-size:15px;font-weight:700;padding:12px 18px 12px 14px;box-shadow:0 4px 14px rgba(45,41,38,.22);z-index:2}
+.sh-fab svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.sh-menu{display:flex;flex-direction:column}
+.sh-menu button{border:0;border-top:1px solid var(--line);background:none;font:inherit;font-size:16px;color:var(--ink);text-align:left;padding:14px 2px;display:flex;justify-content:space-between;align-items:center}
+.sh-menu button:first-child{border-top:0}.sh-menu button span{font-size:13px;color:var(--mute)}
 .sh-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 14px;display:flex;flex-direction:column;gap:12px}
 .sh-card h3{font-size:16px;font-weight:700;letter-spacing:-.02em;margin:0;display:flex;align-items:baseline;justify-content:space-between;gap:8px}
 .sh-card h3 small{font-size:12px;font-weight:400;color:var(--mute)}
-.sh-cats{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin:0 -14px;padding:0 14px}.sh-cats::-webkit-scrollbar{display:none}.sh-cats button{flex:none;white-space:nowrap}
-.sh-cats button{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 10px;font-size:13px;color:var(--ink)}
-.sh-cats button[aria-pressed=true]{background:var(--sage);border-color:var(--sage);color:#fff;font-weight:600}
-.sh-f{display:grid;grid-template-columns:7.5em 1fr;gap:8px;align-items:end}.sh-f label,.sh-form label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mute)}
-.sh-f .q{display:flex;gap:6px;align-items:flex-end;min-width:0}.sh-f .q label{flex:1}.sh-f .q .btn{flex:none;background:var(--card);color:var(--ink);border:1px solid var(--line);padding:10px 14px;font-weight:500}
-.sh-f select,.sh-f input,.sh-form select,.sh-form input,.sh-form textarea{font:inherit;font-size:14px;color:var(--ink);width:100%;border:1px solid var(--line);border-radius:8px;background:#fff;padding:9px 10px}
-.sh-form{display:flex;flex-direction:column;gap:10px}
-.sh-empty{padding:18px 4px;font-size:13px;color:var(--mute);text-align:center}
-.sh-list{display:flex;flex-direction:column}
-.sh-item{padding:12px 0;display:flex;flex-direction:column;gap:5px;border-top:1px solid var(--line)}
-.sh-list .sh-item:first-child{border-top:0;padding-top:2px}
-.sh-item.done{opacity:.55}.sh-item b{font-size:15px;font-weight:600}.sh-item p{font-size:13.5px;line-height:1.55;margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
-.sh-item .row{gap:6px;align-items:center}.sh-item .acts{margin-top:4px}.sh-item .acts .btn{padding:6px 12px;font-size:13px}
-.pill.t{background:#EEE8F3;color:#6B5A86}
-.box .sh-list .sh-item{padding:10px 0}
+.sh-form{display:flex;flex-direction:column;gap:10px}.sh-form label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mute)}
+.sh-form select,.sh-form input,.sh-form textarea{font:inherit;font-size:14px;color:var(--ink);width:100%;border:1px solid var(--line);border-radius:8px;background:#fff;padding:9px 10px}
 .sh-wish{list-style:none;margin:0;padding:0}
 .sh-wish li{padding:10px 0;border-top:1px solid var(--line);font-size:14.5px;display:flex;justify-content:space-between;gap:10px;overflow-wrap:anywhere}
 .sh-wish li:first-child{border-top:0}.sh-wish li span{flex:none;font-size:12px;color:var(--mute)}
 .sh-bar{display:grid;grid-template-columns:3.2em 1fr 2.2em;gap:8px;align-items:center;border:0;background:none;padding:4px 0;font-size:13.5px;color:var(--ink);text-align:left;width:100%}
 .sh-bar i{display:block;height:8px;border-radius:2px;background:var(--sage);min-width:2px}.sh-bar em{font-style:normal;color:var(--mute);text-align:right;font-size:12px}
-.sh-safe{background:none;border:0;padding:4px 2px}.sh-safe h3{font-size:14px}.sh-safe p{font-size:12.5px;line-height:1.6;margin:0;color:var(--mute)}
-.sh-safe .row{gap:6px}.sh-safe .btn{padding:7px 12px;font-size:12.5px}
-
 #reader .bar b{flex:1 0 auto}
 .tabs button.mid[aria-current=page]{background:#E6ECE5;color:var(--ink)}
 .tabs button.mid[aria-current=page] .ti{background:var(--sage)}
 .tabs{align-items:stretch}
 .tabs button.mid .ti,.tabs button.mid[aria-current=page] .ti{width:auto;height:26px;border-radius:0;background:none;color:inherit;margin-top:0;box-shadow:none}
-.sh-item .row{margin-top:2px}
-.sh-item p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--mute)}
-.sh-ctrl{display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--line);padding-top:14px}
-.sh-more{display:flex;flex-direction:column;gap:12px}
 </style>
 <div class="ov" id="study">
   <div class="bar"><button class="ghost" data-act="studyBack">← 돌아가기</button><b id="sTitle" style="cursor:default"></b></div>
@@ -914,33 +916,38 @@ var SHT=[['find','찾기'],['talent','재능'],['wish','소원나무'],['church'
 var SHK={OFFER:['나눌게요','o'],REQUEST:['필요해요','r'],TALENT:['재능','t']};
 var SHD=[['OFFER','goods','서울','겨울 이불 두 채 나눕니다','세탁해 둔 깨끗한 이불입니다.'],['REQUEST','goods','경북','유아용 카시트가 필요해요','돌 지난 아이가 쓸 수 있는 것이면 좋겠습니다.'],['OFFER','food','부산','반찬 나눔 (매주 토요일)','혼자 지내시는 어르신 두 가정에 전해 드리고 싶어요.'],['REQUEST','food','전남','지역아동센터 간식','아이들 스무 명이 먹을 간식이 필요합니다.'],['TALENT','skill','경기','이발 봉사 가능합니다','한 달에 한 번, 어르신 이발을 도울 수 있어요.'],['TALENT','skill','대구','교회 음향 점검','작은 교회 음향 장비를 살펴 드립니다.'],['OFFER','time','인천','병원 동행','평일 오전에 병원 가시는 길을 함께할 수 있어요.'],['REQUEST','time','강원','주일 예배 차량 동행','거동이 불편한 어머니가 예배에 가실 수 있도록 도와주실 분을 찾습니다.'],['TALENT','expert','서울','세무 상담 (세무사)','미자립교회와 선교 단체의 세무 질문에 답해 드립니다.'],['TALENT','expert','대전','법률 기초 상담','임대차, 근로 문제의 기본 방향을 안내해 드려요.'],['TALENT','edu','광주','중학생 수학 공부방','주 1회 온라인으로 가르칠 수 있습니다.'],['REQUEST','edu','충남','다문화 가정 한글 교실 선생님','토요일 오전에 도와주실 분을 찾습니다.'],['OFFER','baby','울산','신생아 옷과 젖병 소독기','깨끗하게 쓴 것들입니다.'],['REQUEST','baby','경남','쌍둥이 유모차','출산을 앞둔 가정입니다.'],['REQUEST','pray','제주','수술을 앞둔 아버지를 위해','다음 주 수술이 잘 마쳐지도록 기도해 주세요.'],['REQUEST','pray','해외','선교지 비자 연장을 위해','가족이 함께 머물 수 있도록 기도 부탁드립니다.'],['OFFER','job','경기','카페 주말 근무자 구합니다','청년 한 명에게 일자리를 드리고 싶습니다.'],['REQUEST','job','전북','재취업을 준비하는 50대 가장','사무 보조, 운전 경력이 있습니다.'],['OFFER','space','충북','평일 낮 교육관 사용','소모임이나 공부방으로 쓰실 수 있어요.'],['REQUEST','space','세종','청년 기도 모임 장소','주 1회 저녁, 열 명쯤 모일 곳을 찾습니다.'],['REQUEST','relief','경북','화재 피해 가정 생필품','이불과 겨울옷이 급히 필요합니다.'],['OFFER','fund','서울','선교지 어린이 급식 후원','검증된 공식 단체를 통해서만 연결됩니다.']];
 var SHCH=[['예시 교회 가','경북','반찬 나눔, 어르신 이발'],['예시 교회 나','서울','공부방, 청년 일자리 상담'],['예시 교회 다','전남','지역아동센터 간식, 긴급구호 창고'],['예시 교회 라','강원','예배 차량 동행, 농촌 일손 돕기']];
-function shS(){return S.sh||(S.sh={mode:shMine().length?'mine':'demo',tab:'find',cat:'',region:'',kind:'',q:''})}
+function shS(){return S.sh||(S.sh={mode:'demo',tab:'find',cat:'',region:'',kind:'',q:'',so:false})}
 function shMine(){try{const a=JSON.parse(localStorage.getItem('selah.share')||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
 function shSave(a){try{localStorage.setItem('selah.share',JSON.stringify(a))}catch(e){toast('이 기기에 저장하지 못했어요')}}
 function shCat(id){return SHC.find(c=>c[0]===id)||SHC[0]}
-function shPool(){const s=shS();return s.mode==='mine'?shMine().map(x=>Object.assign({mine:1},x)):s.mode==='demo'?SHD.map((d,i)=>({id:'d'+i,kind:d[0],cat:d[1],region:d[2],title:d[3],body:d[4],demo:1})):[]}
+function shDemo(){return SHD.map((d,i)=>({id:'d'+i,kind:d[0],cat:d[1],region:d[2],title:d[3],body:d[4],demo:1}))}
+function shPool(){const s=shS(),m=shMine().map(x=>Object.assign({mine:1},x));return s.tab==='mine'?m:s.tab==='find'?m.filter(x=>!x.done).concat(shDemo()):shDemo()}
+function shGet(id){return String(id)[0]==='d'?shDemo()[+String(id).slice(1)]:(shMine().map(x=>Object.assign({mine:1},x)).find(x=>x.id===id))}
 function shFilter(a){const s=shS(),q=s.q.trim().toLowerCase();return a.filter(x=>(!s.cat||x.cat===s.cat)&&(!s.region||x.region===s.region)&&(!s.kind||x.kind===s.kind)&&(!q||(x.title+' '+(x.body||'')+' '+(x.region||'')).toLowerCase().includes(q)))}
-function shItem(x){const k=SHK[x.kind]||SHK.OFFER,c=shCat(x.cat);let acts='';
-  if(x.mine)acts=(x.done?`<span class="note">${x.kind==='REQUEST'?'해결됨':'나눔 완료'}</span>`:`<button class="btn sage" data-sa="done" data-id="${x.id}">${x.kind==='REQUEST'?'해결됐어요':'나눴어요'}</button>`)+`<button class="btn line" data-sa="del" data-id="${x.id}">지우기</button>`;
-  else if(x.demo&&x.cat==='pray')acts=`<button class="btn sage" data-sa="pray" data-id="${x.id}" ${S.prayed&&S.prayed[x.id]?'disabled':''}>${S.prayed&&S.prayed[x.id]?'기도했어요':'기도하기'}</button>`;
-  return `<div class="sh-item${x.done?' done':''}"><b>${esc(x.title)}</b>${x.body?`<p>${esc(x.body)}</p>`:''}<div class="row"><span class="pill ${k[1]}">${k[0]}</span>${x.demo?'<span class="pill ex">예시</span>':''}<span class="note">${c[1]}${x.region?' · '+esc(x.region):''}</span></div>${acts?`<div class="row acts">${acts}</div>`:''}</div>`}
+function shItem(x){const k=SHK[x.kind]||SHK.OFFER,c=shCat(x.cat);
+  return `<button class="sh-item${x.done?' done':''}" data-sa="view" data-id="${x.id}"><span class="sh-th" aria-hidden="true"><svg viewBox="0 0 24 24">${SHI[c[2]]}</svg></span><span class="sh-rb"><b>${esc(x.title)}</b><span class="sh-meta">${x.region?esc(x.region)+' · ':''}${c[1]}</span><span class="sh-tags"><span class="pill ${k[1]}">${k[0]}</span>${x.demo?'<span class="pill ex">예시</span>':x.done?`<span class="pill ex">${x.kind==='REQUEST'?'해결됨':'나눔 완료'}</span>`:'<span class="pill ex">내 글</span>'}</span></span></button>`}
+function shView(id){const x=shGet(id);if(!x)return;const k=SHK[x.kind]||SHK.OFFER,c=shCat(x.cat);let acts='';
+  if(x.mine)acts=(x.done?'':`<button class="btn sage" data-sa="done" data-id="${x.id}">${x.kind==='REQUEST'?'해결됐어요':'나눴어요'}</button>`)+`<button class="btn line" data-sa="del" data-id="${x.id}">지우기</button>`;
+  else if(x.cat==='pray')acts=`<button class="btn sage" data-sa="pray" data-id="${x.id}" ${S.prayed&&S.prayed[x.id]?'disabled':''}>${S.prayed&&S.prayed[x.id]?'기도했어요':'기도하기'}</button>`;
+  openSheet(`<div class="row" style="gap:6px"><span class="pill ${k[1]}">${k[0]}</span>${x.demo?'<span class="pill ex">예시</span>':'<span class="pill ex">내 글</span>'}<span class="note">${x.region?esc(x.region)+' · ':''}${c[1]}</span></div><h2 class="h">${esc(x.title)}</h2>${x.body?`<p style="margin:0;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere">${esc(x.body)}</p>`:''}<p class="note">${x.demo?'예시 글이라 연락할 수 없어요. 이웃 나눔이 열리면 여기에서 이어 드릴게요.':'이 기기에만 저장된 글이에요. 다른 사람에게 보이지 않아요.'}</p>${acts}<button class="btn line" data-act="closeSheet">닫기</button>`)}
 function shOpts(list,cur,first){return (first?`<option value="">${first}</option>`:'')+list.map(o=>{const v=Array.isArray(o)?o[0]:o,l=Array.isArray(o)?o[1]:o;return `<option value="${v}"${v===cur?' selected':''}>${l}</option>`}).join('')}
 function shLive(what){return `<div class="sh-card"><h3>${what}</h3><p class="note" style="margin:0">이웃과 직접 주고받는 나눔은 아직 열지 않았어요. 본인 확인, 신고와 차단, 운영 기준을 갖춘 뒤에 열어요.</p></div>`}
 function shFind(){const s=shS(),all=shPool(),a=shFilter(all);
-  return `<div class="sh-card"><h3>${s.mode==='mine'?'내 기록':'목록'}<small>${a.length}건</small></h3>
-  ${a.length?`<div class="sh-list">${a.map(shItem).join('')}</div>`:`<div class="sh-empty">${s.mode==='live'?'아직 열지 않아 글이 없어요.':all.length?'조건에 맞는 글이 없어요.':'아직 적은 것이 없어요.'}</div>`}
-  <div class="sh-ctrl"><div class="sh-cats"><button data-sa="cat" data-c="" aria-pressed="${!s.cat}">전체</button>${SHC.map(c=>`<button data-sa="cat" data-c="${c[0]}" aria-pressed="${s.cat===c[0]}">${c[1]}</button>`).join('')}</div>
-  <div class="sh-f"><label>지역<select id="shRegion">${shOpts(REGIONS,s.region,'전국')}</select></label>
-  <div class="q"><label>검색<input id="shQ" type="search" enterkeyhint="search" maxlength="30" placeholder="동네 이름이나 낱말" value="${esc(s.q)}"></label><button class="btn" data-sa="search">검색</button></div></div></div></div>`}
+  return `${s.so||s.q?`<div class="sh-q"><input id="shQ" type="search" enterkeyhint="search" maxlength="30" placeholder="찾을 낱말" aria-label="검색어" value="${esc(s.q)}"><button class="btn line" data-sa="search">검색</button></div>`:''}
+  <div class="sh-cats"><button data-sa="cat" data-c="" aria-pressed="${!s.cat}">전체</button>${SHC.map(c=>`<button data-sa="cat" data-c="${c[0]}" aria-pressed="${s.cat===c[0]}">${c[1]}</button>`).join('')}</div>
+  <p class="sh-info">이웃 나눔이 열리기 전이라, 「내 글」 말고는 모두 예시예요.</p>
+  ${a.length?`<div class="sh-list">${a.map(shItem).join('')}</div>`:'<div class="sh-empty">조건에 맞는 글이 없어요.</div>'}`}
+function shMinePage(){const a=shMine().map(x=>Object.assign({mine:1},x));
+  return `<div class="sh-card"><h3>내 글<small>${a.length}건</small></h3><p class="note" style="margin:0">이 기기에만 저장되고 다른 사람에게 보이지 않아요.</p>${a.length?`<div class="sh-list">${a.map(shItem).join('')}</div>`:'<div class="sh-empty">아직 적은 것이 없어요.</div>'}</div>`}
 function shTalent(){const mine=shMine().filter(x=>x.kind==='TALENT'),demo=shS().mode==='demo'?shPool().filter(x=>x.kind==='TALENT'):[];
   return `<div class="sh-card"><h3>재능</h3><p class="note" style="margin:0">내가 도울 수 있는 일을 적어 두세요. 이 기기에만 저장돼요.</p>
   <button class="btn" data-sa="write" data-k="TALENT">재능 적기</button>
   ${mine.length?`<div class="sh-list">${mine.map(x=>shItem(Object.assign({mine:1},x))).join('')}</div>`:'<div class="sh-empty">아직 적은 것이 없어요.</div>'}
   ${demo.length?`<h3 style="border-top:1px solid var(--line);padding-top:12px">다른 사람이 올린다면<small>예시</small></h3><div class="sh-list">${demo.map(shItem).join('')}</div>`:''}</div>`}
-function shWish(){const s=shS(),a=shPool().filter(x=>x.kind==='REQUEST'&&!x.done);
-  return `<div class="sh-card"><h3>소원나무<small>${a.length}개</small></h3><p class="note" style="margin:0">「필요해요」로 적은 것이 여기에 모여요.${s.mode==='demo'?' 지금은 예시예요.':''}</p>
+function shWish(){const s=shS(),a=shMine().concat(shDemo()).filter(x=>x.kind==='REQUEST'&&!x.done);
+  return `<div class="sh-card"><h3>소원나무<small>${a.length}개</small></h3><p class="note" style="margin:0">「필요해요」로 적은 것이 여기에 모여요. 내가 적은 것 말고는 예시예요.</p>
   ${a.length?`<ul class="sh-wish">${a.map(x=>`<li>${esc(x.title)}${x.region?`<span>${esc(x.region)}</span>`:''}</li>`).join('')}</ul>`:'<div class="sh-empty">아직 적은 것이 없어요.</div>'}
-  ${s.mode==='live'?'':'<button class="btn" data-sa="write" data-k="REQUEST">필요한 것 적기</button>'}</div>`}
+  <button class="btn" data-sa="write" data-k="REQUEST">필요한 것 적기</button></div>`}
 function shChurch(){const s=shS();if(s.mode==='demo')return `<div class="sh-card"><h3>협력교회<small>예시</small></h3><p class="note" style="margin:0">실제 교회가 아니에요.</p><div class="sh-list">${SHCH.map(c=>`<div class="sh-item"><div class="row"><span class="pill ex">예시</span><span class="note">${c[1]}</span></div><b>${c[0]}</b><p>${c[2]}</p></div>`).join('')}</div></div>`;
   return `<div class="sh-card"><h3>협력교회</h3><div class="sh-empty">아직 함께하는 교회가 없어요.</div><p class="note" style="margin:0">교회와 단체가 지역 안에서 나눔을 받아 전하고 어려운 가정을 살필 수 있도록 준비하고 있어요.</p></div>`}
 function shMap(){const a=shPool(),n={};a.forEach(x=>{if(x.region)n[x.region]=(n[x.region]||0)+1});const rows=REGIONS.map(r=>[r,n[r]||0]).sort((p,q)=>q[1]-p[1]),mx=Math.max(1,...rows.map(r=>r[1]));
@@ -960,20 +967,15 @@ function shDone(){const mine=shMine().filter(x=>x.done).sort((p,q)=>q.done-p.don
 function shFund(){return `<div class="sh-card"><h3>후원</h3><p class="note" style="margin:0">개인 계좌로 모금하는 글은 받지 않아요. 후원은 운영팀이 확인한 단체와 미자립교회로만 연결할 예정이고, 아직 받고 있지 않아요.</p>
   ${shS().mode==='demo'?`<div class="sh-list">${MISSIONS.map(m=>`<div class="sh-item"><div class="row"><span class="pill ex">예시 · 실제 단체 아님</span></div><b>${m[0]}</b><p>${m[1]}</p></div>`).join('')}</div>`:'<div class="sh-empty">연결된 곳이 아직 없어요.</div>'}
   <p class="note" style="margin:0">셀라 파트너 안내는 화면 위 「안내」에 있어요.</p></div>`}
-function renderAction(){const s=shS();S.sub='share';
-  const info={mine:'내 기록은 이 기기에만 저장되고 다른 사람에게 보이지 않아요.',demo:'이웃 나눔이 열리기 전이라, 지금 보이는 글은 모두 예시예요.',live:'이웃과 직접 주고받는 나눔은 준비 중이에요.'}[s.mode];
-  const body=s.mode==='live'&&s.tab!=='find'&&s.tab!=='church'&&s.tab!=='fund'&&s.tab!=='done'?shLive(SHT.find(t=>t[0]===s.tab)[1]):({find:shFind,talent:shTalent,wish:shWish,church:shChurch,map:shMap,match:shMatch,done:shDone,fund:shFund}[s.tab]||shFind)();
-  $('#v-action').innerHTML=`<div class="sh-hero"><h2>나눔</h2><p>가진 것을 나누고, 필요한 것을 구하는 곳이에요.</p>
-  <div class="row"><button class="btn" data-sa="write" data-k="OFFER">나눌게요</button><button class="btn line" data-sa="write" data-k="REQUEST">필요해요</button></div></div>
-  <p class="sh-info">${info}</p>
-  ${body}
-  <div class="sh-more"><div class="sh-seg" role="group" aria-label="보기 방식">${[['demo','둘러보기'],['mine','내 기록'],['live','이웃 나눔']].map(m=>`<button data-sa="mode" data-m="${m[0]}" aria-pressed="${s.mode===m[0]}">${m[1]}${m[0]==='live'?'<span>준비 중</span>':''}</button>`).join('')}</div>
-
-  <div class="sh-tabs" role="group" aria-label="나눔 메뉴">${SHT.map(t=>`<button data-sa="tab" data-t="${t[0]}" aria-pressed="${s.tab===t[0]}">${t[1]}</button>`).join('')}</div></div>
-  <div class="sh-card sh-safe"><h3>나눔 약속</h3><p>연락처, 주소, 계좌번호는 글에 쓰지 않아요. 개인끼리 돈을 보내거나 받지 않아요. 급한 일은 119, 112, 129로 연락하세요.</p>
-  <div class="row"><button class="btn line" data-sa="rules">자세히 보기</button><button class="btn line" data-sa="prayLog">내 중보기도</button></div></div>`;
-  const on=document.querySelector('#v-action .sh-tabs [aria-pressed=true]'),box=document.querySelector('#v-action .sh-tabs');if(on&&box)box.scrollLeft=Math.max(0,on.offsetLeft-(box.clientWidth-on.offsetWidth)/2);
-}
+var SHM=[['mine','내 글'],['talent','재능'],['wish','소원나무'],['match','나와 맞는 글'],['done','마친 나눔'],['map','지역별'],['church','협력교회'],['fund','후원']];
+function renderAction(){const s=shS();S.sub='share';s.mode=s.tab==='mine'?'mine':'demo';
+  const home=s.tab==='find',fn={mine:shMinePage,talent:shTalent,wish:shWish,church:shChurch,map:shMap,match:shMatch,done:shDone,fund:shFund}[s.tab];
+  const top=`<div class="sh-top">${home?`<label class="sh-reg"><span class="sr">지역</span><select id="shRegion">${shOpts(REGIONS,s.region,'전국')}</select></label>`:'<b class="sh-title">나눔</b>'}<span style="flex:1"></span>${home?`<button class="sh-ic" data-sa="so" aria-label="검색" aria-pressed="${!!s.so}"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/></svg></button>`:''}<button class="sh-ic" data-sa="menu" aria-label="나눔 메뉴"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
+  <div class="sh-tabs" role="group" aria-label="나눔 메뉴">${[['find','전체 글']].concat(SHM).map(m=>`<button data-sa="tab" data-t="${m[0]}" aria-pressed="${(home?'find':s.tab)===m[0]}">${m[1]}</button>`).join('')}</div>`;
+  $('#v-action').innerHTML=top+(home||!fn?shFind():fn())+`<button class="sh-fab" data-sa="compose"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>글쓰기</button>`;
+  const on=document.querySelector('#v-action .sh-tabs [aria-pressed=true]'),box=document.querySelector('#v-action .sh-tabs');if(on&&box)box.scrollLeft=Math.max(0,on.offsetLeft-(box.clientWidth-on.offsetWidth)/2)}
+function shMenu(){const n=shMine().length;openSheet(`<h2 class="h">나눔</h2><div class="sh-menu">${SHM.map(m=>`<button data-sa="tab" data-t="${m[0]}">${m[1]}${m[0]==='mine'&&n?`<span>${n}</span>`:''}</button>`).join('')}<button data-sa="rules">나눔 약속</button><button data-sa="prayLog">내 중보기도</button></div><button class="btn line" data-act="closeSheet">닫기</button>`)}
+function shCompose(){openSheet(`<h2 class="h">어떤 글을 쓸까요?</h2><p class="note">지금은 이 기기에만 저장되고 다른 사람에게 보이지 않아요.</p><button class="btn" data-sa="write" data-k="OFFER">나눌게요</button><button class="btn sage" data-sa="write" data-k="REQUEST">필요해요</button><button class="btn line" data-sa="write" data-k="TALENT">재능 적기</button><button class="link" data-act="closeSheet" style="align-self:center">닫기</button>`)}
 function shWrite(k){const lab={OFFER:'나눌게요',REQUEST:'필요해요',TALENT:'재능 적기'}[k]||'나눌게요',s=shS(),cats=k==='TALENT'?SHC.filter(c=>['skill','expert','edu','time'].includes(c[0])):SHC,reg=(typeof prof!=='undefined'&&prof&&prof.region)||'';
   openSheet(`<h2 class="h">${lab}</h2><p class="note">이 기기에만 저장돼요. 연락처, 주소, 계좌번호는 쓰지 마세요.</p>
   <div class="sh-form" data-k="${k}"><label>분야<select id="shwCat">${shOpts(cats.map(c=>[c[0],c[1]]),cats.some(c=>c[0]===s.cat)?s.cat:cats[0][0])}</select></label>
@@ -983,20 +985,23 @@ function shWrite(k){const lab={OFFER:'나눌게요',REQUEST:'필요해요',TALEN
   <button class="btn" data-sa="save">저장</button><button class="btn line" data-act="closeSheet">닫기</button>`)}
 function shAct(e){const b=e.target.closest('[data-sa]');if(!b)return;const d=b.dataset,s=shS();
   switch(d.sa){
-    case 'mode':s.mode=d.m;renderAction();$('#main').scrollTop=0;break;
-    case 'tab':s.tab=d.t;renderAction();$('#main').scrollTop=0;break;
+    case 'menu':shMenu();break;
+    case 'compose':shCompose();break;
+    case 'view':shView(d.id);break;
+    case 'so':s.so=!s.so;if(!s.so)s.q='';renderAction();if(s.so){const q=$('#shQ');q&&q.focus()}break;
+    case 'tab':s.tab=d.t;if($('#sheet')&&b.closest('#sheetIn'))closeSheet();renderAction();$('#main').scrollTop=0;break;
     case 'cat':s.cat=d.c;renderAction();$('#main').scrollTop=0;break;
     case 'search':s.q=($('#shQ')||{}).value||'';renderAction();$('#main').scrollTop=0;break;
     case 'goRegion':s.region=d.r;s.cat='';s.kind='';s.q='';s.tab='find';renderAction();$('#main').scrollTop=0;break;
-    case 'write':if(s.mode==='live'){toast('이웃 나눔은 준비 중이라 내 기록에 적어 둘게요')}shWrite(d.k);break;
+    case 'write':shWrite(d.k);break;
     case 'save':{const f=$('#sheetIn .sh-form');if(!f)return;const title=($('#shwTitle').value||'').trim(),body=($('#shwBody').value||'').trim();if(!title){toast('제목을 적어 주세요');return}
       if(/\d{2,4}[-\s.]?\d{3,4}[-\s.]?\d{4}/.test(title+' '+body)||/@[\w-]+\.[a-z]{2,}/i.test(title+' '+body)){toast('연락처나 계좌번호는 빼고 적어 주세요');return}
       const a=shMine();a.unshift({id:'s'+Date.now().toString(36),kind:f.dataset.k,cat:$('#shwCat').value,region:$('#shwRegion').value||'',title:title.slice(0,40),body:body.slice(0,300),ts:Date.now(),done:null});shSave(a);closeSheet();
-      if(s.mode!=='demo'||s.tab!=='match'){s.mode='mine';s.tab=f.dataset.k==='TALENT'?'talent':f.dataset.k==='REQUEST'&&s.tab==='wish'?'wish':'find';s.cat='';s.region='';s.kind='';s.q=''}renderAction();toast('저장했어요');break}
-    case 'done':{const a=shMine(),x=a.find(y=>y.id===d.id);if(!x||x.done)return;x.done=Date.now();shSave(a);if(x.kind!=='REQUEST'){const c=shCat(x.cat);addLog('SHARE',c[1]+' 나눔을 실천했어요: '+x.title,c[3])}else toast('해결로 표시했어요');renderAction();break}
+      if(s.tab!=='match'&&s.tab!=='wish'&&s.tab!=='mine'){s.tab=f.dataset.k==='TALENT'?'talent':'find';s.cat='';s.region='';s.kind='';s.q='';s.so=false}renderAction();$('#main').scrollTop=0;toast('저장했어요');break}
+    case 'done':{const a=shMine(),x=a.find(y=>y.id===d.id);if(!x||x.done)return;x.done=Date.now();shSave(a);closeSheet();if(x.kind!=='REQUEST'){const c=shCat(x.cat);addLog('SHARE',c[1]+' 나눔을 실천했어요: '+x.title,c[3])}else toast('해결로 표시했어요');renderAction();break}
     case 'del':openSheet(`<h2 class="h">이 기록을 지울까요?</h2><p class="note">지우면 되돌릴 수 없어요. 여정에 남은 나눔 기록은 그대로 있어요.</p><button class="btn" data-sa="delDo" data-id="${d.id}">지우기</button><button class="btn line" data-act="closeSheet">그만두기</button>`);break;
     case 'delDo':shSave(shMine().filter(y=>y.id!==d.id));closeSheet();renderAction();break;
-    case 'pray':{const i=+String(d.id).slice(1),x=SHD[i];if(!x)return;S.prayed=S.prayed||{};if(S.prayed[d.id])return;S.prayed[d.id]=1;addLog('PRAY','중보기도: '+x[3],'사랑');renderAction();break}
+    case 'pray':{const i=+String(d.id).slice(1),x=SHD[i];if(!x)return;S.prayed=S.prayed||{};if(S.prayed[d.id])return;S.prayed[d.id]=1;closeSheet();addLog('PRAY','중보기도: '+x[3],'사랑');renderAction();break}
     case 'rules':openSheet(`<h2 class="h">나눔 약속</h2><div class="tier"><b>글에 쓰지 않는 것</b><p class="note">전화번호, 집 주소, 계좌번호, 주민번호, 건강과 가정사의 자세한 내용.</p></div><div class="tier"><b>하지 않는 것</b><p class="note">개인 사이의 현금 송금과 모금, 의약품·위험물 나눔, 자격 없는 의료·법률·세무 서비스, 아동과 단둘이 만나는 일.</p></div><div class="tier"><b>만날 때</b><p class="note">낮에, 사람이 있는 곳에서, 가능하면 교회나 공공장소에서 만나세요. 혼자 가기 불편하면 동행을 구하세요.</p></div><div class="tier"><b>급할 때</b><p class="note">생명이 위급하면 119, 범죄와 위협은 112, 복지 위기는 129(보건복지상담센터), 자살 위기는 109로 연락하세요.</p></div><button class="btn line" data-act="closeSheet">닫기</button>`);break;
     case 'prayLog':{const p=S.logs.filter(l=>l.type==='PRAY').slice(-30).reverse();openSheet(`<h2 class="h">내 중보기도</h2><p class="note">지금까지 ${S.logs.filter(l=>l.type==='PRAY').length}번</p>${p.length?p.map(l=>`<div class="tier"><span class="note">${esc(l.day||'')}</span><p style="margin:2px 0 0;font-size:13.500px">${esc(l.content)}</p></div>`).join(''):'<div class="sh-empty">아직 없어요.</div>'}<button class="btn line" data-act="closeSheet">닫기</button>`);break}
   }}
