@@ -308,6 +308,11 @@ img.sh-th{object-fit:cover;display:block}
 .sh-prev img{width:84px;height:84px;object-fit:cover;border-radius:8px}.sh-prev .btn{padding:7px 12px;font-size:13px}
 .sh-form input[type=file]{padding:8px;font-size:13px}
 .sh-act{display:flex;gap:8px}.sh-act .btn{flex:1;padding:10px 8px;font-size:14.5px}
+.sh-kind{display:flex;gap:8px;align-items:stretch}
+.sh-kseg{flex:1;display:grid;grid-template-columns:repeat(3,1fr);background:var(--sub);border-radius:8px;padding:3px;gap:2px}
+.sh-kseg button{border:0;background:none;border-radius:6px;font:inherit;font-size:14.5px;color:var(--mute);padding:8px 2px;white-space:nowrap}
+.sh-kseg button[aria-pressed=true]{background:#fff;color:var(--ink);font-weight:700;box-shadow:0 1px 2px rgba(45,41,38,.12)}
+.sh-wr{flex:none;padding:8px 14px;font-size:14.5px}
 </style>
 <div class="ov" id="study">
   <div class="bar"><button class="ghost" data-act="studyBack">← 돌아가기</button><b id="sTitle" style="cursor:default"></b></div>
@@ -948,11 +953,11 @@ function shView(id){const x=shGet(id);if(!x)return;const k=SHK[x.kind]||SHK.OFFE
 function shOpts(list,cur,first){return (first?`<option value="">${first}</option>`:'')+list.map(o=>{const v=Array.isArray(o)?o[0]:o,l=Array.isArray(o)?o[1]:o;return `<option value="${v}"${v===cur?' selected':''}>${l}</option>`}).join('')}
 function shLive(what){return `<div class="sh-card"><h3>${what}</h3><p class="note" style="margin:0">이웃과 직접 주고받는 나눔은 아직 열지 않았어요. 본인 확인, 신고와 차단, 운영 기준을 갖춘 뒤에 열어요.</p></div>`}
 function shFind(){const s=shS(),all=shPool(),a=shFilter(all);
-  return `<div class="sh-act"><button class="btn" data-sa="write" data-k="OFFER">나눌게요</button><button class="btn line" data-sa="write" data-k="REQUEST">필요해요</button></div>
+  return `<div class="sh-kind"><div class="sh-kseg" role="group" aria-label="글 종류">${[['','전체'],['OFFER','나눌게요'],['REQUEST','필요해요']].map(k=>`<button data-sa="kind" data-k="${k[0]}" aria-pressed="${s.kind===k[0]}">${k[1]}</button>`).join('')}</div><button class="btn sh-wr" data-sa="compose">글쓰기</button></div>
   ${s.so||s.q?`<div class="sh-q"><input id="shQ" type="search" enterkeyhint="search" maxlength="30" placeholder="찾을 낱말" aria-label="검색어" value="${esc(s.q)}"><button class="btn line" data-sa="search">검색</button></div>`:''}
   <div class="sh-catw${s.co?' open':''}"><div class="sh-cats"><button data-sa="cat" data-c="" aria-pressed="${!s.cat}">전체</button>${SHC.map(c=>`<button data-sa="cat" data-c="${c[0]}" aria-pressed="${s.cat===c[0]}">${c[1]}</button>`).join('')}</div><button class="sh-catm" data-sa="co" aria-expanded="${!!s.co}">${s.co?'접기':'더보기'}</button></div>
   <p class="sh-info">이웃 나눔이 열리기 전이라, 「내 글」 말고는 모두 예시예요.</p>
-  ${a.length?`<div class="sh-list">${a.map(shItem).join('')}</div>`:'<div class="sh-empty">조건에 맞는 글이 없어요.</div>'}`}
+  ${a.length?`<div class="sh-list">${a.map(shItem).join('')}</div>`:`<div class="sh-empty">${s.kind==='REQUEST'?'필요하다는 글이 아직 없어요.':s.kind==='OFFER'?'나누겠다는 글이 아직 없어요.':'조건에 맞는 글이 없어요.'}</div>`}`}
 function shMinePage(){const a=shMine().map(x=>Object.assign({mine:1},x));
   return `<div class="sh-card"><h3>내 글<small>${a.length}건</small></h3><p class="note" style="margin:0">이 기기에만 저장되고 다른 사람에게 보이지 않아요.</p>${a.length?`<div class="sh-list">${a.map(shItem).join('')}</div>`:'<div class="sh-empty">아직 적은 것이 없어요.</div>'}<div class="sh-act"><button class="btn" data-sa="write" data-k="OFFER">나눌게요</button><button class="btn line" data-sa="write" data-k="REQUEST">필요해요</button></div></div>`}
 function shTalent(){const mine=shMine().filter(x=>x.kind==='TALENT'),demo=shS().mode==='demo'?shPool().filter(x=>x.kind==='TALENT'):[];
@@ -1003,9 +1008,10 @@ function shWrite(k){shNewPh='';const lab={OFFER:'나눌게요',REQUEST:'필요�
 function shAct(e){const b=e.target.closest('[data-sa]');if(!b)return;const d=b.dataset,s=shS();
   switch(d.sa){
     case 'menu':shMenu();break;
+    case 'kind':s.kind=d.k||'';renderAction();break;
     case 'phx':shNewPh='';{const i=$('#shwPhoto');if(i)i.value=''}shPrev();break;
     case 'co':s.co=!s.co;renderAction();break;
-    case 'compose':shCompose();break;
+    case 'compose':if(s.tab==='find'&&s.kind)shWrite(s.kind);else shCompose();break;
     case 'view':shView(d.id);break;
     case 'so':s.so=!s.so;if(!s.so)s.q='';renderAction();if(s.so){const q=$('#shQ');q&&q.focus()}break;
     case 'tab':s.tab=d.t;if($('#sheet')&&b.closest('#sheetIn'))closeSheet();renderAction();$('#main').scrollTop=0;break;
@@ -1017,7 +1023,7 @@ function shAct(e){const b=e.target.closest('[data-sa]');if(!b)return;const d=b.d
       if(/\d{2,4}[-\s.]?\d{3,4}[-\s.]?\d{4}/.test(title+' '+body)||/@[\w-]+\.[a-z]{2,}/i.test(title+' '+body)){toast('연락처나 계좌번호는 빼고 적어 주세요');return}
       const nid='s'+Date.now().toString(36);let ph=0;if(shNewPh){try{localStorage.setItem('selah.sp.'+nid,shNewPh);ph=1}catch(e){toast('사진을 저장할 공간이 모자라 글만 저장했어요')}}shNewPh='';
       const a=shMine();a.unshift({id:nid,ph,kind:f.dataset.k,cat:$('#shwCat').value,region:$('#shwRegion').value||'',title:title.slice(0,40),body:body.slice(0,300),ts:Date.now(),done:null});shSave(a);closeSheet();
-      if(s.tab!=='match'&&s.tab!=='wish'&&s.tab!=='mine'){s.tab=f.dataset.k==='TALENT'?'talent':'find';s.cat='';s.region='';s.kind='';s.q='';s.so=false}renderAction();$('#main').scrollTop=0;toast('저장했어요');break}
+      if(s.tab!=='match'&&s.tab!=='wish'&&s.tab!=='mine'){s.tab=f.dataset.k==='TALENT'?'talent':'find';s.cat='';s.region='';s.kind=s.kind&&f.dataset.k!=='TALENT'?f.dataset.k:'';s.q='';s.so=false}renderAction();$('#main').scrollTop=0;toast('저장했어요');break}
     case 'done':{const a=shMine(),x=a.find(y=>y.id===d.id);if(!x||x.done)return;x.done=Date.now();shSave(a);closeSheet();if(x.kind!=='REQUEST'){const c=shCat(x.cat);addLog('SHARE',c[1]+' 나눔을 실천했어요: '+x.title,c[3])}else toast('해결로 표시했어요');renderAction();break}
     case 'del':openSheet(`<h2 class="h">이 기록을 지울까요?</h2><p class="note">지우면 되돌릴 수 없어요. 여정에 남은 나눔 기록은 그대로 있어요.</p><button class="btn" data-sa="delDo" data-id="${d.id}">지우기</button><button class="btn line" data-act="closeSheet">그만두기</button>`);break;
     case 'delDo':try{localStorage.removeItem('selah.sp.'+d.id)}catch(e){}shSave(shMine().filter(y=>y.id!==d.id));closeSheet();renderAction();break;
