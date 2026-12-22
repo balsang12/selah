@@ -431,6 +431,10 @@ header.top:has(~ #main #v-action.on){display:none}
 #praiseBox:empty{display:none}
 .orline{align-self:stretch;margin:6px 0 0;display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mute)}
 .orline::before,.orline::after{content:"";flex:1;height:1px;background:var(--line)}
+
+/* 마음 버튼: 짧은 이름으로 두 줄 */
+#emo{display:flex;flex-wrap:wrap;gap:6px!important}
+#emo .chip{padding:7px 13px;font-size:14.5px}
 </style>
 <div class="ov" id="study">
   <div class="bar"><button class="ghost" data-act="studyBack">← 돌아가기</button><b id="sTitle" style="cursor:default"></b></div>
@@ -557,6 +561,7 @@ const EMO=[
  ['응답받음','v27','주님, 제 기도를 들으셨군요. 선하신 주님께 감사합니다.','응답받은 기도 하나를 순례노트에 한 줄로 남기기','지금까지 지내온 것 찬양','희락'],
  ['용서받음','v5','주님, 용서받은 것이 믿기지 않을 만큼 감사해요. 정죄함이 없다는 말씀이 기쁩니다.','내가 놓아 주어야 할 한 사람을 떠올리며 마음으로 용서하기','주 달려 죽은 십자가 찬양','자비']]]
 ];
+const EMO_S={'불안할 때':'불안','답답할 때':'답답','지칠 때':'지침','바쁠 때':'바쁨','화날 때':'화남','슬플 때':'슬픔','외로울 때':'외로움','흔들릴 때':'흔들림','감사할 때':'감사'};
 const TAGMAP={};EMO.forEach(([p,ts])=>ts.forEach(t=>TAGMAP[t[0]]=t));
 
 /* ---------- 성경: [상황, 내 감정대로, 말씀, 말씀대로 한 걸음, 열매] ---------- */
@@ -664,7 +669,7 @@ function go(tab,push){
 
 /* ---------- 찬양 ---------- */
 function renderEmo(){
-  $('#emo').innerHTML=EMO.map(([n],i)=>`<button class="chip" data-act="emo" data-i="${i}" aria-pressed="${S.emo===i}">${n}</button>`).join('');
+  $('#emo').innerHTML=EMO.map(([n],i)=>`<button class="chip" data-act="emo" data-i="${i}" aria-pressed="${S.emo===i}" aria-label="${n}">${EMO_S[n]||n}</button>`).join('');
   $('#sub').innerHTML=S.emo==null?'':`<p class="sublbl"><b>${EMO[S.emo][0]}</b> 그중 어떤 마음에 더 가까우세요?</p>`+EMO[S.emo][1].map(t=>`<button class="chip t" data-act="tag" data-t="${t[0]}" aria-pressed="${S.tag===t[0]}">${t[0]}</button>`).join('');
   renderPraise();
 }
