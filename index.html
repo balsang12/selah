@@ -39,7 +39,7 @@ h1,h2,h3,p{margin:0}h2,h3{text-wrap:balance}
 if(L('selah.nosplash')==='1'){s.remove();return}
 var first=L('selah.seen')!=='1'&&!L('selah.logs.v1'),tm=0;
 function close(){if(!s.parentNode)return;clearTimeout(tm);s.classList.add('out');setTimeout(function(){s.remove();var f=window.__afterSplash;window.__afterSplash=null;if(f)f()},260)}
-if(first)s.classList.add('first');else tm=setTimeout(close,2600);
+if(first)s.classList.add('first');
 d.getElementById('spGo').onclick=close;
 d.getElementById('spOff').onclick=function(){try{localStorage.setItem('selah.nosplash','1')}catch(e){}close()};
 if(!first)s.addEventListener('click',function(e){if(e.target===s||e.target.className==='sp-in')close()});
