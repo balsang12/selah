@@ -28,6 +28,23 @@ h1,h2,h3,p{margin:0}h2,h3{text-wrap:balance}
 </style>
 </head>
 <body>
+<div id="splash" role="dialog" aria-label="내 마음의 셀라 소개"><div class="sp-in">
+<p class="sp-brand"><small>내 마음의</small><b>셀라<i>,</i></b></p>
+<p class="sp-lead">내 생각대로 반응하기 전,<br>1분 멈추어 마음을 주님께 두는 앱이에요.</p>
+<ul class="sp-list"><li><b>찬양</b><span>지금 마음에 맞는 찬양과 말씀</span></li><li><b>성경</b><span>성경 읽기와 통독</span></li><li><b>나눔</b><span>나누고, 필요를 알리는 곳</span></li><li><b>나의 셀라</b><span>내 기록과 믿음의 여정</span></li></ul>
+<button type="button" class="sp-go" id="spGo">시작하기</button>
+<button type="button" class="sp-off" id="spOff">다음부터 이 화면 보지 않기</button>
+</div></div>
+<script>(function(){var d=document,s=d.getElementById('splash'),L=function(k){try{return localStorage.getItem(k)}catch(e){return null}};
+if(L('selah.nosplash')==='1'){s.remove();return}
+var first=L('selah.seen')!=='1'&&!L('selah.logs.v1'),tm=0;
+function close(){if(!s.parentNode)return;clearTimeout(tm);s.classList.add('out');setTimeout(function(){s.remove();var f=window.__afterSplash;window.__afterSplash=null;if(f)f()},260)}
+if(first)s.classList.add('first');else tm=setTimeout(close,2600);
+d.getElementById('spGo').onclick=close;
+d.getElementById('spOff').onclick=function(){try{localStorage.setItem('selah.nosplash','1')}catch(e){}close()};
+if(!first)s.addEventListener('click',function(e){if(e.target===s||e.target.className==='sp-in')close()});
+})();</script>
+
 <style>
 body{display:flex;align-items:center;justify-content:center}
 .app{position:relative;flex:none;width:390px;height:min(844px,calc(100% - 28px));background:var(--bg);display:flex;flex-direction:column;overflow:hidden;border:10px solid var(--ink);border-radius:44px;box-shadow:0 18px 40px rgba(45,41,38,.22)}
@@ -370,6 +387,24 @@ header.top:has(~ #main #v-action.on){display:none}
 .sh-kseg{grid-template-columns:.7fr 1fr 1fr 1fr}
 
 .hero h1{word-break:keep-all;text-wrap:wrap}
+
+/* 시작 화면 */
+#splash{position:fixed;inset:0;z-index:999;background:var(--bg,#FBF8F3);display:flex;align-items:center;justify-content:center;padding:28px 26px calc(28px + env(safe-area-inset-bottom));transition:opacity .25s}
+#splash.out{opacity:0;pointer-events:none}
+.sp-in{width:100%;max-width:340px;display:flex;flex-direction:column;align-items:flex-start}
+.sp-brand{margin:0 0 18px;display:flex;align-items:baseline;gap:7px}
+.sp-brand small{font-size:14px;color:var(--mute)}
+.sp-brand b{font-size:46px;font-weight:800;letter-spacing:-.03em;line-height:1;color:var(--ink)}
+.sp-brand i{font-style:normal;color:var(--terra)}
+.sp-lead{margin:0 0 22px;font-size:17px;line-height:1.6;font-weight:600;color:var(--ink);word-break:keep-all}
+.sp-list{list-style:none;margin:0 0 26px;padding:0;align-self:stretch;border-top:1px solid var(--line)}
+.sp-list li{display:flex;gap:12px;align-items:baseline;padding:11px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.sp-list b{flex:0 0 68px;color:var(--sage);font-weight:700}
+.sp-list span{color:var(--mute);word-break:keep-all}
+.sp-go{align-self:stretch;border:0;border-radius:8px;background:var(--terra);color:#fff;font:inherit;font-size:16px;font-weight:700;padding:14px}
+.sp-off{align-self:center;margin-top:10px;border:0;background:none;font:inherit;font-size:13.5px;color:var(--mute);text-decoration:underline;text-underline-offset:3px;padding:8px}
+#splash.first .sp-off{display:none}
+@media (prefers-reduced-motion:reduce){#splash{transition:none}}
 </style>
 <div class="ov" id="study">
   <div class="bar"><button class="ghost" data-act="studyBack">← 돌아가기</button><b id="sTitle" style="cursor:default"></b></div>
@@ -1342,7 +1377,7 @@ function acctCardDraw(){let box=document.getElementById('acctBox');const v=docum
   const h=acctCardHTML();if(box.dataset.h!==h){box.innerHTML=h;box.dataset.h=h;box.style.display=h?'':'none'}}
 {const rn2=renderNote;renderNote=function(){rn2.apply(this,arguments);try{acctCardDraw()}catch(e){}}}
 function myMoreHTML(){const n=(typeof nNew==='function')?nNew():0,has=(typeof NOTICES!=='undefined')&&NOTICES.length;
-  return `<p class="lbl" style="margin:0 0 2px">더 보기</p><div class="sh-menu">${has?`<button data-act="notices">공지${n?`<span class="newtag">새 글 ${n}</span>`:''}</button>`:''}<button data-act="feedback">의견 보내기</button><button data-act="member">앱 안내 · 기록 내보내기</button>${STANDALONE?'':'<button data-act="a2hs">홈 화면에 추가하는 법</button>'}<button data-act="privacy">개인정보 처리방침</button></div>`}
+  return `<p class="lbl" style="margin:0 0 2px">더 보기</p><div class="sh-menu">${has?`<button data-act="notices">공지${n?`<span class="newtag">새 글 ${n}</span>`:''}</button>`:''}<button data-act="feedback">의견 보내기</button><button data-act="member">앱 안내 · 기록 내보내기</button>${STANDALONE?'':'<button data-act="a2hs">홈 화면에 추가하는 법</button>'}<button data-act="privacy">개인정보 처리방침</button><button data-sp="1">시작 화면 보기<span>${spOff()?'꺼짐':'켜짐'}</span></button></div>`}
 function myMoreDraw(){const v=document.getElementById('v-note');if(!v||!v.querySelector('.tree'))return;let box=document.getElementById('myMore');
   if(!box){v.insertAdjacentHTML('beforeend','<div id="myMore" class="my-more"></div>');box=document.getElementById('myMore')}
   const h=myMoreHTML();if(box.dataset.h!==h){box.innerHTML=h;box.dataset.h=h}
@@ -1350,6 +1385,9 @@ function myMoreDraw(){const v=document.getElementById('v-note');if(!v||!v.queryS
 {const rn3=renderNote;renderNote=function(){rn3.apply(this,arguments);try{myMoreDraw()}catch(e){}}}
 setInterval(()=>{try{acctCardDraw();myMoreDraw()}catch(e){}},1200);
 
+
+function spOff(){try{return localStorage.getItem('selah.nosplash')==='1'}catch(e){return false}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-sp]');if(!b)return;const off=spOff();try{off?localStorage.removeItem('selah.nosplash'):localStorage.setItem('selah.nosplash','1')}catch(e){}myMoreDraw();toast(off?'앱을 열 때 시작 화면을 보여 드려요':'앱을 열 때 시작 화면을 건너뛰어요')});
 /* ---------- 공지: 새 공지는 안내 버튼의 점으로, 중요 공지만 한 번 띄운다 ---------- */
 let NOTICES=[];const nGet=k=>{try{return +localStorage.getItem(k)||0}catch(e){return 0}},nSet=(k,v)=>{try{localStorage.setItem(k,String(v))}catch(e){}};
 const nNew=()=>NOTICES.filter(n=>n.id>nGet('selah.nseen')).length;
@@ -1513,9 +1551,10 @@ function a2hs(){
    :`<ol><li>크롬 <b>오른쪽 위의 ⋮ 메뉴</b>를 누릅니다.</li><li>메뉴를 아래로 내려 <b>"홈 화면에 추가"</b>를 누릅니다. 그다음 <b>"설치"</b>를 고릅니다.</li><li>확인을 누르면 셀라 아이콘이 생깁니다.</li></ol><p class="note">메뉴에 "홈 화면에 추가"가 없고 <b>"셀라 열기"</b>나 "앱 열기"가 보이면 이미 설치된 것입니다. 홈 화면이나 앱 서랍에서 "셀라"를 찾아보세요.</p>`;
   openSheet(`<h2 class="h">홈 화면에 셀라 추가하기</h2><p>아이콘을 만들어 두면 다음부터 앱처럼 한 번에 열 수 있어요.</p>${how}<div class="row">${IN_KAKAO?'<button class="btn" data-act="outside">다른 브라우저로 열기</button>':installEvt?'<button class="btn" data-act="install">셀라 앱 설치하기</button>':''}<button class="btn line" data-act="closeSheet">닫기</button></div>`)}
 function firstRun(){
+  if(document.getElementById('splash')){window.__afterSplash=firstRun;return}
   let seen=false;try{seen=localStorage.getItem('selah.seen')==='1'}catch(e){}
   if(seen||S.logs.length)return;try{localStorage.setItem('selah.seen','1')}catch(e){}
-  openSheet(`<h2 class="h">내 마음의 셀라에 오신 것을 환영해요</h2><p>셀라는 잠깐 멈추어 마음을 주님께 두는 시간이에요.</p>
+  openSheet(`<h2 class="h">이렇게 시작해 보세요</h2>
 <ol><li><b>찬양</b> 탭에서 지금 마음을 고르거나 한 줄 적어 보세요.</li><li>그 마음에 맞는 <b>찬양과 말씀, 1분 실천</b>을 받아요.</li><li>실천하고 기록할 때마다 <b>순례노트</b>의 그림이 조금씩 자랍니다. 처음에는 비바람 치는 광야에서 시작해요.</li></ol>
 <p class="note">시험 운영 중이라 부족한 곳이 있어요. 기록은 이 기기에만 저장됩니다.${IN_KAKAO?' 지금은 카카오톡 안에서 열려 있어요. 다른 브라우저로 열면 홈 화면에 추가할 수 있어요.':''}</p>
 <div class="row">${STANDALONE?'':IN_KAKAO?'<button class="btn" data-act="outside">다른 브라우저로 열기</button>':`<span id="instSlot">${installEvt?'<button class="btn" data-act="install">셀라 앱 설치하기</button>':''}</span>`}<button class="btn sage" data-act="closeSheet">시작하기</button>${STANDALONE?'':'<button class="btn line" data-act="a2hs">홈 화면에 추가하는 법</button>'}</div>`)}
