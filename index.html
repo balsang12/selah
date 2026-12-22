@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>내 마음의 셀라</title>
-<meta name="description" content="셀라(Selah). 지금 마음에서 시작해 찬양과 말씀, 1분 실천으로 이어지고, 삶의 기록으로 순례노트 그림이 자라는 신앙 루틴.">
+<meta name="description" content="셀라(Selah). 지금 마음에서 시작해 찬양과 말씀, 1분 실천으로 이어지고, 삶의 기록으로 여정 그림이 자라는 신앙 루틴.">
 <meta name="theme-color" content="#FBF8F3">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
@@ -605,13 +605,13 @@ const EMO=[
  ['기쁨','v10','주님, 기뻐요. 이 기쁨의 이유가 주님이심을 고백합니다.','기쁜 소식을 한 사람과 나누기','기뻐하며 왕께 노래 부르리 찬양','희락'],
  ['감격','v27','주님, 선하심과 인자하심이 영원합니다. 감사합니다.','감사한 일 세 가지를 소리 내어 말하기','은혜 아니면 찬양','희락'],
  ['좋은 소식','v27','주님, 좋은 소식을 주셔서 감사해요. 선하신 주님을 찬양합니다.','이 소식을 주님께 먼저 소리 내어 말씀드리기','날 구원하신 주 감사 찬양','희락'],
- ['설렘','v31','주님, 기대가 차올라요. 이 마음 위에 주님의 평안을 더해 주세요.','설레는 일을 한 문장으로 순례노트에 남기기','주의 친절한 팔에 안기세 찬양','희락'],
+ ['설렘','v31','주님, 기대가 차올라요. 이 마음 위에 주님의 평안을 더해 주세요.','설레는 일을 한 문장으로 나의 셀라에 남기기','주의 친절한 팔에 안기세 찬양','희락'],
  ['축하하고 싶음','v10','주님, 함께 기뻐할 사람이 있어 감사해요. 이 기쁨을 잘 전하게 해 주세요.','축하할 사람에게 지금 한 줄 보내기','야곱의 축복 찬양','사랑']]],
 ['감사할 때',[
- ['평안','v31','주님, 세상이 줄 수 없는 평안을 주셔서 감사합니다.','이 평안을 한 문장으로 순례노트에 남기기','내 평생에 가는 길 찬양','화평'],
+ ['평안','v31','주님, 세상이 줄 수 없는 평안을 주셔서 감사합니다.','이 평안을 한 문장으로 나의 셀라에 남기기','내 평생에 가는 길 찬양','화평'],
  ['새 힘','v14','주님, 다시 일어날 힘을 주셔서 감사해요. 선한 일에 쓰겠습니다.','미뤄 둔 선한 일 하나를 지금 시작하기','일어나 걸어라 찬양','충성'],
  ['나누고 싶음','v25','주님, 받은 것을 흘려보내고 싶어요. 필요한 곳을 보여 주세요.','함께 나누기에서 도울 수 있는 글 하나 찾아보기','축복의 통로 찬양','양선'],
- ['응답받음','v27','주님, 제 기도를 들으셨군요. 선하신 주님께 감사합니다.','응답받은 기도 하나를 순례노트에 한 줄로 남기기','지금까지 지내온 것 찬양','희락'],
+ ['응답받음','v27','주님, 제 기도를 들으셨군요. 선하신 주님께 감사합니다.','응답받은 기도 하나를 나의 셀라에 한 줄로 남기기','지금까지 지내온 것 찬양','희락'],
  ['용서받음','v5','주님, 용서받은 것이 믿기지 않을 만큼 감사해요. 정죄함이 없다는 말씀이 기쁩니다.','내가 놓아 주어야 할 한 사람을 떠올리며 마음으로 용서하기','주 달려 죽은 십자가 찬양','자비']]]
 ];
 const EMO_S={'불안할 때':'불안','걱정될 때':'걱정','답답할 때':'답답','지칠 때':'지침','바쁠 때':'바쁨','아플 때':'아픔','화날 때':'화남','슬플 때':'슬픔','외로울 때':'외로움','흔들릴 때':'흔들림','메마를 때':'메마름','시작할 때':'시작','기쁠 때':'기쁨','감사할 때':'감사'};
@@ -997,7 +997,7 @@ function chapters(b){const rs=readSet();openSheet(`<h2 class="h">${KO[b]}</h2><d
 function praise(){const mine=[...new Set(S.logs.filter(l=>l.type==='SCRAP_SONG').map(l=>l.content.replace(/^찬양: /,'')))].slice(-12).reverse(),heard=new Set(S.logs.filter(l=>l.type==='PRAISE').map(l=>l.content.replace(/^찬양: /,'')));
   const row=(q,tag)=>`<a class="srow" href="${esc(yt(q))}" target="_blank" rel="noopener"><span class="st">♪ ${esc(q.replace(/ 찬양$/,''))}</span>${tag?`<span class="sm">${esc(tag)}</span>`:''}${heard.has(q)?'<span class="sm ok">들음</span>':''}<span class="sgo" aria-hidden="true">↗</span></a>`;
   const total=EMO.reduce((n,e)=>n+e[1].length,0);
-  openSheet(`<h2 class="h">전체 찬양 목록</h2><p class="note">마음마다 골라 둔 찬양 ${total}곡이에요. 곡을 누르면 유튜브에서 그 찬양이 열리고, 들은 곡은 순례노트에 꽃으로 피어납니다.</p>
+  openSheet(`<h2 class="h">전체 찬양 목록</h2><p class="note">마음마다 골라 둔 찬양 ${total}곡이에요. 곡을 누르면 유튜브에서 그 찬양이 열리고, 들은 곡은 여정 그림에 꽃으로 피어납니다.</p>
   ${mine.length?`<span class="lbl">내가 스크랩한 찬양</span><div class="slist">${mine.map(q=>row(q)).join('')}</div>`:''}
   ${EMO.map(([n,ts])=>`<span class="lbl">${n}</span><div class="slist">${ts.map(x=>row(x[4],x[0])).join('')}</div>`).join('')}
   <div class="box" style="margin-top:14px"><label class="lbl" for="praiseQ">목록에 없는 찬양 찾기</label><input class="inp" id="praiseQ" placeholder="예) 은혜, 주님의 사랑, 새벽 찬양" autocomplete="off"><a class="btn line" id="praiseA" style="text-align:center;text-decoration:none" href="${esc(yt('찬양'))}" target="_blank" rel="noopener">유튜브에서 찾기 ↗</a></div>
@@ -1055,7 +1055,7 @@ async function openWord(sid){
   <p><b>${esc((P==='H'?hgHebrew(e[0],String(n)):hgGreek(e[0]))||(ko?ko[1]:e[1]))}</b>${e[1]?` · ${esc(e[1])}`:''}</p>
   <div id="koBox">${k?`<p>${esc(k.m)}</p><p class="pray"><b>오늘의 적용 질문</b><br>${esc(k.a)}</p>`:gk?`<p><span class="lbl">뜻</span><br><b style="font-size:17px">${esc(gk)}</b></p>`:`<p class="note">이 낱말은 아직 한국어 뜻이 준비되지 않았어요. 아래 스트롱 사전의 영어 풀이를 참고해 주세요.</p>`}</div>
   ${e[4]?`<div class="box"><span class="lbl">스트롱 사전 뜻풀이 (영어 원문)</span><p>${esc(e[4])}</p>${e[5]?`<p class="note"><b>KJV 번역어</b> ${esc(e[5])}</p>`:''}${e[3]?`<p class="note"><b>어원</b> ${esc(e[3])}</p>`:''}</div>`:''}
-  <div class="row"><button class="btn sage" data-act="scrapWord">순례노트에 스크랩</button><button class="btn line" data-act="closeSheet">닫기</button></div>`);
+  <div class="row"><button class="btn sage" data-act="scrapWord">나의 셀라에 스크랩</button><button class="btn line" data-act="closeSheet">닫기</button></div>`);
 }
 function sources(){openSheet(`<h2 class="h">자료 출처</h2>
 <div class="tier"><b>한글 본문</b><p class="note">개역성경 공개 데이터 KorRV (scrollmapper/bible_databases)</p></div>
@@ -1269,7 +1269,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-fa]');if(!
   const f=FAITH.find(x=>x[0]===y);addLog('FAITH',f?'예수님을 만난 지 '+f[1]:'아직 잘 모르겠어요',null,{y});old.forEach(delLog);closeSheet();
   if(typeof renderNote==='function')renderNote();toast(f?'길이 보이는 나의 셀라에서 시작해요':'광야에서 시작해요')});
 
-/* ---------- 순례노트 ---------- */
+/* ---------- 나의 셀라 ---------- */
 const STAGES=[[0,'겨자씨'],[30,'새싹'],[365,'어린 나무'],[3650,'가지를 뻗는 나무'],[20000,'생명나무']];
 const PATHP=[[1010,965],[900,900],[790,850],[716,800],[760,766],[860,745],[915,716],[890,690],[790,668],[736,650],[800,633],[880,620],[905,560],[912,480],[960,440],[1040,400],[1045,374]];
 const RIVER=[[330,636],[140,672],[50,705],[70,745],[200,765],[340,792],[470,812],[462,872],[395,912],[310,982],[0,982],[0,870],[110,850],[245,812],[110,790],[0,765],[0,690],[110,655],[250,638]];
@@ -1412,7 +1412,7 @@ function feedback(){
 <span class="lbl">어느 화면 이야기인가요?</span><div class="row" id="fbAreas" style="flex-wrap:wrap">${FB_AREAS.map(a=>`<button class="chip${a===fbArea?' on':''}" data-act="fbArea" data-v="${a}">${a==='여정'?'나의 셀라':a}</button>`).join('')}</div>
 <textarea id="fbBody" rows="6" maxlength="2000" placeholder="예) 성경에서 글씨가 작아요. 찬양을 고른 뒤 뒤로 가기가 헷갈려요."></textarea>
 <input class="inp" id="fbContact" maxlength="100" placeholder="이름이나 연락처 (안 쓰셔도 됩니다)">
-<p class="note">적어 주신 글과 사용 기기 종류만 전달됩니다. 순례노트 기록은 함께 보내지 않습니다.</p>
+<p class="note">적어 주신 글과 사용 기기 종류만 전달됩니다. 나의 셀라 기록은 함께 보내지 않습니다.</p>
 <div class="row"><button class="btn" data-act="fbSend" id="fbBtn">보내기</button><button class="btn line" data-act="closeSheet">닫기</button></div>`);
   const b=$('#fbBody');if(b){b.value=d;b.addEventListener('input',()=>{try{sessionStorage.setItem('selah.fb',b.value)}catch(e){}})}}
 async function fbSend(){
@@ -1458,18 +1458,18 @@ function renderPlan(){
   const el=$('#planCard');if(!el)return;const p=planGet();
   const ico='<div class="cico s" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M32 16C26 11 18 10 8 10v38c10 0 18 1 24 6 6-5 14-6 24-6V10c-10 0-18 1-24 6z" fill="#FBF8F3" stroke="#5C7A67" stroke-width="4" stroke-linejoin="round"/><path d="M32 16v38" stroke="#5C7A67" stroke-width="4"/><path d="m39 29 5 5 9-10" fill="none" stroke="#C96F4A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>';
   const hn=planAll().hist.length,hb=hn?`<button class="link" data-act="planHist">완독 기록 ${hn}회 보기</button>`:'';
-  if(!p){el.innerHTML=`<div class="ccard">${ico}<div class="cbody"><span class="cbadge">${hn?`지금까지 ${hn}번 완독`:'창세기부터 요한계시록까지'}</span><b class="ct">성경 통독</b><p>순서대로 읽어 가요. 기간을 고르면 한 번에 읽을 분량을 나눠 드립니다. 며칠 쉬어도 밀리지 않고, 읽던 곳에서 이어집니다.</p><p class="note">읽는 장마다 순례노트의 생명의 강이 차오르고, 완독할 때마다 강가에 버드나무 한 그루가 심깁니다.</p><div class="row" id="planPick" style="flex-wrap:wrap">${PLANS.map(x=>`<button class="chip" data-act="planStart" data-n="${x[0]}">${x[1]} · ${x[2]}</button>`).join('')}</div>${hb}</div></div>`;return}
+  if(!p){el.innerHTML=`<div class="ccard">${ico}<div class="cbody"><span class="cbadge">${hn?`지금까지 ${hn}번 완독`:'창세기부터 요한계시록까지'}</span><b class="ct">성경 통독</b><p>순서대로 읽어 가요. 기간을 고르면 한 번에 읽을 분량을 나눠 드립니다. 며칠 쉬어도 밀리지 않고, 읽던 곳에서 이어집니다.</p><p class="note">읽는 장마다 여정 그림의 생명의 강이 차오르고, 완독할 때마다 강가에 버드나무 한 그루가 심깁니다.</p><div class="row" id="planPick" style="flex-wrap:wrap">${PLANS.map(x=>`<button class="chip" data-act="planStart" data-n="${x[0]}">${x[1]} · ${x[2]}</button>`).join('')}</div>${hb}</div></div>`;return}
   const st=planState(p),pct=Math.floor(st.read/st.T*100);
   const bar=`<div style="align-self:stretch;height:8px;border-radius:4px;background:var(--sub)"><i style="display:block;height:8px;border-radius:4px;background:var(--sage);width:${st.read?Math.max(2,st.read/st.T*100):0}%"></i></div>`;
   if(st.cur<0){const all=planAll();if(!all.hist.some(h=>h.start===p.start)){all.hist.push({start:p.start,end:st.end||Date.now(),days:p.days});all.at=Date.now();try{localStorage.setItem(PLAN_LS,JSON.stringify(all))}catch(e){}planPush();setTimeout(()=>{try{renderNote()}catch(e){}},0)}
-    const n=planAll().hist.length;el.innerHTML=`<div class="ccard">${ico}<div class="cbody"><span class="cbadge">1,189장 완독 · ${n}독</span><b class="ct">성경을 처음부터 끝까지 읽었어요</b><p>말씀을 끝까지 읽게 하신 주님께 감사해요. 이 완독은 평생 기록으로 남고, 순례노트 강가에 버드나무 한 그루가 심겼습니다.</p>${bar}<div class="row"><button class="btn sage" data-act="planOpt">다시 통독하기</button><button class="btn line" data-act="planHist">완독 기록</button></div></div></div>`;return}
+    const n=planAll().hist.length;el.innerHTML=`<div class="ccard">${ico}<div class="cbody"><span class="cbadge">1,189장 완독 · ${n}독</span><b class="ct">성경을 처음부터 끝까지 읽었어요</b><p>말씀을 끝까지 읽게 하신 주님께 감사해요. 이 완독은 평생 기록으로 남고, 여정 그림 강가에 버드나무 한 그루가 심겼습니다.</p>${bar}<div class="row"><button class="btn sage" data-act="planOpt">다시 통독하기</button><button class="btn line" data-act="planHist">완독 기록</button></div></div></div>`;return}
   const left=st.N-st.done,fin=new Date(Date.now()+(left-(st.doneToday?0:1))*864e5),finTxt=`${fin.getFullYear()}년 ${fin.getMonth()+1}월 ${fin.getDate()}일`;
   const chips=[];for(let k=st.from;k<st.to;k++){const [b,c]=SEQ[k],r=st.isRead(k);chips.push(`<button class="chip${r?' on':''}" data-act="chap" data-b="${b}" data-c="${c}">${r?'✓ ':''}${KO[b]} ${c}</button>`)}
-  el.innerHTML=`<div class="ccard">${ico}<div class="cbody"><span class="cbadge">통독 ${st.done+1}/${st.N}회 · ${st.read.toLocaleString()}/1,189장 · ${pct}%</span><b class="ct">${st.doneToday?'오늘 분량을 마쳤어요':'이번에 읽을 분량'}</b><p>${st.doneToday?'더 읽고 싶다면 다음 분량이에요: ':''}${planLabel(st.from,st.to)}</p><div class="row" id="planChips" style="flex-wrap:wrap">${chips.join('')}</div>${bar}<p class="note">장을 눌러 읽고 「읽었어요」를 누르면 표시됩니다. 하루 한 번씩 읽으면 ${finTxt}쯤 완독해요.${hn?` 지금 ${hn+1}독째예요.`:''} 완독하면 순례노트 강가에 버드나무 한 그루가 심깁니다.</p><div class="row"><button class="link" data-act="planOpt">통독 설정</button>${hb}</div></div></div>`}
+  el.innerHTML=`<div class="ccard">${ico}<div class="cbody"><span class="cbadge">통독 ${st.done+1}/${st.N}회 · ${st.read.toLocaleString()}/1,189장 · ${pct}%</span><b class="ct">${st.doneToday?'오늘 분량을 마쳤어요':'이번에 읽을 분량'}</b><p>${st.doneToday?'더 읽고 싶다면 다음 분량이에요: ':''}${planLabel(st.from,st.to)}</p><div class="row" id="planChips" style="flex-wrap:wrap">${chips.join('')}</div>${bar}<p class="note">장을 눌러 읽고 「읽었어요」를 누르면 표시됩니다. 하루 한 번씩 읽으면 ${finTxt}쯤 완독해요.${hn?` 지금 ${hn+1}독째예요.`:''} 완독하면 여정 그림 강가에 버드나무 한 그루가 심깁니다.</p><div class="row"><button class="link" data-act="planOpt">통독 설정</button>${hb}</div></div></div>`}
 function planHist(){openSheet(`<h2 class="h">평생 통독 기록</h2><p class="note">완독할 때마다 여기에 남습니다. ${me?'로그인되어 있어 서버에도 보관됩니다.':'가입하면 서버에 보관되어 휴대폰을 바꿔도 남습니다.'}</p>${planHistHTML()||'<p>아직 완독 기록이 없어요. 첫 완독을 향해 가 볼까요?</p>'}<div class="tier"><b>지금까지 읽은 장</b><p class="note">한 번이라도 읽은 장 ${readSet().size.toLocaleString()}/1,189장 · 읽기 기록 ${S.logs.filter(l=>l.type==='READ').length.toLocaleString()}번</p></div><button class="btn sage" data-act="closeSheet">닫기</button>`)}
 function planOpt(){const p=planGet();if(!p){renderPlan();return}
   openSheet(`<h2 class="h">통독 설정</h2><span class="lbl">기간 바꾸기</span><p class="note">지금까지 읽은 장은 그대로 두고 남은 분량만 다시 나눕니다.</p><div class="row" id="planPick" style="flex-wrap:wrap">${PLANS.map(x=>`<button class="chip${x[0]===p.days?' on':''}" data-act="planDays" data-n="${x[0]}">${x[1]} · ${x[2]}</button>`).join('')}</div>
-<div class="tier"><b>처음부터 다시</b><p class="note">창세기 1장부터 새로 시작합니다. 순례노트에 쌓인 읽기 기록과 생명의 강, 완독 기록은 그대로 남아요.</p><button class="btn line" data-act="planRestart">처음부터 다시 통독</button></div>
+<div class="tier"><b>처음부터 다시</b><p class="note">창세기 1장부터 새로 시작합니다. 나의 셀라에 쌓인 읽기 기록과 생명의 강, 완독 기록은 그대로 남아요.</p><button class="btn line" data-act="planRestart">처음부터 다시 통독</button></div>
 <div class="tier"><b>통독 그만두기</b><p class="note">통독 카드만 처음 상태로 돌아갑니다. 읽은 기록과 완독 기록은 지워지지 않아요.</p><button class="btn line" data-act="planStop">그만두기</button></div>
 ${planHistHTML()}<button class="btn sage" data-act="closeSheet">닫기</button>`)}
 {const rn=renderNote;renderNote=function(){rn.apply(this,arguments);try{const tr=document.querySelector('#v-note .tree');if(tr&&!document.getElementById('misBox'))tr.insertAdjacentHTML('afterend',misHTML())}catch(e){}try{renderPlan()}catch(e){}}}
@@ -1573,8 +1573,8 @@ async function acKakao(){if(!sb||acBusy)return;acBusy=true;toast('카카오로 �
   setTimeout(()=>{acBusy=false},4000)}
 function acctTier(){
   if(!sb)return '';
-  if(me)return `<div class="tier"><b>${esc((prof&&prof.nickname)||'순례자')}님${prof&&prof.region?' · '+esc(prof.region):''}</b><p class="note">${esc(me.email||'')}<br>기록 ${S.logs.length}건이 서버에 보관되고 있어요. 다른 휴대폰에서 로그인해도 순례노트가 이어집니다.</p><div class="row"><button class="btn line" data-act="acEdit">내 정보 수정</button><button class="btn line" data-act="acOut">로그아웃</button></div>${isAdmin?'<div class="row"><button class="btn sage" data-act="admin">운영자 화면</button><button class="btn line" data-act="nWrite">공지 쓰기</button></div>':''}</div>`;
-  return `<div class="tier"><b>가입하면 기록이 안전하게 보관돼요</b><p class="note">가입은 무료이고, 하지 않아도 지금처럼 쓸 수 있어요. 가입하면 휴대폰을 바꾸거나 잃어버려도 순례노트가 이어집니다.</p><div class="row">${kakaoBtn()}<button class="btn${kakaoOn?' line':''}" data-act="acUp">${kakaoOn?'이메일로 가입':'가입하기'}</button><button class="btn line" data-act="acIn">로그인</button></div>${kakaoNote()}</div>`}
+  if(me)return `<div class="tier"><b>${esc((prof&&prof.nickname)||'순례자')}님${prof&&prof.region?' · '+esc(prof.region):''}</b><p class="note">${esc(me.email||'')}<br>기록 ${S.logs.length}건이 서버에 보관되고 있어요. 다른 휴대폰에서 로그인해도 기록이 이어집니다.</p><div class="row"><button class="btn line" data-act="acEdit">내 정보 수정</button><button class="btn line" data-act="acOut">로그아웃</button></div>${isAdmin?'<div class="row"><button class="btn sage" data-act="admin">운영자 화면</button><button class="btn line" data-act="nWrite">공지 쓰기</button></div>':''}</div>`;
+  return `<div class="tier"><b>가입하면 기록이 안전하게 보관돼요</b><p class="note">가입은 무료이고, 하지 않아도 지금처럼 쓸 수 있어요. 가입하면 휴대폰을 바꾸거나 잃어버려도 기록이 이어집니다.</p><div class="row">${kakaoBtn()}<button class="btn${kakaoOn?' line':''}" data-act="acUp">${kakaoOn?'이메일로 가입':'가입하기'}</button><button class="btn line" data-act="acIn">로그인</button></div>${kakaoNote()}</div>`}
 function acctSheet(up){
   if(!sb){toast('인터넷에 연결된 뒤 다시 열어 주세요');return}
   openSheet(`<h2 class="h">${up?'내 마음의 셀라 가입':'로그인'}</h2>
@@ -1654,7 +1654,7 @@ ${list.length?list.map(f=>`<div style="border-top:1px solid var(--line);padding:
 <div class="row"><button class="btn" data-act="admin">새로 고침</button><button class="btn line" data-act="member">뒤로</button></div>`)}
 function privacy(){openSheet(`<h2 class="h">개인정보 처리방침</h2>
 <div class="tier"><b>무엇을 받나요</b><p class="note">가입할 때: 이메일, 비밀번호, 별명, 지역(선택).<br>카카오로 가입할 때: 카카오가 전해 주는 닉네임과 프로필 사진 주소, (동의한 경우) 이메일.<br>쓰는 동안: 내가 남긴 기록(실천, 은혜 한 줄, 읽은 장, 통독 진도와 완독 기록, 「발견」 진도 등).<br>의견 보내기: 적은 글, 고른 화면, 연락처(적은 경우), 기기 종류.<br>가입하지 않으면 기록은 이 휴대폰 안에만 있고 서버로 가지 않습니다.</p></div>
-<div class="tier"><b>왜 받나요</b><p class="note">로그인하고, 기록을 보관해 다른 기기에서도 순례노트를 이어 보도록 하기 위해서입니다. 개인의 기록은 광고에 쓰지 않고, 팔지 않으며, 교회·단체·기업을 포함한 어느 곳에도 넘기지 않습니다. 서비스 개선에는 개인을 알 수 없는 합계(가입자 수, 기록 종류별 건수 등)만 봅니다.</p></div>
+<div class="tier"><b>왜 받나요</b><p class="note">로그인하고, 기록을 보관해 다른 기기에서도 기록을 이어 보도록 하기 위해서입니다. 개인의 기록은 광고에 쓰지 않고, 팔지 않으며, 교회·단체·기업을 포함한 어느 곳에도 넘기지 않습니다. 서비스 개선에는 개인을 알 수 없는 합계(가입자 수, 기록 종류별 건수 등)만 봅니다.</p></div>
 <div class="tier"><b>어디에, 언제까지 두나요</b><p class="note">Supabase(서울 지역 서버)에 보관합니다. 비밀번호는 암호화되어 운영자도 볼 수 없습니다. 앱에서는 본인만 자기 기록을 읽을 수 있고, 다른 회원이나 운영자 화면에서는 기록 내용이 보이지 않습니다. 운영자는 기록 내용을 열람하지 않으며, 장애 해결이나 본인의 요청처럼 꼭 필요한 경우에만 최소한으로 접근합니다. 탈퇴하면 계정과 서버의 기록을 바로 지웁니다.</p></div>
 <div class="tier"><b>내 권리</b><p class="note">안내 → 내 정보 수정에서 별명과 지역을 고치거나 탈퇴할 수 있습니다. 만 14세 미만은 가입할 수 없습니다. 문의는 안내 → 의견 보내기로 해 주세요.</p></div>
 <p class="note">운영: 내 마음의 셀라 · 시행일 2026년 12월 18일 (같은 날 개정)</p><button class="btn line" data-act="${me?'acEdit':'member'}">뒤로</button>`)}
@@ -1672,7 +1672,7 @@ function firstRun(){
   let seen=false;try{seen=localStorage.getItem('selah.seen')==='1'}catch(e){}
   if(seen||S.logs.length)return;try{localStorage.setItem('selah.seen','1')}catch(e){}
   openSheet(`<h2 class="h">이렇게 시작해 보세요</h2>
-<ol><li><b>찬양</b> 탭에서 지금 마음을 고르거나 한 줄 적어 보세요.</li><li>그 마음에 맞는 <b>찬양과 말씀, 1분 실천</b>을 받아요.</li><li>실천하고 기록할 때마다 <b>순례노트</b>의 그림이 조금씩 자랍니다. 처음에는 비바람 치는 광야에서 시작해요.</li></ol>
+<ol><li><b>찬양</b> 탭에서 지금 마음을 고르거나 한 줄 적어 보세요.</li><li>그 마음에 맞는 <b>찬양과 말씀, 1분 실천</b>을 받아요.</li><li>실천하고 기록할 때마다 <b>나의 셀라</b>의 그림이 조금씩 자랍니다. 처음에는 비바람 치는 광야에서 시작해요.</li></ol>
 <p class="note">시험 운영 중이라 부족한 곳이 있어요. 기록은 이 기기에만 저장됩니다.${IN_KAKAO?' 지금은 카카오톡 안에서 열려 있어요. 다른 브라우저로 열면 홈 화면에 추가할 수 있어요.':''}</p>
 <div class="row">${STANDALONE?'':IN_KAKAO?'<button class="btn" data-act="outside">다른 브라우저로 열기</button>':`<span id="instSlot">${installEvt?'<button class="btn" data-act="install">셀라 앱 설치하기</button>':''}</span>`}<button class="btn sage" data-act="closeSheet">시작하기</button>${STANDALONE?'':'<button class="btn line" data-act="a2hs">홈 화면에 추가하는 법</button>'}</div>`)}
 function exportData(){
@@ -1709,7 +1709,7 @@ document.addEventListener('click',e=>{
     case 'chap':closeSheet();openChapter(+d.b,+d.c,+d.hs||0,+d.he||0);break;
     case 'closeReader':rq++;renderStd();$('#reader').classList.remove('on');break;
     case 'word':openWord(d.s);break;
-    case 'scrapWord':if(CUR){addLog('SCRAP_WORD',`${CUR.lemma} (${CUR.tr}, ${CUR.sid}) ${CUR.ko||CUR.def}`);closeSheet();toast('순례노트에 스크랩했어요')}break;
+    case 'scrapWord':if(CUR){addLog('SCRAP_WORD',`${CUR.lemma} (${CUR.tr}, ${CUR.sid}) ${CUR.ko||CUR.def}`);closeSheet();toast('나의 셀라에 스크랩했어요')}break;
     case 'moreHits':moreHits();break;
     case 'books':books();break;
     case 'book':chapters(+d.b);break;
