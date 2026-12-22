@@ -30,6 +30,7 @@ h1,h2,h3,p{margin:0}h2,h3{text-wrap:balance}
 <body>
 <div id="splash" role="dialog" aria-label="내 마음의 셀라 소개"><div class="sp-in">
 <p class="sp-brand"><small>내 마음의</small><b>셀라<i>,</i></b></p>
+<p class="sp-mean"><b>셀라(Selah)</b>는 시편에 나오는 말로, 잠시 멈추어 되새기라는 뜻으로 전해져요.</p>
 <p class="sp-lead">내 생각대로가 아니라<br><em>성령을 따라</em> 살고 싶은 분을 위한<br>찬양 · 말씀 · 실천 앱이에요.</p>
 <ul class="sp-list"><li><b>찬양</b><span>지금 마음에 맞는 찬양과 말씀</span></li><li><b>성경</b><span>성경 읽기와 통독</span></li><li><b>나눔</b><span>나누고, 필요를 알리는 곳</span></li><li><b>나의 셀라</b><span>내 기록과 믿음의 여정</span></li></ul>
 <button type="button" class="sp-go" id="spGo">시작하기</button>
@@ -423,6 +424,10 @@ header.top:has(~ #main #v-action.on){display:none}
 #sub .chip{border-radius:999px;font-size:13.5px;padding:6px 13px;background:#fff}
 #sub .chip[aria-pressed=true]{background:var(--terra);border-color:var(--terra);color:#fff}
 #emo .chip[aria-pressed=true]{background:var(--sage);border-color:var(--sage);color:#fff}
+
+.sp-brand{margin-bottom:10px}
+.sp-mean{margin:0 0 18px;font-size:13.5px;line-height:1.6;color:var(--mute);word-break:keep-all}
+.sp-mean b{color:var(--ink);font-weight:600}
 </style>
 <div class="ov" id="study">
   <div class="bar"><button class="ghost" data-act="studyBack">← 돌아가기</button><b id="sTitle" style="cursor:default"></b></div>
