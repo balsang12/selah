@@ -1245,13 +1245,13 @@ function faithLog(){let b=null;for(const l of S.logs)if(l.type==='FAITH'&&(!b||l
 function faithY(){const l=faithLog();return l&&l.y?+l.y:0}
 function faithBase(){const f=FAITH.find(x=>x[0]===faithY());return f?f[2]:0}
 function faithLine(){const f=FAITH.find(x=>x[0]===faithY());return f?`<p class="note">예수님을 만난 지 ${f[1].replace(/(이에요|예요|어요)$/,'')} · <button class="link" data-fa="open">바꾸기</button></p>`:''}
-function faithSheet(){const y=faithY();openSheet(`<h2 class="h">예수님을 만난 지 얼마나 되셨나요?</h2><p class="note">이미 길을 찾은 분은 광야가 아니라 길 위에서 시작해요. 걸어온 만큼 앞에서 출발하고, 실천할 때마다 조금씩 앞으로 나아갑니다.</p>${FAITH.map(f=>`<button class="btn ${y===f[0]?'':'line'}" data-fa="set" data-y="${f[0]}">${f[1]}</button>`).join('')}<button class="btn line" data-fa="set" data-y="0">아직 잘 모르겠어요</button><button class="link" data-act="closeSheet" style="align-self:center">닫기</button>`)}
+function faithSheet(){const y=faithY();openSheet(`<h2 class="h">예수님을 만난 지 얼마나 되셨나요?</h2><p class="note">이미 길을 찾은 분은 광야가 아니라 길이 보이는 나의 셀라에서 시작해요. 걸어온 만큼 앞에서 출발하고, 실천할 때마다 조금씩 앞으로 나아갑니다.</p>${FAITH.map(f=>`<button class="btn ${y===f[0]?'':'line'}" data-fa="set" data-y="${f[0]}">${f[1]}</button>`).join('')}<button class="btn line" data-fa="set" data-y="0">아직 잘 모르겠어요</button><button class="link" data-act="closeSheet" style="align-self:center">닫기</button>`)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-fa]');if(!b)return;
   if(b.dataset.fa==='open'){faithSheet();return}
   const y=+b.dataset.y||0,old=S.logs.filter(l=>l.type==='FAITH').map(l=>l.id);
   if(y===faithY()){closeSheet();return}
   const f=FAITH.find(x=>x[0]===y);addLog('FAITH',f?'예수님을 만난 지 '+f[1]:'아직 잘 모르겠어요',null,{y});old.forEach(delLog);closeSheet();
-  if(typeof renderNote==='function')renderNote();toast(f?'길 위에서 시작해요':'광야에서 시작해요')});
+  if(typeof renderNote==='function')renderNote();toast(f?'길이 보이는 나의 셀라에서 시작해요':'광야에서 시작해요')});
 
 /* ---------- 순례노트 ---------- */
 const STAGES=[[0,'겨자씨'],[30,'새싹'],[365,'어린 나무'],[3650,'가지를 뻗는 나무'],[20000,'생명나무']];
@@ -1351,7 +1351,7 @@ function renderNote(){
   const fmt=ts=>{const d=new Date(ts);return `${d.getMonth()+1}월 ${d.getDate()}일 ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
   const tl=S.logs.slice().sort((a,b)=>b.ts-a.ts).slice(0,60);
   const mem=S.logs.filter(l=>l.fruit&&FRUITS[l.fruit]).sort((x,y)=>y.ts-x.ts).slice(0,12),cnt2=k=>S.logs.filter(l=>l.type===k).length,comp=cnt2('COMPANION'),met=(cnt2('MET')>0&&studyGate())||faithBase()>0;
-  $('#v-note').innerHTML=`<div class="tg"><b>내 믿음의 여정</b><p>기록할 때마다 아래 그림이 조금씩 달라져요. ${met?'지금은 길 위를 걷고 있어요.':'지금은 비바람 치는 광야예요.'}</p><button class="link" data-tg="1">그림이 어떻게 바뀌나요?</button>${met?'':'<div class="tg-f"><span>이미 예수님을 믿고 계신가요?</span><button class="btn sage" data-fa="open">길 위에서 시작하기 ›</button></div>'}</div><div class="tree">${sceneSVG({fl,days,comp,met,base:faithBase(),member:trial(),read:readSet().size,wl:(typeof planAll==='function'?planAll().hist.length:0),notes:cnt2('NOTE'),study:[...studyDone()].filter(x=>x<ST_GATE).length,praise:cnt2('PRAISE'),share:cnt2('SHARE')+cnt2('PRAY')})}<div class="cap"><span>아홉 가지 성령의 열매 · 열매를 키운 실천 <b>${n.toLocaleString()}번</b> · 1분 실천 ${cnt2('ACTION')}회 · 순종 ${cnt2('OBEY')}회 · 찬양 ${cnt2('PRAISE')}회 · 나눔 ${cnt2('SHARE')+cnt2('PRAY')}회 · 동행 ${comp}명 · 말씀 읽기 ${readSet().size}/1,189장 · 은혜 기록 ${cnt2('NOTE')}줄 · 발견 ${studyDone().size}/${ST_TOTAL}과</span><span class="note">${next?`${next[1]}까지 ${(next[0]-n).toLocaleString()}번 더`:'생명나무가 다 자랐어요'} · 열매는 개수가 늘지 않고, 실천할 때마다 그 열매가 굵어져요</span></div></div>
+  $('#v-note').innerHTML=`<div class="tg"><b>내 믿음의 여정</b><p>기록할 때마다 아래 그림이 조금씩 달라져요. ${met?'지금은 길 위를 걷고 있어요.':'지금은 비바람 치는 광야예요.'}</p><button class="link" data-tg="1">그림이 어떻게 바뀌나요?</button>${met?'':'<div class="tg-f"><span>이미 예수님을 믿고 계신가요?</span><button class="btn sage" data-fa="open">길이 보이는 여정에서 시작하기 ›</button></div>'}</div><div class="tree">${sceneSVG({fl,days,comp,met,base:faithBase(),member:trial(),read:readSet().size,wl:(typeof planAll==='function'?planAll().hist.length:0),notes:cnt2('NOTE'),study:[...studyDone()].filter(x=>x<ST_GATE).length,praise:cnt2('PRAISE'),share:cnt2('SHARE')+cnt2('PRAY')})}<div class="cap"><span>아홉 가지 성령의 열매 · 열매를 키운 실천 <b>${n.toLocaleString()}번</b> · 1분 실천 ${cnt2('ACTION')}회 · 순종 ${cnt2('OBEY')}회 · 찬양 ${cnt2('PRAISE')}회 · 나눔 ${cnt2('SHARE')+cnt2('PRAY')}회 · 동행 ${comp}명 · 말씀 읽기 ${readSet().size}/1,189장 · 은혜 기록 ${cnt2('NOTE')}줄 · 발견 ${studyDone().size}/${ST_TOTAL}과</span><span class="note">${next?`${next[1]}까지 ${(next[0]-n).toLocaleString()}번 더`:'생명나무가 다 자랐어요'} · 열매는 개수가 늘지 않고, 실천할 때마다 그 열매가 굵어져요</span></div></div>
   ${met?`<div class="ccard"><div class="cbody"><span class="cbadge">발견 · ${studyDone().size}/${ST_TOTAL}과</span><b class="ct">${studyDone().size>=ST_TOTAL?'발견 과정을 모두 마쳤어요':'그 나라를 더 깊이 만나는 길'}</b><p>${studyDone().size>=ST_TOTAL?'언제든 다시 읽을 수 있어요.':'구약의 약속에서 복음서, 교회, 완성까지 순례길에서 이어 갑니다.'}</p><button class="btn" data-act="study" style="align-self:stretch">${studyDone().size>=ST_TOTAL?'다시 읽기':'발견 과정 이어가기'}</button></div></div>`:`<div class="ccard" style="border-color:var(--terra)"><div class="cbody"><span class="cbadge">여정의 시작 · 발견</span><b class="ct">길이요 진리이신 예수님을 만나는 길</b><p>지금은 길이 보이지 않는 광야입니다. 「발견」 1단계 다섯 과를 지나 예수님을 만나면 길이 보이기 시작해요.</p><button class="btn" data-act="study" style="align-self:stretch">${studyGate()?'예수님을 만나러 가기':`발견 과정 ${studyDone().size?'이어가기':'시작하기'} (${Math.min(ST_GATE,[...studyDone()].filter(x=>x<ST_GATE).length)}/${ST_GATE})`}</button></div></div>`}
   ${faithLine()}
   <p class="note">예수님을 만나면 길이 열립니다. 실천할 때마다 순례자가 길을 따라 조금씩 앞으로 나아가요. 실천 한 번에 풀 한 포기, 찬양 한 번에 꽃 한 송이가 심기고, 실천이 쌓이면 나무와 성이 자랍니다. 나눔은 그림을 더 밝게 하고, 전도는 동행과 마을을 더합니다. 은혜 한 줄을 기록할 때마다 먹구름이 한 조각씩 걷히고, 구름이 다 걷히면 무지개가 뜹니다. 말씀을 한 장 읽을 때마다 생명의 강에 물이 차오르고, 1,189장을 다 읽으면 강이 가득 찹니다.</p>
@@ -1483,7 +1483,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 
 document.addEventListener('click',e=>{if(!(e.target.closest&&e.target.closest('[data-tg]')))return;
   openSheet(`<h2 class="h">그림이 이렇게 바뀌어요</h2><p>이 그림은 내가 남긴 기록으로 그려져요. 기록이 쌓일수록 풍경이 달라져요.</p>
-<div class="tier"><b>광야에서 길로</b><p class="note">처음에는 비바람 치는 광야예요. 예수님을 만나면 길이 열려요. 이미 믿고 계시면 그림 위 「길 위에서 시작하기」를 눌러 주세요.</p></div>
+<div class="tier"><b>광야에서 길로</b><p class="note">처음에는 비바람 치는 광야예요. 예수님을 만나면 길이 열려요. 이미 믿고 계시면 그림 위 「길이 보이는 여정에서 시작하기」를 눌러 주세요.</p></div>
 <div class="tier"><b>순례자가 앞으로 가요</b><p class="note">찬양, 1분 실천, 나눔을 할 때마다 순례자가 길을 따라 조금씩 나아가요.</p></div>
 <div class="tier"><b>열매가 굵어져요</b><p class="note">실천할 때마다 그 실천에 맞는 성령의 열매가 굵어지고, 나무도 겨자씨에서 생명나무까지 자라요.</p></div>
 <div class="tier"><b>구름이 걷혀요</b><p class="note">은혜 기록을 한 줄 남길 때마다 하늘의 구름이 하나씩 걷혀요.</p></div>
