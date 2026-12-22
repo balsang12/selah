@@ -42,7 +42,6 @@ function close(){if(!s.parentNode)return;clearTimeout(tm);s.classList.add('out')
 if(first)s.classList.add('first');
 d.getElementById('spGo').onclick=close;
 d.getElementById('spOff').onclick=function(){try{localStorage.setItem('selah.nosplash','1')}catch(e){}close()};
-if(!first)s.addEventListener('click',function(e){if(e.target===s||e.target.className==='sp-in')close()});
 })();</script>
 
 <style>
