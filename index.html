@@ -437,6 +437,11 @@ header.top:has(~ #main #v-action.on){display:none}
 #emo .chip{padding:7px 13px;font-size:14.5px}
 #emo{display:grid;grid-template-columns:repeat(5,1fr);gap:6px!important}
 #emo .chip{padding:8px 0;font-size:14px;text-align:center;letter-spacing:-.02em}
+/* 이름: 「내 마음의」도 「셀라」와 같은 크기 */
+.brand small.pre{font:inherit;color:inherit;letter-spacing:inherit;margin:0 6px 0 0}
+.sp-brand small{font-size:46px;font-weight:800;letter-spacing:-.03em;line-height:1;color:var(--ink)}
+.sp-brand{flex-wrap:wrap;gap:0 10px}
+@media (max-width:359px){.sp-brand small,.sp-brand b{font-size:38px}}
 </style>
 <div class="ov" id="study">
   <div class="bar"><button class="ghost" data-act="studyBack">← 돌아가기</button><b id="sTitle" style="cursor:default"></b></div>
