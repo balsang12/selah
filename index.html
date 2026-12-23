@@ -1886,6 +1886,11 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   const ref=vs?BOOKS_REF(R.b)+' '+R.c+':'+vs.replace(/\s*[-~]\s*/,'-'):chName(R.b,R.c);
   addLog('NOTE','['+ref+'] '+v);delete rnDraft[rnKey()];closeSheet();toast('신앙 노트에 적었어요')});
 function BOOKS_REF(b){return KO[b]}
+/* 찬양 탭 큰 문구: 아침(5~9시)과 밤(21~5시)에는 때에 맞는 말로 바꾼다 */
+function heroSay(){const h=[...document.querySelectorAll('h1')].find(e=>/셀라<\/em>하세요/.test(e.innerHTML));if(!h)return;const t=new Date().getHours(),
+  v=t>=5&&t<9?'하루를 시작하기 전,<br><em>이불 속에서 셀라</em>하세요.':t>=21||t<5?'하루를 내려놓기 전,<br><em>잠시만 셀라</em>하세요.':'오늘도<br><em>잠시만 셀라</em>하세요.';
+  if(h.innerHTML!==v)h.innerHTML=v}
+heroSay();window.addEventListener('load',heroSay);document.addEventListener('visibilitychange',()=>{if(!document.hidden)heroSay()});setInterval(heroSay,6e5);
 /* ---------- 나의 셀라: 맨 위 계정 줄 ---------- */
 function acctCardHTML(){
   if(typeof sb==='undefined'||!sb)return '';
