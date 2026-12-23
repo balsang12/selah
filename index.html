@@ -527,6 +527,9 @@ header.top:has(~ #main #v-action.on){display:none}
 .rn-fab svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #rnText{min-height:150px;max-height:40vh;line-height:1.6;font-size:16px;padding:12px 14px;overflow-y:auto;background:#fff}
 .sh-form label.rn-v{flex-direction:row;align-items:center;gap:10px}.sh-form label.rn-v input{flex:1;min-width:0}
+
+.pill.pr{background:#EEE8F3;color:#6B5A86;font-weight:700}
+.sh-pr{margin:0;font-size:13.5px;font-weight:600;color:#6B5A86}
 </style>
 <div class="ov" id="study">
   <div class="bar"><button class="ghost" data-act="studyBack">← 돌아가기</button><b id="sTitle" style="cursor:default"></b></div>
@@ -1651,7 +1654,7 @@ function terms(){openSheet(`<h2 class="h">이용약관</h2>
 <div class="tier"><b>3. 가입과 탈퇴</b><p class="note">만 14세 이상이면 가입할 수 있습니다. 가입하지 않아도 찬양, 성경, 나의 셀라를 쓸 수 있습니다. 탈퇴는 나의 셀라 → 내 정보에서 언제든 할 수 있고, 탈퇴하면 계정과 서버의 기록을 바로 지웁니다.</p></div>
 <div class="tier"><b>4. 회원이 지킬 것</b><p class="note">다른 사람의 이름이나 정보를 도용하지 않습니다. 거짓 사연, 광고와 홍보, 혐오와 비방, 음란하거나 불법인 내용을 올리지 않습니다. 가입할 때 약속한 「나눔 약속」을 지킵니다.</p></div>
 <div class="tier"><b>5. 나눔에서</b><p class="note">셀라의 나눔은 모두 무료이며, 돈이나 대가를 조건으로 할 수 없습니다. 셀라는 이웃을 이어 주는 자리만 마련합니다. 나눔은 회원 사이에서 직접 이루어지며, 셀라는 돈이나 물건을 맡거나 전달하지 않고 그 내용을 보증하지 않습니다. 만나거나 보내기 전에 스스로 확인해 주세요.</p></div>
-<div class="tier"><b>6. 올린 글과 사진</b><p class="note">새 글은 운영자의 확인을 거친 뒤 공개됩니다. 신고가 여러 건 모인 글은 다시 확인할 때까지 가려집니다. 올린 글과 사진의 권리는 올린 분에게 있습니다. 셀라는 서비스 안에서 보여 주는 데에만 씁니다. 약관이나 나눔 약속에 어긋나는 글은 가리거나 지울 수 있고, 거듭되면 이용을 제한할 수 있습니다.</p></div>
+<div class="tier"><b>6. 올린 글과 사진</b><p class="note">새 글은 운영자의 확인을 거친 뒤 공개됩니다. 공개된 글은 30일 동안 보이고, 그 뒤에는 올린 분이 다시 올릴 수 있습니다. 「필요해요」 글은 한 사람이 두 개까지 열어 둘 수 있습니다. 신고가 여러 건 모인 글은 다시 확인할 때까지 가려집니다. 올린 글과 사진의 권리는 올린 분에게 있습니다. 셀라는 서비스 안에서 보여 주는 데에만 씁니다. 약관이나 나눔 약속에 어긋나는 글은 가리거나 지울 수 있고, 거듭되면 이용을 제한할 수 있습니다.</p></div>
 <div class="tier"><b>7. 맡은 일</b><p class="note">가입하면 모두 「이웃」입니다. 섬김이, 협력교회 · 단체, 셀라 파트너는 신청을 받아 운영자가 정합니다. 맡은 일이 달라도 다른 회원의 기록을 볼 수 없습니다.</p></div>
 <div class="tier"><b>8. 책임</b><p class="note">운영자는 서비스를 안정되게 제공하려고 힘씁니다. 다만 무료로 제공하는 서비스여서, 운영자의 고의나 큰 잘못이 없는 한 서비스 중단이나 회원 사이의 일로 생긴 손해를 책임지지 않습니다.</p></div>
 <div class="tier"><b>9. 약관이 바뀌면</b><p class="note">바뀌는 내용과 시행일을 앱의 공지로 알립니다. 중요한 내용이 바뀌면 다시 동의를 받습니다.</p></div>
@@ -1677,24 +1680,29 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 /* 가입 버튼은 새 흐름으로, 로그인 화면은 그대로 */
 {const _sheet=acctSheet;acctSheet=function(up){if(up)joinStart();else _sheet(false)}}
 /* ---------- 실제 이웃 나눔: 글은 서버에, 새 글은 확인을 거쳐 공개 ---------- */
-var SHP=[],shAt=0,shBusy=false,shUid='';
+var SHP=[],shAt=0,shBusy=false,shUid='',SHPR=new Set();
+const SH_LIFE=30*864e5;
+function shOld(t){return !!t&&Date.now()-Date.parse(t)>SH_LIFE}
 const SH_ROLE={partner:'파트너 나눔',church:'협력교회',steward:'섬김이'};
 function shBlocked(){try{const a=JSON.parse(localStorage.getItem('selah.block')||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
 function shReady(){return !!(me&&prof&&prof.terms_ver===TERMS_VER&&prof.region&&prof.pledge_at)}
 function shMap1(p){return{id:p.id,srv:1,uid:p.user_id,kind:p.kind,cat:p.cat,region:p.region,sgg:p.sigungu||'',title:p.title,body:p.body||'',yt:p.yt||'',
   phu:p.photo?SB_URL+'/storage/v1/object/public/share/'+p.photo:'',photo:p.photo||'',done:p.status==='done',pending:p.status==='pending',hidden:p.status==='hidden',
-  pid:p.place_id||'',from:p.from_id||'',chain:p.chain||1,at:p.created_at||'',mine:!!(me&&p.user_id===me.id),nick:p.author_nick||'',role:p.author_role||'neighbor',intro:p.author_intro||'',contact:p.contact||'',reports:p.reports||0}}
+  pid:p.place_id||'',from:p.from_id||'',chain:p.chain||1,prays:p.prays||0,fresh:p.fresh_at||'',expired:p.status==='open'&&shOld(p.fresh_at),at:p.created_at||'',mine:!!(me&&p.user_id===me.id),nick:p.author_nick||'',role:p.author_role||'neighbor',intro:p.author_intro||'',contact:p.contact||'',reports:p.reports||0}}
 async function shLoad(){
   if(!sb||shBusy)return;shBusy=true;
-  try{const cols='id,user_id,kind,cat,region,sigungu,title,body,yt,photo,status,author_nick,author_role,author_intro,created_at,place_id,from_id,chain'+(me?',contact,reports':'');
-    const [r,th,pl]=await Promise.all([sb.from('share_posts').select(cols).order('created_at',{ascending:false}).limit(300),
+  try{const cols='id,user_id,kind,cat,region,sigungu,title,body,yt,photo,status,author_nick,author_role,author_intro,created_at,place_id,from_id,chain,fresh_at,prays'+(me?',contact,reports':'');
+    const [r,th,pl]=await Promise.all([sb.from('share_posts').select(cols).order('fresh_at',{ascending:false}).limit(300),
       sb.from('share_thanks').select('id,post_id,user_id,nick,body,created_at').order('created_at',{ascending:false}).limit(1000),
       sb.from('share_places').select('id,name,region,sigungu,addr,note,active').order('name').limit(500)]);
     if(th&&!th.error)SHT=th.data||[];if(pl&&!pl.error)SHPL=pl.data||[];
-    if(!r.error){SHP=r.data||[];shAt=Date.now();shUid=me?me.id:'';if(S.sub==='share'||location.hash==='#action')renderAction()}}catch(e){}
+    if(me){try{const pr=await sb.from('share_prays').select('post_id').limit(2000);if(!pr.error)SHPR=new Set((pr.data||[]).map(x=>x.post_id))}catch(e){}}else SHPR=new Set();
+    if(!r.error){SHP=(r.data||[]).filter(p=>!(p.status==='open'&&shOld(p.fresh_at))||(me&&p.user_id===me.id));shAt=Date.now();shUid=me?me.id:'';if(S.sub==='share'||location.hash==='#action')renderAction()}}catch(e){}
   shBusy=false}
 window.addEventListener('load',()=>setTimeout(shLoad,900));
 setInterval(()=>{if(sb&&(me?me.id:'')!==shUid)shLoad()},1500);
+function shPrayed(id){return !!((S.prayed&&S.prayed[id])||SHPR.has(id))}
+function shOpenReq(){return SHP.filter(p=>me&&p.user_id===me.id&&p.kind==='REQUEST'&&(p.status==='pending'||(p.status==='open'&&!shOld(p.fresh_at)))).length}
 function shLocal(){return shMine().map(x=>Object.assign({mine:1,local:1},x))}
 shPool=function(){const s=shS(),bl=shBlocked(),all=SHP.map(shMap1).filter(x=>x.mine||!bl.includes(x.uid));
   if(s.tab==='mine')return all.filter(x=>x.mine).concat(shLocal());
@@ -1703,27 +1711,27 @@ shPool=function(){const s=shS(),bl=shBlocked(),all=SHP.map(shMap1).filter(x=>x.m
   return all.filter(x=>!x.pending&&!x.hidden)};
 shGet=function(id){return SHP.map(shMap1).find(x=>x.id===id)||shLocal().find(x=>x.id===id)};
 shItem=function(x){const k=SHK[x.kind]||SHK.OFFER,c=shCat(x.cat),img=x.local?(x.ph&&shPh(x.id)):x.phu;
-  return `<button class="sh-item${x.done?' done':''}" data-sa="view" data-id="${x.id}">${img?`<img class="sh-th" src="${img}" alt="" loading="lazy">`:`<span class="sh-th k-${k[1]}" aria-hidden="true"><svg viewBox="0 0 24 24">${SHI[{o:'gift',r:'hand',t:'tool'}[k[1]]]}</svg></span>`}<span class="sh-rb"><b>${esc(x.title)}</b><span class="sh-meta">${x.region?esc(x.region)+' · ':''}${c[1]}${x.nick?' · '+esc(x.nick):''}</span><span class="sh-tags"><span class="pill ${k[1]}">${k[0]}</span>${SH_ROLE[x.role]?`<span class="pill pt">${SH_ROLE[x.role]}</span>`:''}${x.local?'<span class="pill ex">이 기기에만</span>':x.pending?'<span class="pill ex">확인 중</span>':x.hidden?'<span class="pill ex">가려짐</span>':x.done?`<span class="pill ex">${x.kind==='REQUEST'?'해결됨':'나눔 완료'}</span>`:x.mine?'<span class="pill ex">내 글</span>':''}${x.yt?'<span class="pill ex">영상</span>':''}${x.chain>1?`<span class="pill ch">${x.chain}번째 이어짐</span>`:''}${x.srv&&shThx(x.id).length?`<span class="pill th">감사 ${shThx(x.id).length}</span>`:''}</span></span></button>`};
+  return `<button class="sh-item${x.done?' done':''}" data-sa="view" data-id="${x.id}">${img?`<img class="sh-th" src="${img}" alt="" loading="lazy">`:`<span class="sh-th k-${k[1]}" aria-hidden="true"><svg viewBox="0 0 24 24">${SHI[{o:'gift',r:'hand',t:'tool'}[k[1]]]}</svg></span>`}<span class="sh-rb"><b>${esc(x.title)}</b><span class="sh-meta">${x.region?esc(x.region)+' · ':''}${c[1]}${x.nick?' · '+esc(x.nick):''}</span><span class="sh-tags"><span class="pill ${k[1]}">${k[0]}</span>${SH_ROLE[x.role]?`<span class="pill pt">${SH_ROLE[x.role]}</span>`:''}${x.local?'<span class="pill ex">이 기기에만</span>':x.pending?'<span class="pill ex">확인 중</span>':x.hidden?'<span class="pill ex">가려짐</span>':x.done?`<span class="pill ex">${x.kind==='REQUEST'?'해결됨':'나눔 완료'}</span>`:x.expired?'<span class="pill ex">기간 지남</span>':x.mine?'<span class="pill ex">내 글</span>':''}${x.prays?`<span class="pill pr">기도 ${x.prays}</span>`:''}${x.yt?'<span class="pill ex">영상</span>':''}${x.chain>1?`<span class="pill ch">${x.chain}번째 이어짐</span>`:''}${x.srv&&shThx(x.id).length?`<span class="pill th">감사 ${shThx(x.id).length}</span>`:''}</span></span></button>`};
 shView=function(id){const x=shGet(id);if(!x)return;const k=SHK[x.kind]||SHK.OFFER,c=shCat(x.cat),img=x.local?(x.ph&&shPh(x.id)):x.phu;let acts='',note='';
   if(x.local){acts=`<button class="btn line" data-sa="del" data-id="${x.id}">지우기</button>`;note='예전에 이 기기에만 저장한 글이에요. 이웃에게 보이려면 「글쓰기」로 새로 올려 주세요.'}
   else{
     if(isAdmin&&(x.pending||x.hidden||!x.mine))acts+=`<div class="row" style="gap:8px">${x.pending||x.hidden?`<button class="btn sage" data-sa="review" data-id="${x.id}" data-o="1">공개하기</button>`:''}${x.hidden?'':`<button class="btn line" data-sa="review" data-id="${x.id}" data-o="0">가리기</button>`}</div>`;
-    if(x.mine){acts+=(x.done||x.pending||x.hidden?'':`<button class="btn sage" data-sa="done" data-id="${x.id}">${x.kind==='REQUEST'?'해결됐어요':'나눴어요'}</button>`)+(shCanThank(x)?`<button class="btn sage" data-sa="thx" data-id="${x.id}">감사 인사 남기기</button>`:'')+(shCanChain(x)?`<button class="btn line" data-sa="chain" data-id="${x.id}">저도 하나 나눌게요</button>`:'')+`<button class="btn line" data-sa="del" data-id="${x.id}">지우기</button>`;
-      note=x.pending?'확인을 거친 뒤에 이웃에게 보여요. 보통 하루 안에 확인해요.':x.hidden?'약속에 맞지 않아 가려진 글이에요. 궁금한 점은 「의견 보내기」로 알려 주세요.':''}
+    if(x.mine){acts+=(x.expired?`<button class="btn" data-sa="renew" data-id="${x.id}">다시 올리기</button>`:'')+(x.done||x.pending||x.hidden?'':`<button class="btn sage" data-sa="done" data-id="${x.id}">${x.kind==='REQUEST'?'해결됐어요':'나눴어요'}</button>`)+(shCanThank(x)?`<button class="btn sage" data-sa="thx" data-id="${x.id}">감사 인사 남기기</button>`:'')+(shCanChain(x)?`<button class="btn line" data-sa="chain" data-id="${x.id}">저도 하나 나눌게요</button>`:'')+`<button class="btn line" data-sa="del" data-id="${x.id}">지우기</button>`;
+      note=x.pending?'확인을 거친 뒤에 이웃에게 보여요. 보통 하루 안에 확인해요.':x.hidden?'약속에 맞지 않아 가려진 글이에요. 궁금한 점은 「의견 보내기」로 알려 주세요.':x.expired?'올린 지 30일이 지나 이웃에게 보이지 않아요. 아직 '+(x.kind==='REQUEST'?'필요하다면':'나눌 수 있다면')+' 「다시 올리기」를 눌러 주세요.':x.done||!x.fresh?'':'이웃에게 앞으로 '+Math.max(1,Math.ceil((Date.parse(x.fresh)+SH_LIFE-Date.now())/864e5))+'일 더 보여요.'}
     else{
       if(!x.done&&x.contact)acts+=`<button class="btn" data-sa="contact" data-id="${x.id}">오픈채팅으로 연락하기</button>`;
       else if(!x.done&&!me)acts+=`<button class="btn" data-act="acIn">로그인하고 연락하기</button>`;
       if(shCanThank(x))acts+=`<button class="btn line" data-sa="thx" data-id="${x.id}">감사 인사 남기기</button>`;
       if(shCanChain(x))acts+=`<button class="btn line" data-sa="chain" data-id="${x.id}">저도 하나 나눌게요</button>`;
-      if(x.cat==='pray'||x.kind==='REQUEST')acts+=`<button class="btn sage" data-sa="pray" data-id="${x.id}" ${S.prayed&&S.prayed[x.id]?'disabled':''}>${S.prayed&&S.prayed[x.id]?'기도했어요':'기도하기'}</button>`;
+      if(x.cat==='pray'||x.kind==='REQUEST')acts+=`<button class="btn sage" data-sa="pray" data-id="${x.id}" ${shPrayed(x.id)?'disabled':''}>${shPrayed(x.id)?'기도했어요':'기도하기'}</button>`;
       acts+=`<div class="row" style="gap:14px;justify-content:center"><button class="link" data-sa="report" data-id="${x.id}">신고하기</button><button class="link" data-sa="block" data-id="${x.id}">이 분 글 안 보기</button></div>`;
       note=x.done?'':(x.contact?'':me?'연락 방법을 남기지 않은 글이에요.':'')+' 만나기 전에 「나눔 약속」을 한 번 읽어 주세요. 셀라의 나눔은 모두 무료예요.'}}
-  openSheet(`<div class="row" style="gap:6px;flex-wrap:wrap"><span class="pill ${k[1]}">${k[0]}</span>${SH_ROLE[x.role]?`<span class="pill pt">${SH_ROLE[x.role]}</span>`:''}${x.pending?'<span class="pill ex">확인 중</span>':x.hidden?'<span class="pill ex">가려짐</span>':''}<span class="note">${x.region?esc(x.region)+(x.sgg?' '+esc(x.sgg):'')+' · ':''}${c[1]}</span></div>${img?`<img class="sh-photo" src="${img}" alt="글에 넣은 사진">`:''}<h2 class="h">${esc(x.title)}</h2>${x.nick?`<p class="note" style="margin:-6px 0 0">${esc(x.nick)}님${isAdmin&&x.reports?' · 신고 '+x.reports+'건':''}</p>`:''}${x.body?`<p style="margin:0;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere">${esc(x.body)}</p>`:''}${shPlaceBox(x)}${x.intro?`<div class="tier"><b>${SH_ROLE[x.role]||'소개'}</b><p class="note">${esc(x.intro)}</p></div>`:''}${x.yt&&/^[\w-]{11}$/.test(x.yt)?`<button class="sh-ytb" data-sa="vplay" data-yt="${x.yt}" data-title="${esc(x.title)}">${shThumb(x.yt,'sh-vt big')}<span>영상 보기</span></button>`:''}${x.srv?shThanksBox(x)+shChainBox(x):''}${note.trim()?`<p class="note">${note.trim()}</p>`:''}${acts}<button class="btn line" data-act="closeSheet">닫기</button>`)};
+  openSheet(`<div class="row" style="gap:6px;flex-wrap:wrap"><span class="pill ${k[1]}">${k[0]}</span>${SH_ROLE[x.role]?`<span class="pill pt">${SH_ROLE[x.role]}</span>`:''}${x.pending?'<span class="pill ex">확인 중</span>':x.hidden?'<span class="pill ex">가려짐</span>':''}<span class="note">${x.region?esc(x.region)+(x.sgg?' '+esc(x.sgg):'')+' · ':''}${c[1]}</span></div>${img?`<img class="sh-photo" src="${img}" alt="글에 넣은 사진">`:''}<h2 class="h">${esc(x.title)}</h2>${x.nick?`<p class="note" style="margin:-6px 0 0">${esc(x.nick)}님${isAdmin&&x.reports?' · 신고 '+x.reports+'건':''}</p>`:''}${x.body?`<p style="margin:0;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere">${esc(x.body)}</p>`:''}${x.prays?`<p class="sh-pr">${x.prays}분이 이 글을 두고 기도했어요</p>`:''}${shPlaceBox(x)}${x.intro?`<div class="tier"><b>${SH_ROLE[x.role]||'소개'}</b><p class="note">${esc(x.intro)}</p></div>`:''}${x.yt&&/^[\w-]{11}$/.test(x.yt)?`<button class="sh-ytb" data-sa="vplay" data-yt="${x.yt}" data-title="${esc(x.title)}">${shThumb(x.yt,'sh-vt big')}<span>영상 보기</span></button>`:''}${x.srv?shThanksBox(x)+shChainBox(x):''}${note.trim()?`<p class="note">${note.trim()}</p>`:''}${acts}<button class="btn line" data-act="closeSheet">닫기</button>`)};
 shMinePage=function(){const a=shPool();
   return `<div class="sh-card"><h3>내 글<small>${a.length}건</small></h3><p class="note" style="margin:0">${me?'새 글은 확인을 거친 뒤 이웃에게 보여요.':'로그인하면 내가 올린 글이 여기에 모여요.'}</p>${a.length?`<div class="sh-list">${a.map(shItem).join('')}</div>`:'<div class="sh-empty">아직 올린 글이 없어요.</div>'}<div class="sh-act"><button class="btn" data-sa="write" data-k="OFFER">나눌게요</button><button class="btn line" data-sa="write" data-k="REQUEST">필요해요</button></div></div>`};
-shWish=function(){const a=SHP.map(shMap1).filter(x=>x.kind==='REQUEST'&&!x.pending&&!x.hidden&&!x.done);
+shWish=function(){const a=SHP.map(shMap1).filter(x=>x.kind==='REQUEST'&&!x.pending&&!x.hidden&&!x.done&&!x.expired);
   return `<div class="sh-card"><h3>소원나무<small>${a.length}개</small></h3><p class="note" style="margin:0">이웃이 「필요해요」로 올린 것들이에요. 누르면 글이 열려요.</p>${a.length?`<div class="sh-list">${a.map(shItem).join('')}</div>`:'<div class="sh-empty">아직 없어요.</div>'}<button class="btn" data-sa="write" data-k="REQUEST">필요한 것 적기</button></div>`};
-shMatch=function(){const all=SHP.map(shMap1),mine=all.filter(x=>x.mine&&!x.done&&!x.hidden),pool=all.filter(x=>!x.mine&&!x.pending&&!x.hidden&&!x.done);
+shMatch=function(){const all=SHP.map(shMap1),mine=all.filter(x=>x.mine&&!x.done&&!x.hidden&&!x.expired),pool=all.filter(x=>!x.mine&&!x.pending&&!x.hidden&&!x.done);
   if(!mine.length)return `<div class="sh-card"><h3>나와 맞는 글</h3><div class="sh-empty">먼저 나눌 것이나 필요한 것을 하나 올려 주세요.</div><div class="row" style="gap:8px"><button class="btn" data-sa="write" data-k="OFFER">나눌게요</button><button class="btn line" data-sa="write" data-k="REQUEST">필요해요</button></div></div>`;
   return `<div class="sh-card"><h3>나와 맞는 글</h3><p class="note" style="margin:0">내 글과 분야가 같은 이웃의 글이에요. 같은 지역이 먼저 나와요.</p>${mine.map(m=>{const want=m.kind==='REQUEST'?['OFFER','TALENT']:['REQUEST'],hit=pool.filter(x=>x.cat===m.cat&&want.includes(x.kind)).sort((p,q)=>(q.region===m.region)-(p.region===m.region)).slice(0,3);
     return `<div class="box"><b style="font-size:13.5px">${(SHK[m.kind]||SHK.OFFER)[0]} · ${esc(m.title)}</b>${hit.length?`<div class="sh-list">${hit.map(shItem).join('')}</div>`:'<span class="note">같은 분야의 글이 아직 없어요.</span>'}</div>`}).join('')}</div>`};
@@ -1743,6 +1751,7 @@ function shNeedJoin(){openSheet(`<h2 class="h">글을 쓰려면 가입이 필요
 shCompose=function(){if(!shReady()){shNeedJoin();return}openSheet(`<h2 class="h">어떤 글을 쓸까요?</h2><p class="note">셀라의 나눔은 모두 무료예요. 올린 글은 확인을 거친 뒤 이웃에게 보여요.</p><button class="btn" data-sa="write" data-k="OFFER">나눌게요</button><button class="btn sage" data-sa="write" data-k="REQUEST">필요해요</button><button class="btn line" data-sa="write" data-k="TALENT">도울게요</button><button class="link" data-act="closeSheet" style="align-self:center">닫기</button>`)};
 {const _w=shWrite;shWrite=function(k){if(!shReady()){shNeedJoin();return}_w(k)}}
 function shErr(e){const m=String((e&&e.message)||e||'');
+  if(/request limit/.test(m))return '필요해요 글은 두 개까지 열어 둘 수 있어요. 해결된 글을 정리한 뒤 올려 주세요';
   if(/daily limit/.test(m))return '하루에 다섯 개까지 올릴 수 있어요';
   if(/join first|login required/.test(m))return '가입을 마친 뒤에 올릴 수 있어요';
   if(/no contact in text/.test(m))return '전화번호나 주소는 빼고 적어 주세요';
@@ -1759,6 +1768,7 @@ async function shPost(btn){
   if(/\d{2,4}[-\s.]?\d{3,4}[-\s.]?\d{4}/.test(title+' '+body)||/@[\w-]+\.[a-z]{2,}/i.test(title+' '+body)){toast('연락처나 계좌번호는 빼고 적어 주세요');return}
   const yraw=(($('#shwYt')||{}).value||'').trim(),yt=ytId(yraw);if(yraw&&!yt){toast('유튜브 영상 주소를 다시 확인해 주세요');return}
   const contact=(($('#shwContact')||{}).value||'').trim();if(contact&&!/^https:\/\/open\.kakao\.com\/[A-Za-z0-9\/_-]{3,80}$/.test(contact)){toast('카카오톡 오픈채팅 주소(https://open.kakao.com/…)만 넣을 수 있어요');return}
+  if(f.dataset.k==='REQUEST'&&shOpenReq()>=2){toast('필요해요 글은 두 개까지 열어 둘 수 있어요');return}
   btn.disabled=true;btn.textContent='올리는 중…';let photo=null;
   try{
     if(shNewPh){const blob=await (await fetch(shNewPh)).blob(),path=me.id+'/'+crypto.randomUUID()+'.jpg',u=await sb.storage.from('share').upload(path,blob,{contentType:'image/jpeg'});if(u.error)throw new Error('photo');photo=path}
@@ -1772,7 +1782,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
     case 'save':stop();shPost(b);break;
     case 'done':if(x&&x.srv){stop();b.disabled=true;sb.rpc('share_done',{p_id:x.id}).then(r=>{if(r.error){b.disabled=false;toast(shErr(r.error));return}closeSheet();if(x.kind!=='REQUEST'){const c=shCat(x.cat);addLog('SHARE',c[1]+' 나눔을 실천했어요: '+x.title,c[3])}else toast('해결로 표시했어요');const p=shLoad();if(x.kind==='REQUEST')Promise.resolve(p).then(()=>shThxSheet(x.id))})}break;
     case 'delDo':if(x&&x.srv){stop();b.disabled=true;sb.from('share_posts').delete().eq('id',x.id).then(r=>{if(r.error){b.disabled=false;toast(shErr(r.error));return}if(x.photo&&x.mine)sb.storage.from('share').remove([x.photo]).catch(()=>{});closeSheet();toast('지웠어요');shLoad()})}break;
-    case 'pray':if(x&&x.srv){stop();S.prayed=S.prayed||{};if(S.prayed[x.id])return;S.prayed[x.id]=1;closeSheet();addLog('PRAY','중보기도: '+x.title,'사랑');renderAction()}break;
+    case 'pray':if(x&&x.srv){stop();S.prayed=S.prayed||{};if(shPrayed(x.id))return;S.prayed[x.id]=1;closeSheet();addLog('PRAY','중보기도: '+x.title,'사랑');renderAction();if(me&&sb)sb.rpc('share_pray',{p_id:x.id}).then(()=>shLoad())}break;
     case 'contact':stop();if(!me){acctSheet(false);return}if(x&&x.contact)window.open(x.contact,'_blank','noopener');break;
     case 'report':stop();if(!me){toast('로그인한 뒤에 신고할 수 있어요');return}openSheet(`<h2 class="h">어떤 문제가 있나요?</h2><p class="note">신고한 사람은 글쓴이에게 알려지지 않아요.</p>${['돈이나 대가를 요구해요','거짓 사연 같아요','광고나 홍보예요','연락처·개인정보가 있어요','쓸 수 없는 물건이에요','그 밖의 문제'].map(t=>`<button class="btn line" data-sa="reportDo" data-id="${d.id}" data-r="${t}">${t}</button>`).join('')}<button class="link" data-act="closeSheet" style="align-self:center">그만두기</button>`);break;
     case 'reportDo':stop();b.disabled=true;sb.rpc('share_report',{p_id:d.id,p_reason:d.r}).then(r=>{closeSheet();toast(r.error?shErr(r.error):'신고를 받았어요. 살펴볼게요');shLoad()});break;
@@ -1814,6 +1824,7 @@ function shChainBox(x){const par=x.from?shGet(x.from):null,kids=shKids(x.id);if(
   return `<div class="sh-chain"><b>이어지는 나눔${x.chain>1?`<small>${x.chain}번째</small>`:''}</b>${par&&!par.hidden&&!par.pending?`<button data-sa="view" data-id="${par.id}"><small>${par.kind==='REQUEST'?'도움받은 글':'앞 나눔'}</small><span>${esc(par.title)}</span></button>`:x.chain>1?'<span class="note">앞 나눔 글은 지금 볼 수 없어요.</span>':''}${kids.map(k=>`<button data-sa="view" data-id="${k.id}"><small>다음 나눔${k.pending?' · 확인 중':''}</small><span>${esc(k.title)}</span></button>`).join('')}</div>`}
 {const _w2=shWrite;shWrite=function(k,from){shFrom='';_w2(k);const f=$('#sheetIn .sh-form'),x=from?shGet(from):null;
   if(f&&x){shFrom=x.id;f.insertAdjacentHTML('afterbegin',`<div class="sh-from" id="shwFrom"><span>「${esc(x.title)}」에서 이어지는 나눔이에요.</span><button class="link" data-sa="chainX">잇지 않기</button></div>`)}
+  if(f){const n=shOpenReq();f.insertAdjacentHTML('beforeend',`<span class="note">글은 공개된 날부터 30일 동안 보여요.${k==='REQUEST'?' 필요해요 글은 두 개까지 열어 둘 수 있어요'+(n?' (지금 '+n+'개)':'')+'.':''}</span>`)}
   shwPlaceFill()}}
 document.addEventListener('change',e=>{if(e.target.id==='shwRegion')shwPlaceFill();else if(e.target.id==='shpReg'){shS().preg=e.target.value;shPlaces()}});
 /* 내 글에 새 감사 인사가 오면 나눔 첫 화면에서 알려 준다 */
@@ -1836,6 +1847,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
       b.disabled=true;sb.rpc('share_thank',{p_id:d.id,p_body:v.slice(0,80)}).then(async r=>{if(r.error){b.disabled=false;toast(/daily limit/.test(r.error.message||'')?'오늘은 인사를 많이 남기셨어요. 내일 다시 해 주세요':shErr(r.error));return}
         await shLoad();shView(d.id);toast('인사를 남겼어요')});break}
     case 'thxDel':stop();b.disabled=true;sb.from('share_thanks').delete().eq('id',d.id).then(async r=>{if(r.error){b.disabled=false;toast(shErr(r.error));return}await shLoad();shView(d.p);toast('지웠어요')});break;
+    case 'renew':stop();b.disabled=true;sb.rpc('share_renew',{p_id:d.id}).then(async r=>{if(r.error){b.disabled=false;toast(shErr(r.error));return}closeSheet();await shLoad();toast('다시 올렸어요. 30일 동안 보여요')});break;
     case 'chain':stop();shWrite('OFFER',d.id);break;
     case 'chainX':{stop();shFrom='';const n=$('#shwFrom');if(n)n.remove();break}
     case 'places':stop();shPlaces();break;
