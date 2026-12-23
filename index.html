@@ -519,7 +519,9 @@ header.top:has(~ #main #v-action.on){display:none}
 .sh-from span{overflow-wrap:anywhere}.sh-from .link{flex:none;font-size:12.5px;padding:0}
 .sh-st-n{font-size:13.5px;color:#8A5A12;font-weight:600;overflow-wrap:anywhere}
 
-#grace{min-height:132px;max-height:46vh;line-height:1.6;font-size:16px;padding:12px 14px;overflow-y:auto;text-align:left}
+#grace{min-height:92px;max-height:46vh;line-height:1.6;font-size:16px;padding:12px 14px;overflow-y:auto;text-align:left}
+
+.tl-more{display:block;margin:10px auto 0;font-size:13.5px}
 </style>
 <div class="ov" id="study">
   <div class="bar"><button class="ghost" data-act="studyBack">← 돌아가기</button><b id="sTitle" style="cursor:default"></b></div>
@@ -1841,6 +1843,13 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   }},true);
 /* 신앙 노트 칸: 적는 만큼 칸이 늘어나고 글자 수를 보여 준다 */
 document.addEventListener('input',e=>{const t=e.target;if(!t||t.id!=='grace')return;t.style.height='auto';t.style.height=Math.min(t.scrollHeight+2,innerHeight*.46)+'px';const n=$('#graceN');if(n)n.textContent=t.value.length+' / 500'});
+/* 나의 셀라: 신앙 노트와 타임라인을 여정 그림 바로 아래로 올린다. 타임라인은 최근 3개만 먼저 보여 준다 */
+function noteUp(){const v=$('#v-note'),g=$('#grace'),tree=v&&v.querySelector('.tree');if(!g||!tree)return;const card=g.closest('.ccard'),tlw=card.nextElementSibling;
+  g.rows=3;tree.after(card);if(!tlw||!tlw.querySelector('.tl'))return;card.after(tlw);
+  const es=[...tlw.querySelectorAll('.tl .e')];if(es.length<=3)return;if(!S.tlAll)es.slice(3).forEach(e=>e.style.display='none');
+  tlw.insertAdjacentHTML('beforeend',`<button class="link tl-more" data-tl="1">${S.tlAll?'최근 기록만 보기':'지난 기록 더 보기 ('+(es.length-3)+')'}</button>`)}
+{const rn4=renderNote;renderNote=function(){rn4.apply(this,arguments);try{noteUp()}catch(e){}}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-tl]');if(!b)return;S.tlAll=!S.tlAll;const y=$('#main').scrollTop;renderNote();$('#main').scrollTop=y});
 /* ---------- 나의 셀라: 맨 위 계정 줄 ---------- */
 function acctCardHTML(){
   if(typeof sb==='undefined'||!sb)return '';
