@@ -1654,7 +1654,7 @@ function terms(){openSheet(`<h2 class="h">이용약관</h2>
 <div class="tier"><b>3. 가입과 탈퇴</b><p class="note">만 14세 이상이면 가입할 수 있습니다. 가입하지 않아도 찬양, 성경, 나의 셀라를 쓸 수 있습니다. 탈퇴는 나의 셀라 → 내 정보에서 언제든 할 수 있고, 탈퇴하면 계정과 서버의 기록을 바로 지웁니다.</p></div>
 <div class="tier"><b>4. 회원이 지킬 것</b><p class="note">다른 사람의 이름이나 정보를 도용하지 않습니다. 거짓 사연, 광고와 홍보, 혐오와 비방, 음란하거나 불법인 내용을 올리지 않습니다. 가입할 때 약속한 「나눔 약속」을 지킵니다.</p></div>
 <div class="tier"><b>5. 나눔에서</b><p class="note">셀라의 나눔은 모두 무료이며, 돈이나 대가를 조건으로 할 수 없습니다. 셀라는 이웃을 이어 주는 자리만 마련합니다. 나눔은 회원 사이에서 직접 이루어지며, 셀라는 돈이나 물건을 맡거나 전달하지 않고 그 내용을 보증하지 않습니다. 만나거나 보내기 전에 스스로 확인해 주세요.</p></div>
-<div class="tier"><b>6. 올린 글과 사진</b><p class="note">새 글은 운영자의 확인을 거친 뒤 공개됩니다. 공개된 글은 30일 동안 보이고, 그 뒤에는 올린 분이 다시 올릴 수 있습니다. 「필요해요」 글은 한 사람이 30일 동안 두 개까지 올릴 수 있습니다. 신고가 여러 건 모인 글은 다시 확인할 때까지 가려집니다. 올린 글과 사진의 권리는 올린 분에게 있습니다. 셀라는 서비스 안에서 보여 주는 데에만 씁니다. 약관이나 나눔 약속에 어긋나는 글은 가리거나 지울 수 있고, 거듭되면 이용을 제한할 수 있습니다.</p></div>
+<div class="tier"><b>6. 올린 글과 사진</b><p class="note">새 글은 운영자의 확인을 거친 뒤 공개됩니다. 공개된 글은 30일 동안 보이고, 그 뒤에는 올린 분이 다시 올릴 수 있습니다. 「필요해요」 글은 한 사람이 30일 동안 두 개까지 올릴 수 있습니다(이웃의 필요를 대신 전하는 섬김이와 협력교회·단체는 예외). 신고가 여러 건 모인 글은 다시 확인할 때까지 가려집니다. 올린 글과 사진의 권리는 올린 분에게 있습니다. 셀라는 서비스 안에서 보여 주는 데에만 씁니다. 약관이나 나눔 약속에 어긋나는 글은 가리거나 지울 수 있고, 거듭되면 이용을 제한할 수 있습니다.</p></div>
 <div class="tier"><b>7. 맡은 일</b><p class="note">가입하면 모두 「이웃」입니다. 섬김이, 협력교회 · 단체, 셀라 파트너는 신청을 받아 운영자가 정합니다. 맡은 일이 달라도 다른 회원의 기록을 볼 수 없습니다.</p></div>
 <div class="tier"><b>8. 책임</b><p class="note">운영자는 서비스를 안정되게 제공하려고 힘씁니다. 다만 무료로 제공하는 서비스여서, 운영자의 고의나 큰 잘못이 없는 한 서비스 중단이나 회원 사이의 일로 생긴 손해를 책임지지 않습니다.</p></div>
 <div class="tier"><b>9. 약관이 바뀌면</b><p class="note">바뀌는 내용과 시행일을 앱의 공지로 알립니다. 중요한 내용이 바뀌면 다시 동의를 받습니다.</p></div>
@@ -1702,6 +1702,7 @@ async function shLoad(){
 window.addEventListener('load',()=>setTimeout(shLoad,900));
 setInterval(()=>{if(sb&&(me?me.id:'')!==shUid)shLoad()},1500);
 function shPrayed(id){return !!((S.prayed&&S.prayed[id])||SHPR.has(id))}
+function shFree(){return !!(isAdmin||(prof&&['steward','church'].includes(prof.role)))}
 function shOpenReq(){return SHP.filter(p=>me&&p.user_id===me.id&&p.kind==='REQUEST'&&(p.status==='pending'||(p.status==='open'&&!shOld(p.fresh_at)))).length}
 function shLocal(){return shMine().map(x=>Object.assign({mine:1,local:1},x))}
 shPool=function(){const s=shS(),bl=shBlocked(),all=SHP.map(shMap1).filter(x=>x.mine||!bl.includes(x.uid));
@@ -1769,8 +1770,8 @@ async function shPost(btn){
   if(/\d{2,4}[-\s.]?\d{3,4}[-\s.]?\d{4}/.test(title+' '+body)||/@[\w-]+\.[a-z]{2,}/i.test(title+' '+body)){toast('연락처나 계좌번호는 빼고 적어 주세요');return}
   const yraw=(($('#shwYt')||{}).value||'').trim(),yt=ytId(yraw);if(yraw&&!yt){toast('유튜브 영상 주소를 다시 확인해 주세요');return}
   const contact=(($('#shwContact')||{}).value||'').trim();if(contact&&!/^https:\/\/open\.kakao\.com\/[A-Za-z0-9\/_-]{3,80}$/.test(contact)){toast('카카오톡 오픈채팅 주소(https://open.kakao.com/…)만 넣을 수 있어요');return}
-  if(f.dataset.k==='REQUEST'&&shOpenReq()>=2){toast('필요해요 글은 두 개까지 열어 둘 수 있어요');return}
-  if(f.dataset.k==='REQUEST'&&shReqN>=2){toast('필요해요 글은 30일 동안 두 개까지 올릴 수 있어요');return}
+  if(f.dataset.k==='REQUEST'&&!shFree()&&shOpenReq()>=2){toast('필요해요 글은 두 개까지 열어 둘 수 있어요');return}
+  if(f.dataset.k==='REQUEST'&&!shFree()&&shReqN>=2){toast('필요해요 글은 30일 동안 두 개까지 올릴 수 있어요');return}
   btn.disabled=true;btn.textContent='올리는 중…';let photo=null;
   try{
     if(shNewPh){const blob=await (await fetch(shNewPh)).blob(),path=me.id+'/'+crypto.randomUUID()+'.jpg',u=await sb.storage.from('share').upload(path,blob,{contentType:'image/jpeg'});if(u.error)throw new Error('photo');photo=path}
@@ -1826,7 +1827,7 @@ function shChainBox(x){const par=x.from?shGet(x.from):null,kids=shKids(x.id);if(
   return `<div class="sh-chain"><b>이어지는 나눔${x.chain>1?`<small>${x.chain}번째</small>`:''}</b>${par&&!par.hidden&&!par.pending?`<button data-sa="view" data-id="${par.id}"><small>${par.kind==='REQUEST'?'도움받은 글':'앞 나눔'}</small><span>${esc(par.title)}</span></button>`:x.chain>1?'<span class="note">앞 나눔 글은 지금 볼 수 없어요.</span>':''}${kids.map(k=>`<button data-sa="view" data-id="${k.id}"><small>다음 나눔${k.pending?' · 확인 중':''}</small><span>${esc(k.title)}</span></button>`).join('')}</div>`}
 {const _w2=shWrite;shWrite=function(k,from){shFrom='';_w2(k);const f=$('#sheetIn .sh-form'),x=from?shGet(from):null;
   if(f&&x){shFrom=x.id;f.insertAdjacentHTML('afterbegin',`<div class="sh-from" id="shwFrom"><span>「${esc(x.title)}」에서 이어지는 나눔이에요.</span><button class="link" data-sa="chainX">잇지 않기</button></div>`)}
-  if(f){const n=shOpenReq();f.insertAdjacentHTML('beforeend',`<span class="note">글은 공개된 날부터 30일 동안 보여요.${k==='REQUEST'?' 필요해요 글은 30일 동안 두 개까지 올릴 수 있어요'+(Math.max(n,shReqN)?' (지금까지 '+Math.max(n,shReqN)+'개)':'')+'.':''}</span>`)}
+  if(f){const n=shOpenReq();f.insertAdjacentHTML('beforeend',`<span class="note">글은 공개된 날부터 30일 동안 보여요.${k!=='REQUEST'?'':shFree()?' 이웃의 필요를 대신 전하는 역할이라 필요해요 글을 개수 제한 없이 올릴 수 있어요.':' 필요해요 글은 30일 동안 두 개까지 올릴 수 있어요'+(Math.max(n,shReqN)?' (지금까지 '+Math.max(n,shReqN)+'개)':'')+'.'}</span>`)}
   shwPlaceFill()}}
 document.addEventListener('change',e=>{if(e.target.id==='shwRegion')shwPlaceFill();else if(e.target.id==='shpReg'){shS().preg=e.target.value;shPlaces()}});
 /* 내 글에 새 감사 인사가 오면 나눔 첫 화면에서 알려 준다 */
