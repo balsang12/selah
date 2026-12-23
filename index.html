@@ -490,6 +490,10 @@ header.top:has(~ #main #v-action.on){display:none}
 .jn-ck b{font-weight:600}
 .jn-ck small{display:block;margin-top:2px;font-size:12.5px;color:var(--mute);line-height:1.5;word-break:keep-all}
 .jn-ck.all{border-bottom:1.5px solid var(--ink);padding-top:4px}
+
+.sh-say{display:flex;flex-direction:column;gap:1px;margin:0 2px 2px}
+.sh-say b{font-size:15px;font-weight:700;letter-spacing:-.02em;color:var(--ink)}
+.sh-say span{font-size:12.5px;color:var(--sage);font-weight:600}
 </style>
 <div class="ov" id="study">
   <div class="bar"><button class="ghost" data-act="studyBack">← 돌아가기</button><b id="sTitle" style="cursor:default"></b></div>
@@ -1200,6 +1204,7 @@ function shFind(){const s=shS(),all=shPool(),a=shFilter(all);
   return `<div class="sh-kind"><div class="sh-kseg" role="group" aria-label="글 종류">${[['','전체',''],['OFFER','나눌게요','o'],['REQUEST','필요해요','r'],['TALENT','도울게요','t']].map(k=>`<button data-sa="kind" data-k="${k[0]}" aria-pressed="${s.kind===k[0]}">${k[2]?`<i class="kd k-${k[2]}"></i>`:''}${k[1]}</button>`).join('')}</div><button class="sh-wr fab" data-sa="compose"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>글쓰기</button></div>
   ${s.so||s.q?`<div class="sh-q"><input id="shQ" type="search" enterkeyhint="search" maxlength="30" placeholder="찾을 낱말" aria-label="검색어" value="${esc(s.q)}"><button class="btn line" data-sa="search">검색</button></div>`:''}
   ${SHV.length?`<div class="sh-vids"><b>나눔 이야기</b><div class="sh-vrow">${SHV.map(v=>`<button data-sa="vplay" data-yt="${v.yt}" data-title="${esc(v.title)}">${shThumb(v.yt,'sh-vt')}<span class="sh-vn">${esc(v.title)}</span></button>`).join('')}</div></div>`:''}
+  <div class="sh-say"><b>거저 받았으니, 거저 나눠요.</b><span>모든 나눔은 무료 · 쓸 만한 것만 · 조건 없이</span></div>
   <p class="sh-info">이웃 나눔이 열리기 전이라, 「내 글」 말고는 모두 예시예요.</p>
   ${a.length?`<div class="sh-list">${a.map(shItem).join('')}</div>`:`<div class="sh-empty">${s.cat||s.region||s.q?'조건에 맞는 글이 없어요.':s.kind==='REQUEST'?'필요하다는 글이 아직 없어요.':s.kind==='OFFER'?'나누겠다는 글이 아직 없어요.':s.kind==='TALENT'?'돕겠다는 글이 아직 없어요.':'아직 글이 없어요.'}</div>`}`}
 function shMinePage(){const a=shMine().map(x=>Object.assign({mine:1},x));
@@ -1279,7 +1284,7 @@ function shAct(e){const b=e.target.closest('[data-sa]');if(!b)return;const d=b.d
     case 'del':openSheet(`<h2 class="h">이 기록을 지울까요?</h2><p class="note">지우면 되돌릴 수 없어요. 나의 셀라에 남은 나눔 기록은 그대로 있어요.</p><button class="btn" data-sa="delDo" data-id="${d.id}">지우기</button><button class="btn line" data-act="closeSheet">그만두기</button>`);break;
     case 'delDo':try{localStorage.removeItem('selah.sp.'+d.id)}catch(e){}shSave(shMine().filter(y=>y.id!==d.id));closeSheet();renderAction();break;
     case 'pray':{const i=+String(d.id).slice(1),x=SHD[i];if(!x)return;S.prayed=S.prayed||{};if(S.prayed[d.id])return;S.prayed[d.id]=1;closeSheet();addLog('PRAY','중보기도: '+x[3],'사랑');renderAction();break}
-    case 'rules':openSheet(`<h2 class="h">나눔 약속</h2><div class="tier"><b>글에 쓰지 않는 것</b><p class="note">전화번호, 집 주소, 계좌번호, 주민번호, 건강과 가정사의 자세한 내용.</p></div><div class="tier"><b>하지 않는 것</b><p class="note">개인 사이의 현금 송금과 모금, 의약품·위험물 나눔, 자격 없는 의료·법률·세무 서비스, 아동과 단둘이 만나는 일.</p></div><div class="tier"><b>만날 때</b><p class="note">낮에, 사람이 있는 곳에서, 가능하면 교회나 공공장소에서 만나세요. 혼자 가기 불편하면 동행을 구하세요.</p></div><div class="tier"><b>급할 때</b><p class="note">생명이 위급하면 119, 범죄와 위협은 112, 복지 위기는 129(보건복지상담센터), 자살 위기는 109로 연락하세요.</p></div><button class="btn line" data-act="closeSheet">닫기</button>`);break;
+    case 'rules':openSheet(`<h2 class="h">나눔 약속</h2><div class="tier"><b>값없이 나눠요</b><p class="note">셀라의 나눔은 모두 무료예요. 돈이나 대가, 조건을 붙이지 않아요.</p></div><div class="tier"><b>쓸 만한 것을 나눠요</b><p class="note">내가 받아도 기쁠 것을 나눠요. 고장 났거나 버릴 물건은 올리지 않아요.</p></div><div class="tier"><b>글에 쓰지 않는 것</b><p class="note">전화번호, 집 주소, 계좌번호, 주민번호, 건강과 가정사의 자세한 내용.</p></div><div class="tier"><b>하지 않는 것</b><p class="note">개인 사이의 현금 송금과 모금, 의약품·위험물 나눔, 자격 없는 의료·법률·세무 서비스, 아동과 단둘이 만나는 일.</p></div><div class="tier"><b>만날 때</b><p class="note">낮에, 사람이 있는 곳에서, 가능하면 교회나 공공장소에서 만나세요. 혼자 가기 불편하면 동행을 구하세요.</p></div><div class="tier"><b>급할 때</b><p class="note">생명이 위급하면 119, 범죄와 위협은 112, 복지 위기는 129(보건복지상담센터), 자살 위기는 109로 연락하세요.</p></div><button class="btn line" data-act="closeSheet">닫기</button>`);break;
     case 'prayLog':{const p=S.logs.filter(l=>l.type==='PRAY').slice(-30).reverse();openSheet(`<h2 class="h">내 중보기도</h2><p class="note">지금까지 ${S.logs.filter(l=>l.type==='PRAY').length}번</p>${p.length?p.map(l=>`<div class="tier"><span class="note">${esc(l.day||'')}</span><p style="margin:2px 0 0;font-size:13.500px">${esc(l.content)}</p></div>`).join(''):'<div class="sh-empty">아직 없어요.</div>'}<button class="btn line" data-act="closeSheet">닫기</button>`);break}
   }}
 document.addEventListener('click',shAct);
@@ -1581,6 +1586,8 @@ async function joinInfoSave(){if(acBusy||!me)return;const v=joinVals();if(!v)ret
 function joinPledge(){
   openSheet(`${joinBar(4)}<h2 class="h">나눔 약속</h2><p class="note">셀라의 나눔은 서로를 같은 이웃으로 대하는 자리예요. 함께 지켜 주세요.</p>
 <div class="tier"><b>이웃으로 대해요</b><p class="note">주는 사람과 받는 사람을 나누지 않아요. 필요를 말한 분을 판단하거나 캐묻지 않아요.</p></div>
+<div class="tier"><b>값없이 나눠요</b><p class="note">셀라의 나눔은 모두 무료예요. 돈이나 대가, 조건을 붙이지 않아요.</p></div>
+<div class="tier"><b>쓸 만한 것을 나눠요</b><p class="note">내가 받아도 기쁠 것을 나눠요. 고장 났거나 버릴 물건은 올리지 않아요.</p></div>
 <div class="tier"><b>글에 쓰지 않아요</b><p class="note">전화번호, 집 주소, 계좌번호, 주민번호, 건강과 가정사의 자세한 내용.</p></div>
 <div class="tier"><b>하지 않아요</b><p class="note">거짓 사연, 되팔기, 개인 사이의 현금 송금과 모금, 의약품과 위험물 나눔, 자격 없는 의료 · 법률 · 세무 서비스, 아동과 단둘이 만나는 일.</p></div>
 <div class="tier"><b>안전하게 만나요</b><p class="note">낮에, 사람이 있는 곳에서 만나요. 가능하면 교회나 공공장소가 좋아요.</p></div>
@@ -1609,7 +1616,7 @@ function terms(){openSheet(`<h2 class="h">이용약관</h2>
 <div class="tier"><b>2. 서비스</b><p class="note">셀라는 찬양, 성경 읽기, 나눔, 신앙 기록을 돕는 무료 서비스입니다. 지금은 시험 운영 중이어서 기능이 바뀌거나 잠시 멈출 수 있습니다.</p></div>
 <div class="tier"><b>3. 가입과 탈퇴</b><p class="note">만 14세 이상이면 가입할 수 있습니다. 가입하지 않아도 찬양, 성경, 나의 셀라를 쓸 수 있습니다. 탈퇴는 나의 셀라 → 내 정보에서 언제든 할 수 있고, 탈퇴하면 계정과 서버의 기록을 바로 지웁니다.</p></div>
 <div class="tier"><b>4. 회원이 지킬 것</b><p class="note">다른 사람의 이름이나 정보를 도용하지 않습니다. 거짓 사연, 광고와 홍보, 혐오와 비방, 음란하거나 불법인 내용을 올리지 않습니다. 가입할 때 약속한 「나눔 약속」을 지킵니다.</p></div>
-<div class="tier"><b>5. 나눔에서</b><p class="note">셀라는 이웃을 이어 주는 자리만 마련합니다. 나눔은 회원 사이에서 직접 이루어지며, 셀라는 돈이나 물건을 맡거나 전달하지 않고 그 내용을 보증하지 않습니다. 만나거나 보내기 전에 스스로 확인해 주세요.</p></div>
+<div class="tier"><b>5. 나눔에서</b><p class="note">셀라의 나눔은 모두 무료이며, 돈이나 대가를 조건으로 할 수 없습니다. 셀라는 이웃을 이어 주는 자리만 마련합니다. 나눔은 회원 사이에서 직접 이루어지며, 셀라는 돈이나 물건을 맡거나 전달하지 않고 그 내용을 보증하지 않습니다. 만나거나 보내기 전에 스스로 확인해 주세요.</p></div>
 <div class="tier"><b>6. 올린 글과 사진</b><p class="note">올린 글과 사진의 권리는 올린 분에게 있습니다. 셀라는 서비스 안에서 보여 주는 데에만 씁니다. 약관이나 나눔 약속에 어긋나는 글은 가리거나 지울 수 있고, 거듭되면 이용을 제한할 수 있습니다.</p></div>
 <div class="tier"><b>7. 맡은 일</b><p class="note">가입하면 모두 「이웃」입니다. 섬김이, 협력교회 · 단체, 셀라 파트너는 신청을 받아 운영자가 정합니다. 맡은 일이 달라도 다른 회원의 기록을 볼 수 없습니다.</p></div>
 <div class="tier"><b>8. 책임</b><p class="note">운영자는 서비스를 안정되게 제공하려고 힘씁니다. 다만 무료로 제공하는 서비스여서, 운영자의 고의나 큰 잘못이 없는 한 서비스 중단이나 회원 사이의 일로 생긴 손해를 책임지지 않습니다.</p></div>
