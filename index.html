@@ -556,6 +556,9 @@ header.top:has(~ #main #v-action.on){display:none}
 #v-note [hidden]{display:none!important}
 
 #myMore>.lbl{display:none}
+
+.ac-go{flex:none;border:0;background:none;font:inherit;font-size:13.5px;font-weight:700;color:var(--mute);padding:8px 2px 8px 10px;white-space:nowrap}
+.my-i.mi-admin{background:#E9EEF4;color:#4A6282}
 </style>
 <div class="ov" id="study">
   <div class="bar"><button class="ghost" data-act="studyBack">← 돌아가기</button><b id="sTitle" style="cursor:default"></b></div>
@@ -1994,7 +1997,7 @@ function acctCardHTML(){
   if(typeof sb==='undefined'||!sb)return '';
   if(me){const ok=prof&&prof.terms_ver===TERMS_VER,done=ok&&prof.region&&prof.pledge_at;
     if(!ok)return `<div class="ac-row"><div class="ac-who"><b>가입 동의가 남았어요</b><span>동의하시면 기록을 서버에 보관해요.</span></div><button class="btn" data-ja="gate">이어서 하기</button><button class="btn line" data-act="acOut">로그아웃</button></div>`;
-    return `<div class="ac-row"><div class="ac-who"><b>${esc(prof.nickname||'순례자')}님</b><span>${ROLE_KO[prof.role]||'이웃'}${prof.region?' · '+esc(prof.region):''} · 기록 ${S.logs.length}건 보관 중</span></div>${done?'<button class="btn line" data-act="acEdit">내 정보</button>':'<button class="btn" data-ja="next">가입 이어서 하기</button>'}<button class="btn line" data-act="acOut">로그아웃</button></div>${isAdmin?'<div class="ac-adm"><button class="btn sage" data-act="admin">운영자 화면</button><button class="btn line" data-act="nWrite">공지 쓰기</button><button class="btn line" data-sa="vadmin">나눔 영상</button></div>':''}`}
+    return `<div class="ac-row"><div class="ac-who"><b>${esc(prof.nickname||'순례자')}님</b><span>${ROLE_KO[prof.role]||'이웃'}${prof.region?' · '+esc(prof.region):''} · 기록 ${S.logs.length}건 보관 중</span></div>${done?'<button class="ac-go" data-acct="open" aria-label="내 계정">내 계정 ›</button>':'<button class="btn" data-ja="next">가입 이어서 하기</button><button class="btn line" data-act="acOut">로그아웃</button>'}</div>`}
   return `<div class="ac-row"><div class="ac-who"><b>가입하면 기록이 보관돼요</b><span>휴대폰을 바꿔도 이어져요. 하지 않아도 쓸 수 있어요.</span></div><button class="btn" data-act="acUp">가입</button><button class="btn line" data-act="acIn">로그인</button></div>`}
 var acctSig='';
 function acctCardDraw(){let box=document.getElementById('acctBox');const v=document.getElementById('v-note');if(!v)return;
@@ -2022,14 +2025,19 @@ document.addEventListener('click',e=>{if(!(e.target.closest&&e.target.closest('[
 <div class="tier"><b>구름이 걷혀요</b><p class="note">신앙 노트를 적을 때마다 하늘의 구름이 하나씩 걷혀요.</p></div>
 <div class="tier"><b>강이 흐르고 버드나무가 서요</b><p class="note">성경을 읽은 만큼 생명의 강이 채워지고, 끝까지 읽을 때마다 강가에 버드나무 한 그루가 서요.</p></div>
 <button class="btn sage" data-act="closeSheet">알겠어요</button>`)});
+
+/* 계정 줄은 한 줄로: 내 정보와 로그아웃은 「내 계정」 창으로, 운영자 도구는 단추 묶음의 「운영자」로 */
+function acctSheet2(){if(!me||!prof)return;openSheet(`<h2 class="h">${esc(prof.nickname||'순례자')}님</h2><p class="note">${ROLE_KO[prof.role]||'이웃'}${prof.region?' · '+esc(prof.region):''}${prof.sigungu?' '+esc(prof.sigungu):''} · 기록 ${S.logs.length}건 보관 중</p><button class="btn line" data-act="acEdit">내 정보 고치기</button><button class="btn line" data-act="acOut">로그아웃</button><button class="btn line" data-act="closeSheet">닫기</button>`)}
+function adminSheet(){if(!isAdmin)return;openSheet(`<h2 class="h">운영자</h2><p class="note">운영자 계정에만 보이는 단추예요.</p><button class="btn sage" data-act="admin">운영자 화면</button><button class="btn line" data-adm="review">나눔 글 확인 대기</button><button class="btn line" data-act="nWrite">공지 쓰기</button><button class="btn line" data-sa="vadmin">나눔 영상</button><button class="btn line" data-sa="places">나눔 장소</button><button class="btn line" data-act="closeSheet">닫기</button>`)}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-acct],[data-adm]');if(!t)return;if(t.dataset.acct)acctSheet2();else if(t.dataset.adm==='open')adminSheet();else if(t.dataset.adm==='review'){closeSheet();shS().tab='review';go('action',true);renderAction()}});
 /* ---------- 나의 셀라: 첫 화면은 계정·여정 그림·단추 묶음만, 나머지는 단추를 눌러 들어가는 작은 화면으로 ---------- */
-const MY_IC={note:'<path d="M5 4h11l3 3v13H5z"/><path d="M9 9h6M9 13h6M9 17h3"/>',act:'<circle cx="12" cy="12" r="8"/><path d="M8.500 12.500l2.500 2.500 4.500-5"/>',find:'<circle cx="12" cy="12" r="8"/><path d="M15 9l-2 4-4 2 2-4z"/>',walk:'<circle cx="9" cy="8" r="3"/><circle cx="16.500" cy="9.500" r="2.300"/><path d="M3.500 19c.500-3 2.800-4.500 5.500-4.500s5 1.500 5.500 4.500M15 14.600c2.600-.200 4.700 1.100 5.300 4"/>',fruit:'<path d="M12 8c-4-2-7 1-7 5s3 7 7 7 7-3 7-7-3-7-7-5z"/><path d="M12 8c0-2 1-3.500 3-4"/>',alarm:'<path d="M6 16V11a6 6 0 0 1 12 0v5l1.500 2H4.500z"/><path d="M10 20a2 2 0 0 0 4 0"/>',notice:'<path d="M4 10v4h3l6 4V6l-6 4z"/><path d="M16.500 9.500a4 4 0 0 1 0 5"/>',more:'<circle cx="6" cy="12" r="1.400"/><circle cx="12" cy="12" r="1.400"/><circle cx="18" cy="12" r="1.400"/>'};
+const MY_IC={note:'<path d="M5 4h11l3 3v13H5z"/><path d="M9 9h6M9 13h6M9 17h3"/>',act:'<circle cx="12" cy="12" r="8"/><path d="M8.500 12.500l2.500 2.500 4.500-5"/>',find:'<circle cx="12" cy="12" r="8"/><path d="M15 9l-2 4-4 2 2-4z"/>',walk:'<circle cx="9" cy="8" r="3"/><circle cx="16.500" cy="9.500" r="2.300"/><path d="M3.500 19c.500-3 2.800-4.500 5.500-4.500s5 1.500 5.500 4.500M15 14.600c2.600-.200 4.700 1.100 5.300 4"/>',fruit:'<path d="M12 8c-4-2-7 1-7 5s3 7 7 7 7-3 7-7-3-7-7-5z"/><path d="M12 8c0-2 1-3.500 3-4"/>',alarm:'<path d="M6 16V11a6 6 0 0 1 12 0v5l1.500 2H4.500z"/><path d="M10 20a2 2 0 0 0 4 0"/>',notice:'<path d="M4 10v4h3l6 4V6l-6 4z"/><path d="M16.500 9.500a4 4 0 0 1 0 5"/>',admin:'<path d="M12 3l7 3v5c0 4.500-3 8-7 10-4-2-7-5.500-7-10V6z"/><path d="M9 12l2 2 4-4"/>',more:'<circle cx="6" cy="12" r="1.400"/><circle cx="12" cy="12" r="1.400"/><circle cx="18" cy="12" r="1.400"/>'};
 const MY_T={note:'신앙 노트',act:'오늘 실천',find:'발견',walk:'전도 기록',fruit:'아홉 열매',more:'더 보기'};
 function myCount(t){return S.logs.filter(l=>l.type===t).length}
 function myGridHTML(){const n=(typeof nNew==='function')?nNew():0,a=(typeof alGet==='function')?alGet():{on:false},
   b=(k,label,sub,attr)=>`<button class="my-b" ${attr||`data-my="${k}"`}><span class="my-i mi-${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${MY_IC[k]}</svg></span><b>${label}</b>${sub?`<small>${sub}</small>`:''}</button>`;
   const fr=S.logs.filter(l=>l.fruit).length,nt=myCount('NOTE'),st=myCount('STUDY'),wk=myCount('COMPANION');
-  return `<div class="my-grid" id="myGrid">${b('note','신앙 노트',nt?nt+'개':'')}${b('act','오늘 실천','')}${b('find','발견',st?st+'/24':'')}${b('walk','전도 기록',wk?wk+'명':'')}${b('fruit','아홉 열매',fr?fr+'번':'')}${b('alarm','알림',a.on?'켜짐':'','data-al="open"')}${b('notice','공지',n?'새 글 '+n:'','data-act="notices"')}${b('more','더 보기','')}</div>`}
+  return `<div class="my-grid" id="myGrid">${b('note','신앙 노트',nt?nt+'개':'')}${b('act','오늘 실천','')}${b('find','발견',st?st+'/24':'')}${b('walk','전도 기록',wk?wk+'명':'')}${b('fruit','아홉 열매',fr?fr+'번':'')}${b('alarm','알림',a.on?'켜짐':'','data-al="open"')}${b('notice','공지',n?'새 글 '+n:'','data-act="notices"')}${b('more','더 보기','')}${isAdmin?b('admin','운영자','','data-adm="open"'):''}</div>`}
 function myGroup(el,prev){if(el.id==='acctBox'||el.classList.contains('tg')||el.classList.contains('tree'))return 'main';
   if(el.querySelector&&el.querySelector('#grace'))return 'note';if(el.querySelector&&el.querySelector('.tl')&&!el.id)return 'note';
   if(el.id==='misBox')return 'act';if(el.classList.contains('fgrid'))return 'fruit';if(el.id==='myMore')return 'more';
@@ -2047,6 +2055,8 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   const t=e.target.closest&&e.target.closest('.tabs button[data-tab="note"]');if(t&&S.my){S.my=null;setTimeout(()=>{renderNote();$('#main').scrollTop=0},0)}},true);
 window.addEventListener('popstate',()=>{if(S.my){S.my=null;renderNote();$('#main').scrollTop=0}});
 try{myLayout()}catch(e){}
+/* 운영자 여부는 로그인 뒤 조금 늦게 알게 되므로, 바뀌면 단추 묶음을 다시 그린다 */
+setInterval(()=>{const g=$('#myGrid');if(g&&!!g.querySelector('[data-adm]')!==!!isAdmin)myLayout()},1200);
 /* ---------- 공지: 새 공지는 안내 버튼의 점으로, 중요 공지만 한 번 띄운다 ---------- */
 let NOTICES=[];const nGet=k=>{try{return +localStorage.getItem(k)||0}catch(e){return 0}},nSet=(k,v)=>{try{localStorage.setItem(k,String(v))}catch(e){}};
 const nNew=()=>NOTICES.filter(n=>n.id>nGet('selah.nseen')).length;
