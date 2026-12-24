@@ -588,6 +588,14 @@ header.top:has(~ #main #v-action.on){display:none}
 .em-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:8px 4px;justify-items:center}
 .em-b{border:0;background:none;padding:3px;border-radius:50%;line-height:0}
 .em-b[aria-pressed=true]{box-shadow:0 0 0 2.500px var(--sage)}
+
+.brand[hidden],.my-head[hidden]{display:none!important}
+.my-head{flex:0 1 auto;min-width:0;display:flex;align-items:center}
+.my-ht{font-family:var(--display);font-size:22px;font-weight:800;letter-spacing:-.02em}
+.my-hb{display:flex;align-items:center;gap:10px;min-width:0;border:0;background:none;font:inherit;color:var(--ink);padding:0;text-align:left}
+.my-hb span{display:flex;flex-direction:column;min-width:0;line-height:1.25}
+.my-hb b{font-size:17px;font-weight:800;letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.my-hb small{font-size:12px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
 <div class="ov" id="study">
   <div class="bar"><button class="ghost" data-act="studyBack">← 돌아가기</button><b id="sTitle" style="cursor:default"></b></div>
@@ -2131,20 +2139,26 @@ function myLayout(){const v=$('#v-note');if(!v)return;const cur=S.my||'main';let
   let grid=$('#myGrid'),top=$('#myTop');if(grid)grid.remove();if(top)top.remove();
   if(cur==='main'){const tree=v.querySelector('.tree');(tree||v.lastElementChild).insertAdjacentHTML('afterend',myGridHTML())}
   else v.insertAdjacentHTML('afterbegin',`<div class="sh-top" id="myTop"><button class="sh-back" data-my="">‹ 나의 셀라</button><span style="flex:1"></span><b class="my-tt">${MY_T[cur]||''}</b></div>`)}
-{const rn9=renderNote;renderNote=function(){rn9.apply(this,arguments);try{myLayout()}catch(e){}}}
+{const rn9=renderNote;renderNote=function(){rn9.apply(this,arguments);try{myLayout();gearDraw()}catch(e){}}}
 function myGo(k){S.my=k||null;if(k){try{history.pushState({my:k},'')}catch(e){}}renderNote();$('#main').scrollTop=0}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-my]');if(b){myGo(b.dataset.my);return}
   const t=e.target.closest&&e.target.closest('.tabs button[data-tab="note"]');if(t&&S.my){S.my=null;setTimeout(()=>{renderNote();$('#main').scrollTop=0},0)}},true);
 window.addEventListener('popstate',()=>{if(S.my){S.my=null;renderNote();$('#main').scrollTop=0}});
 try{myLayout()}catch(e){}
 /* 운영자 여부는 로그인 뒤 조금 늦게 알게 되므로, 바뀌면 단추 묶음을 다시 그린다 */
-setInterval(()=>{const g=$('#myGrid');if(g&&!!g.querySelector('[data-adm]')!==!!isAdmin)myLayout()},1200);
+setInterval(()=>{const g=$('#myGrid');if(g&&!!g.querySelector('[data-adm]')!==!!isAdmin)myLayout();try{gearDraw()}catch(e){}},1200);
 /* 나의 셀라에서만 보이는 머리줄 오른쪽 톱니: 내 계정 창(사진, 내 정보, 로그아웃)을 연다 */
 function gearDraw(){const top=document.querySelector('.top');if(!top)return;let g=$('#myGear');
   if(!g){top.insertAdjacentHTML('beforeend','<button id="myGear" class="top-gear" data-gear="1" aria-label="내 계정 설정" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.200"/><path d="M19.400 13.500a7.600 7.600 0 0 0 0-3l2-1.500-2-3.500-2.400 1a7.600 7.600 0 0 0-2.600-1.500L14 2.500h-4l-.400 2.500A7.600 7.600 0 0 0 7 6.500l-2.400-1-2 3.500 2 1.500a7.600 7.600 0 0 0 0 3l-2 1.500 2 3.500 2.400-1a7.600 7.600 0 0 0 2.600 1.500l.400 2.500h4l.400-2.500a7.600 7.600 0 0 0 2.600-1.500l2.400 1 2-3.500z"/></svg></button>');g=$('#myGear')}
-  const v=$('#v-note');g.hidden=!(v&&v.classList.contains('on'))}
+  const v=$('#v-note'),on=!!(v&&v.classList.contains('on'));g.hidden=!on;
+  /* 나의 셀라에서는 「내 마음의 셀라」 대신 내 계정(그림·별명)이나 「나의 셀라」 제목을 머리줄에 둔다 */
+  const br=top.querySelector('.brand');if(br)br.hidden=on;let h=$('#myHead');if(!h){(br||g).insertAdjacentHTML(br?'afterend':'beforebegin','<div id="myHead" class="my-head" hidden></div>');h=$('#myHead')}
+  h.hidden=!on;const acc=myHeadAcc(),html=acc?`<button class="my-hb" data-acct="open" aria-label="내 계정">${faceHTML({av:prof.avatar,em:prof.emblem,nick:prof.nickname,uid:me.id},36)}<span><b>${esc(prof.nickname||'순례자')}님</b><small>${ROLE_KO[prof.role]||'이웃'}${prof.region?' · '+esc(prof.region):''}</small></span></button>`:'<b class="my-ht">나의 셀라</b>';
+  if(h.dataset.h!==html){h.innerHTML=html;h.dataset.h=html}
+  const box=$('#acctBox');if(box&&!S.my)box.hidden=acc}
+function myHeadAcc(){try{return !!(sb&&me&&prof&&prof.terms_ver===TERMS_VER&&prof.region&&prof.pledge_at)}catch(e){return false}}
 {const g0=go;go=function(){const r=g0.apply(this,arguments);try{gearDraw()}catch(e){}return r}}
-gearDraw();window.addEventListener('load',gearDraw);
+try{gearDraw()}catch(e){}window.addEventListener('load',()=>{try{gearDraw()}catch(e){}});
 document.addEventListener('click',e=>{const g=e.target.closest&&e.target.closest('[data-gear]');if(!g)return;
   if(typeof sb==='undefined'||!sb){toast('지금은 계정을 쓸 수 없어요. 연결을 확인해 주세요');return}
   if(me&&prof&&prof.terms_ver===TERMS_VER)acctSheet2();else if(me)joinConsent('gate');else acctSheet()});
