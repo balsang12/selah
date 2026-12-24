@@ -543,6 +543,19 @@ header.top:has(~ #main #v-action.on){display:none}
 .al-row select{flex:none;font:inherit;font-size:15px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
 .al-link{display:flex;align-items:center;justify-content:center;gap:5px;border:0;background:none;font:inherit;font-size:12.5px;font-weight:600;color:var(--sage);padding:6px 0 0;white-space:nowrap;width:0;min-width:100%}
 .al-link svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+.my-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 4px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 8px}
+.my-b{display:flex;flex-direction:column;align-items:center;gap:5px;border:0;background:none;font:inherit;color:var(--ink);padding:2px 0;min-width:0}
+.my-b b{font-size:13.5px;font-weight:700;letter-spacing:-.02em;white-space:nowrap}
+.my-b small{font-size:11.5px;color:var(--mute);margin-top:-3px;white-space:nowrap}
+.my-i{display:flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:14px;background:#EEF2EE;color:var(--sage)}
+.my-i svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.800;stroke-linecap:round;stroke-linejoin:round}
+.my-i.mi-note,.my-i.mi-find,.my-i.mi-fruit{background:#F8ECE5;color:var(--accent,#C96F4A)}
+.my-i.mi-more,.my-i.mi-notice{background:var(--sub);color:var(--mute)}
+.my-tt{font-size:15px;color:var(--mute);font-weight:700;padding-right:4px}
+#v-note [hidden]{display:none!important}
+
+#myMore>.lbl{display:none}
 </style>
 <div class="ov" id="study">
   <div class="bar"><button class="ghost" data-act="studyBack">← 돌아가기</button><b id="sTitle" style="cursor:default"></b></div>
@@ -2009,6 +2022,31 @@ document.addEventListener('click',e=>{if(!(e.target.closest&&e.target.closest('[
 <div class="tier"><b>구름이 걷혀요</b><p class="note">신앙 노트를 적을 때마다 하늘의 구름이 하나씩 걷혀요.</p></div>
 <div class="tier"><b>강이 흐르고 버드나무가 서요</b><p class="note">성경을 읽은 만큼 생명의 강이 채워지고, 끝까지 읽을 때마다 강가에 버드나무 한 그루가 서요.</p></div>
 <button class="btn sage" data-act="closeSheet">알겠어요</button>`)});
+/* ---------- 나의 셀라: 첫 화면은 계정·여정 그림·단추 묶음만, 나머지는 단추를 눌러 들어가는 작은 화면으로 ---------- */
+const MY_IC={note:'<path d="M5 4h11l3 3v13H5z"/><path d="M9 9h6M9 13h6M9 17h3"/>',act:'<circle cx="12" cy="12" r="8"/><path d="M8.500 12.500l2.500 2.500 4.500-5"/>',find:'<circle cx="12" cy="12" r="8"/><path d="M15 9l-2 4-4 2 2-4z"/>',walk:'<circle cx="9" cy="8" r="3"/><circle cx="16.500" cy="9.500" r="2.300"/><path d="M3.500 19c.500-3 2.800-4.500 5.500-4.500s5 1.500 5.500 4.500M15 14.600c2.600-.200 4.700 1.100 5.300 4"/>',fruit:'<path d="M12 8c-4-2-7 1-7 5s3 7 7 7 7-3 7-7-3-7-7-5z"/><path d="M12 8c0-2 1-3.500 3-4"/>',alarm:'<path d="M6 16V11a6 6 0 0 1 12 0v5l1.500 2H4.500z"/><path d="M10 20a2 2 0 0 0 4 0"/>',notice:'<path d="M4 10v4h3l6 4V6l-6 4z"/><path d="M16.500 9.500a4 4 0 0 1 0 5"/>',more:'<circle cx="6" cy="12" r="1.400"/><circle cx="12" cy="12" r="1.400"/><circle cx="18" cy="12" r="1.400"/>'};
+const MY_T={note:'신앙 노트',act:'오늘 실천',find:'발견',walk:'전도 기록',fruit:'아홉 열매',more:'더 보기'};
+function myCount(t){return S.logs.filter(l=>l.type===t).length}
+function myGridHTML(){const n=(typeof nNew==='function')?nNew():0,a=(typeof alGet==='function')?alGet():{on:false},
+  b=(k,label,sub,attr)=>`<button class="my-b" ${attr||`data-my="${k}"`}><span class="my-i mi-${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${MY_IC[k]}</svg></span><b>${label}</b>${sub?`<small>${sub}</small>`:''}</button>`;
+  const fr=S.logs.filter(l=>l.fruit).length,nt=myCount('NOTE'),st=myCount('STUDY'),wk=myCount('COMPANION');
+  return `<div class="my-grid" id="myGrid">${b('note','신앙 노트',nt?nt+'개':'')}${b('act','오늘 실천','')}${b('find','발견',st?st+'/24':'')}${b('walk','전도 기록',wk?wk+'명':'')}${b('fruit','아홉 열매',fr?fr+'번':'')}${b('alarm','알림',a.on?'켜짐':'','data-al="open"')}${b('notice','공지',n?'새 글 '+n:'','data-act="notices"')}${b('more','더 보기','')}</div>`}
+function myGroup(el,prev){if(el.id==='acctBox'||el.classList.contains('tg')||el.classList.contains('tree'))return 'main';
+  if(el.querySelector&&el.querySelector('#grace'))return 'note';if(el.querySelector&&el.querySelector('.tl')&&!el.id)return 'note';
+  if(el.id==='misBox')return 'act';if(el.classList.contains('fgrid'))return 'fruit';if(el.id==='myMore')return 'more';
+  if(el.classList.contains('ccard')){const t=el.textContent;if(/함께 걷는 사람|전도한 사람/.test(t))return 'walk';if(/발견/.test(t.slice(0,40)))return 'find'}
+  if(el.tagName==='P'&&/시들지 않/.test(el.textContent))return 'fruit';
+  return prev||'main'}
+function myLayout(){const v=$('#v-note');if(!v)return;const cur=S.my||'main';let prev='main';
+  [...v.children].forEach(el=>{if(el.id==='myGrid'||el.id==='myTop')return;const g=myGroup(el,prev);prev=g;el.hidden=g!==cur});
+  let grid=$('#myGrid'),top=$('#myTop');if(grid)grid.remove();if(top)top.remove();
+  if(cur==='main'){const tree=v.querySelector('.tree');(tree||v.lastElementChild).insertAdjacentHTML('afterend',myGridHTML())}
+  else v.insertAdjacentHTML('afterbegin',`<div class="sh-top" id="myTop"><button class="sh-back" data-my="">‹ 나의 셀라</button><span style="flex:1"></span><b class="my-tt">${MY_T[cur]||''}</b></div>`)}
+{const rn9=renderNote;renderNote=function(){rn9.apply(this,arguments);try{myLayout()}catch(e){}}}
+function myGo(k){S.my=k||null;if(k){try{history.pushState({my:k},'')}catch(e){}}renderNote();$('#main').scrollTop=0}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-my]');if(b){myGo(b.dataset.my);return}
+  const t=e.target.closest&&e.target.closest('.tabs button[data-tab="note"]');if(t&&S.my){S.my=null;setTimeout(()=>{renderNote();$('#main').scrollTop=0},0)}},true);
+window.addEventListener('popstate',()=>{if(S.my){S.my=null;renderNote();$('#main').scrollTop=0}});
+try{myLayout()}catch(e){}
 /* ---------- 공지: 새 공지는 안내 버튼의 점으로, 중요 공지만 한 번 띄운다 ---------- */
 let NOTICES=[];const nGet=k=>{try{return +localStorage.getItem(k)||0}catch(e){return 0}},nSet=(k,v)=>{try{localStorage.setItem(k,String(v))}catch(e){}};
 const nNew=()=>NOTICES.filter(n=>n.id>nGet('selah.nseen')).length;
