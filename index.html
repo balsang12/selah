@@ -579,6 +579,15 @@ header.top:has(~ #main #v-action.on){display:none}
 .av-rv img{width:72px;height:72px;border-radius:50%;object-fit:cover;background:var(--sub);flex:none}
 .av-rv b{flex:1;min-width:0;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .av-rv span{display:flex;flex-direction:column;gap:6px;flex:none}.av-rv .btn{padding:7px 12px;font-size:13px}
+
+.fc{display:inline-block;flex:none;width:var(--z);height:var(--z);border-radius:50%;object-fit:cover;background:var(--sub);vertical-align:middle;overflow:hidden;line-height:0}
+.fc i{display:flex;align-items:center;justify-content:center;width:100%;height:100%;font-style:normal}
+.fc svg{width:64%;height:64%;fill:none;stroke:currentColor;stroke-width:1.700;stroke-linecap:round;stroke-linejoin:round}
+.fc b{font-size:calc(var(--z)*.440);font-weight:800;line-height:1;letter-spacing:0}
+.sh-meta .fc{margin:0 4px 0 0;vertical-align:-4px}
+.em-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:8px 4px;justify-items:center}
+.em-b{border:0;background:none;padding:3px;border-radius:50%;line-height:0}
+.em-b[aria-pressed=true]{box-shadow:0 0 0 2.500px var(--sage)}
 </style>
 <div class="ov" id="study">
   <div class="bar"><button class="ghost" data-act="studyBack">← 돌아가기</button><b id="sTitle" style="cursor:default"></b></div>
@@ -1610,6 +1619,28 @@ function planOpt(){const p=planGet();if(!p){renderPlan();return}
 ${planHistHTML()}<button class="btn sage" data-act="closeSheet">닫기</button>`)}
 {const rn=renderNote;renderNote=function(){rn.apply(this,arguments);try{const tr=document.querySelector('#v-note .tree');if(tr&&!document.getElementById('misBox'))tr.insertAdjacentHTML('afterend',misHTML())}catch(e){}try{renderPlan()}catch(e){}}}
 window.addEventListener('load',()=>{try{renderPlan()}catch(e){}});
+/* 계정 그림 열두 가지(성경에서 온 그림). [이름, 색 묶음, 선 그림] */
+const EMB={
+lamb:['어린양','t','<path d="M7.500 15.500A3 3 0 0 1 6 10a3.200 3.200 0 0 1 4.500-3.500 3.300 3.300 0 0 1 5.500.300A3 3 0 0 1 18 12.500a2.800 2.800 0 0 1-2 3z"/><path d="M9.500 15.500V19M14.500 15.500V19"/><path d="M5.200 9.300C3.800 9 3 10 3.200 11.200c.200 1 1.200 1.600 2.300 1.300"/>'],
+dove:['비둘기','b','<path d="M3 14.500c2.800 0 4.800-.900 6.200-2.800C10.500 9.800 12 8 14.500 8c1.600 0 2.800 1 2.800 2.300l2.700.700-2.700 1.200c-.300 3.200-3 5.800-6.800 5.800-2.300 0-4.200-.800-5.300-2.200z"/><path d="M10.500 12c.500-3 2.300-5.500 5.500-7"/><path d="M14.800 10.300h.010"/>'],
+lamp:['등불','g','<path d="M12 3c2.200 2.600 3.200 4.200 3.200 5.700a3.200 3.200 0 0 1-6.400 0C8.800 7.200 9.800 5.600 12 3z"/><path d="M6.500 14h11l-1.600 5H8.100z"/><path d="M12 11.900V14M9 21.500h6"/>'],
+grape:['포도','p','<circle cx="9" cy="10" r="2.300"/><circle cx="15" cy="10" r="2.300"/><circle cx="12" cy="14.200" r="2.300"/><circle cx="12" cy="18.800" r="2.100"/><circle cx="7" cy="14.500" r="2.100"/><circle cx="17" cy="14.500" r="2.100"/><path d="M12 7.500V4c1.500-.800 3-.800 4.500 0"/>'],
+olive:['올리브 가지','s','<path d="M4 20C8 17 13 12 19 5"/><path d="M8.500 16.300c-2.500.400-4-.800-4.300-3 2.300-.500 3.900.600 4.300 3zM12.500 12.300c-2.500.400-4-.800-4.300-3 2.300-.500 3.900.600 4.300 3zM16 8.500c-2.300.200-3.700-1-3.800-3.100 2.200-.300 3.600.900 3.800 3.100zM10.300 14.800c.300 2.400 1.700 3.600 3.900 3.400.200-2.300-1.400-3.600-3.900-3.400zM14.200 10.800c.300 2.300 1.700 3.500 3.900 3.300.200-2.200-1.400-3.500-3.900-3.300z"/>'],
+fish:['물고기','b','<path d="M3 12c3.200-4.300 7.600-5.500 11.800-3.300C16.800 9.700 18.800 11.500 21 15"/><path d="M3 12c3.200 4.300 7.600 5.500 11.800 3.300C16.800 14.300 18.800 12.500 21 9"/><path d="M7.500 11.500h.010"/>'],
+star:['별','g','<path d="M12 3l2.200 6.200L20.500 9.500l-5 4 1.800 6.300L12 16l-5.300 3.800 1.800-6.300-5-4 6.300-.300z"/>'],
+water:['샘물','b','<path d="M12 3c3.200 4.200 5.500 7.200 5.500 10.300a5.500 5.500 0 0 1-11 0C6.500 10.200 8.800 7.200 12 3z"/><path d="M9.300 13.500c.200 1.500 1.200 2.500 2.700 2.700"/>'],
+wheat:['밀 이삭','g','<path d="M12 21V8"/><path d="M12 8c-1.300-1.200-1.300-3.300 0-5 1.300 1.700 1.300 3.800 0 5zM12 12.500c-2 .200-3.500-1-3.800-3.200 2-.300 3.500.900 3.800 3.200zM12 12.500c2 .200 3.500-1 3.800-3.200-2-.300-3.500.900-3.800 3.200zM12 17c-2 .200-3.500-1-3.800-3.200 2-.300 3.500.900 3.800 3.200zM12 17c2 .200 3.500-1 3.800-3.200-2-.300-3.500.900-3.800 3.200z"/>'],
+sprout:['겨자씨','s','<path d="M12 21v-9"/><path d="M12 12c0-3.300-2.200-5.500-5.800-5.500 0 3.500 2.200 5.500 5.800 5.500zM12 14.500c0-3.300 2.200-5.500 5.800-5.500 0 3.500-2.200 5.500-5.800 5.500z"/>'],
+rainbow:['무지개','p','<path d="M3 18a9 9 0 0 1 18 0"/><path d="M6.200 18a5.800 5.800 0 0 1 11.600 0"/><path d="M9.400 18a2.600 2.600 0 0 1 5.200 0"/>'],
+staff:['지팡이','t','<path d="M10 21.500V8a4 4 0 0 1 8 0v1.500"/>']};
+const EMB_C={t:['#F8ECE5','#B95F3C'],s:['#E8EFE9','#4F6E5B'],g:['#FBEFD9','#96690F'],b:['#E9EEF4','#46607F'],p:['#EEE8F3','#66557F']};
+const FACE_C=['t','s','g','b','p'];
+/* 얼굴 자리: 확인된 사진 → 고른 그림 → 별명 첫 글자 순서로 보여 준다 */
+function faceHTML(o,z){z=z||46;const st=`style="--z:${z}px"`;
+  if(o.av)return `<img class="fc" ${st} src="${SB_URL}/storage/v1/object/public/share/${esc(o.av)}" alt="" loading="lazy">`;
+  const e=o.em&&EMB[o.em];if(e){const c=EMB_C[e[1]];return `<span class="fc" ${st} role="img" aria-label="${e[0]}"><i style="background:${c[0]};color:${c[1]}"><svg viewBox="0 0 24 24" aria-hidden="true">${e[2]}</svg></i></span>`}
+  const key=String(o.uid||o.nick||''),h=[...key].reduce((n,ch)=>(n*31+ch.charCodeAt(0))>>>0,7),c=EMB_C[FACE_C[h%5]],ch=[...String(o.nick||'').trim()][0]||'셀';
+  return `<span class="fc" ${st} aria-hidden="true"><i style="background:${c[0]};color:${c[1]}"><b>${esc(ch)}</b></i></span>`}
 /* ---------- 가입: 방법 → 동의 → 기본 정보 → 나눔 약속 → 환영 ----------
    약관 동의 없이는 기록을 서버에 올리지 않는다. 역할(role)은 서버에서만 정한다. */
 const TERMS_VER='2026-12-23',ROLE_KO={neighbor:'이웃',steward:'섬김이',church:'협력교회 · 단체',partner:'셀라 파트너'};
@@ -1749,10 +1780,10 @@ function shBlocked(){try{const a=JSON.parse(localStorage.getItem('selah.block')|
 function shReady(){return !!(me&&prof&&prof.terms_ver===TERMS_VER&&prof.region&&prof.pledge_at)}
 function shMap1(p){return{id:p.id,srv:1,uid:p.user_id,kind:p.kind,cat:p.cat,region:p.region,sgg:p.sigungu||'',title:p.title,body:p.body||'',yt:p.yt||'',
   phu:p.photo?SB_URL+'/storage/v1/object/public/share/'+p.photo:'',photo:p.photo||'',done:p.status==='done',pending:p.status==='pending',hidden:p.status==='hidden',
-  pid:p.place_id||'',from:p.from_id||'',chain:p.chain||1,prays:p.prays||0,av:p.author_avatar||'',fresh:p.fresh_at||'',expired:p.status==='open'&&shOld(p.fresh_at),at:p.created_at||'',mine:!!(me&&p.user_id===me.id),nick:p.author_nick||'',role:p.author_role||'neighbor',intro:p.author_intro||'',contact:p.contact||'',reports:p.reports||0}}
+  pid:p.place_id||'',from:p.from_id||'',chain:p.chain||1,prays:p.prays||0,av:p.author_avatar||'',em:p.author_emblem||'',fresh:p.fresh_at||'',expired:p.status==='open'&&shOld(p.fresh_at),at:p.created_at||'',mine:!!(me&&p.user_id===me.id),nick:p.author_nick||'',role:p.author_role||'neighbor',intro:p.author_intro||'',contact:p.contact||'',reports:p.reports||0}}
 async function shLoad(){
   if(!sb||shBusy)return;shBusy=true;
-  try{const cols='id,user_id,kind,cat,region,sigungu,title,body,yt,photo,status,author_nick,author_role,author_intro,created_at,place_id,from_id,chain,fresh_at,prays,author_avatar'+(me?',contact,reports':'');
+  try{const cols='id,user_id,kind,cat,region,sigungu,title,body,yt,photo,status,author_nick,author_role,author_intro,created_at,place_id,from_id,chain,fresh_at,prays,author_avatar,author_emblem'+(me?',contact,reports':'');
     const [r,th,pl]=await Promise.all([sb.from('share_posts').select(cols).order('fresh_at',{ascending:false}).limit(300),
       sb.from('share_thanks').select('id,post_id,user_id,nick,body,created_at').order('created_at',{ascending:false}).limit(1000),
       sb.from('share_places').select('id,name,region,sigungu,addr,note,active').order('name').limit(500)]);
@@ -1762,7 +1793,7 @@ async function shLoad(){
   shBusy=false}
 window.addEventListener('load',()=>setTimeout(shLoad,900));
 setInterval(()=>{if(sb&&(me?me.id:'')!==shUid)shLoad()},1500);
-function shAv(x,big){return x.av?`<img class="sh-av${big?' big':''}" src="${SB_URL}/storage/v1/object/public/share/${esc(x.av)}" alt="" loading="lazy">`:''}
+function shAv(x,big){return x.srv?faceHTML({av:x.av,em:x.em,nick:x.nick,uid:x.uid},big?30:18):''}
 function shPrayed(id){return !!((S.prayed&&S.prayed[id])||SHPR.has(id))}
 function shFree(){return !!(isAdmin||(prof&&['steward','church'].includes(prof.role)))}
 function shOpenReq(){return SHP.filter(p=>me&&p.user_id===me.id&&p.kind==='REQUEST'&&(p.status==='pending'||(p.status==='open'&&!shOld(p.fresh_at)))).length}
@@ -2049,13 +2080,14 @@ document.addEventListener('click',e=>{if(!(e.target.closest&&e.target.closest('[
 <button class="btn sage" data-act="closeSheet">알겠어요</button>`)});
 
 /* 계정 줄은 한 줄로: 내 정보와 로그아웃은 「내 계정」 창으로, 운영자 도구는 단추 묶음의 「운영자」로 */
-function acAv(big){const c='ac-av'+(big?' big':'');return prof&&prof.avatar?`<img class="${c}" src="${SB_URL}/storage/v1/object/public/share/${esc(prof.avatar)}" alt="">`:`<span class="${c} none"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="4"/><path d="M4.500 20c1-4 4-6 7.500-6s6.500 2 7.500 6"/></svg></span>`}
+function acAv(big){return faceHTML({av:prof&&prof.avatar,em:prof&&prof.emblem,nick:prof&&prof.nickname,uid:me&&me.id},big?96:46)}
+function acCanPhoto(){return !!(isAdmin||(prof&&['church','partner'].includes(prof.role)))}
 /* 고른 사진을 가운데 정사각형으로 잘라 320px JPEG로 줄인다 */
 async function acShrink(file){const url=URL.createObjectURL(file);try{const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=url});
     const s=Math.min(img.naturalWidth,img.naturalHeight),c=document.createElement('canvas');c.width=c.height=320;
     c.getContext('2d').drawImage(img,(img.naturalWidth-s)/2,(img.naturalHeight-s)/2,s,s,0,0,320,320);
     return await new Promise(ok=>c.toBlob(ok,'image/jpeg',.85))}finally{URL.revokeObjectURL(url)}}
-async function acPhoto(file){if(!sb||!me||!prof||!file)return;if(!/^image\//.test(file.type||'')){toast('사진 파일을 골라 주세요');return}
+async function acPhoto(file){if(!sb||!me||!prof||!file)return;if(!acCanPhoto()){toast('사진은 협력교회와 파트너만 올릴 수 있어요');return}if(!/^image\//.test(file.type||'')){toast('사진 파일을 골라 주세요');return}
   toast('사진을 올리고 있어요…');let path='';try{const blob=await acShrink(file);if(!blob)throw new Error('img');path=me.id+'/av-'+Date.now()+'.jpg';
     const u=await sb.storage.from('share').upload(path,blob,{contentType:'image/jpeg'});if(u.error)throw u.error;
     const r=await sb.from('profiles').update({avatar:path}).eq('id',me.id);if(r.error)throw r.error;
@@ -2065,9 +2097,16 @@ async function acPhoto(file){if(!sb||!me||!prof||!file)return;if(!/^image\//.tes
 async function acPhotoDel(btn){if(!sb||!me||!prof||!prof.avatar)return;btn.disabled=true;const old=prof.avatar,r=await sb.from('profiles').update({avatar:null}).eq('id',me.id);
   if(r.error){btn.disabled=false;toast('지우지 못했어요');return}prof.avatar=null;prof.avatar_ok=false;sb.storage.from('share').remove([old]).catch(()=>{});acctSig='';acctCardDraw();acctSheet2();toast('사진을 지웠어요');if(typeof shLoad==='function')shLoad()}
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='acPh'){const f=e.target.files&&e.target.files[0];e.target.value='';if(f)acPhoto(f)}});
-function acctSheet2(){if(!me||!prof)return;openSheet(`<div class="ac-top">${acAv(1)}<div><label class="link ac-phb">${prof.avatar?'사진 바꾸기':'사진 올리기'}<input type="file" id="acPh" accept="image/*" hidden></label>${prof.avatar?'<button class="link ac-phb" data-acct="phdel">사진 지우기</button>':''}</div></div><h2 class="h" style="text-align:center">${esc(prof.nickname||'순례자')}님</h2><p class="note" style="text-align:center">${ROLE_KO[prof.role]||'이웃'}${prof.region?' · '+esc(prof.region):''}${prof.sigungu?' '+esc(prof.sigungu):''} · 기록 ${S.logs.length}건 보관 중</p><p class="note" style="text-align:center;margin-top:-6px">${!prof.avatar?'사진을 올리면 확인을 거친 뒤 내 나눔 글에 함께 보여요.':prof.avatar_ok?'사진이 내 나눔 글에 함께 보여요.':'사진을 확인하고 있어요. 확인이 끝나면 내 나눔 글에 함께 보여요.'}</p><button class="btn line" data-act="acEdit">내 정보 고치기</button><button class="btn line" data-act="acOut">로그아웃</button><button class="btn line" data-act="closeSheet">닫기</button>`)}
+function acctSheet2(){if(!me||!prof)return;const can=acCanPhoto(),cur=prof.emblem||'';
+  const cell=(k,inner,name)=>`<button class="em-b" data-acct="em" data-k="${k}" aria-pressed="${cur===k}" aria-label="${name}">${inner}</button>`;
+  openSheet(`<div class="ac-top">${acAv(1)}${can?`<div><label class="link ac-phb">${prof.avatar?'사진 바꾸기':'사진 올리기'}<input type="file" id="acPh" accept="image/*" hidden></label>${prof.avatar?'<button class="link ac-phb" data-acct="phdel">사진 지우기</button>':''}</div>`:''}</div><h2 class="h" style="text-align:center">${esc(prof.nickname||'순례자')}님</h2><p class="note" style="text-align:center">${ROLE_KO[prof.role]||'이웃'}${prof.region?' · '+esc(prof.region):''}${prof.sigungu?' '+esc(prof.sigungu):''} · 기록 ${S.logs.length}건 보관 중</p>
+  <span class="lbl">내 그림 고르기</span><div class="em-grid">${cell('',faceHTML({nick:prof.nickname,uid:me.id},40),'별명 첫 글자')}${Object.keys(EMB).map(k=>cell(k,faceHTML({em:k},40),EMB[k][0])).join('')}</div>
+  <p class="note" style="margin-top:-4px">${cur?'지금 그림: '+EMB[cur][0]+'. ':''}고른 그림은 내 나눔 글에 함께 보여요.${can?(prof.avatar?(prof.avatar_ok?' 사진을 올려 두어서 지금은 사진이 먼저 보여요.':' 올린 사진은 확인하고 있어요. 확인이 끝나면 사진이 먼저 보여요.'):' 협력교회와 파트너는 사진도 올릴 수 있고, 확인을 거친 뒤 보여요.'):''}</p>
+  <button class="btn line" data-act="acEdit">내 정보 고치기</button><button class="btn line" data-act="acOut">로그아웃</button><button class="btn line" data-act="closeSheet">닫기</button>`)}
+async function acEmblem(k){if(!sb||!me||!prof)return;const v=k||null;if((prof.emblem||null)===v)return;const r=await sb.from('profiles').update({emblem:v}).eq('id',me.id);
+  if(r.error){toast('바꾸지 못했어요. 잠시 뒤 다시 해 주세요');return}prof.emblem=v;acctCardDraw();const y=$('#sheetIn')?$('#sheetIn').scrollTop:0;acctSheet2();if($('#sheetIn'))$('#sheetIn').scrollTop=y;toast(v?'「'+EMB[v][0]+'」 그림을 골랐어요':'별명 첫 글자로 바꿨어요');if(typeof shLoad==='function')shLoad()}
 function adminSheet(){if(!isAdmin)return;openSheet(`<h2 class="h">운영자</h2><p class="note">운영자 계정에만 보이는 단추예요.</p><button class="btn sage" data-act="admin">운영자 화면</button><button class="btn line" data-adm="review">나눔 글 확인 대기</button><button class="btn line" data-adm="avatars">계정 사진 확인 대기</button><button class="btn line" data-act="nWrite">공지 쓰기</button><button class="btn line" data-sa="vadmin">나눔 영상</button><button class="btn line" data-sa="places">나눔 장소</button><button class="btn line" data-act="closeSheet">닫기</button>`)}
-document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-acct],[data-adm]');if(!t)return;if(t.dataset.acct==='phdel')acPhotoDel(t);else if(t.dataset.acct)acctSheet2();else if(t.dataset.adm==='open')adminSheet();else if(t.dataset.adm==='avatars')adminAvatars();else if(t.dataset.adm==='avOk'||t.dataset.adm==='avNo'){t.disabled=true;sb.rpc('admin_avatar_review',{p_user:t.dataset.u,p_ok:t.dataset.adm==='avOk'}).then(r=>{if(r.error){t.disabled=false;toast('처리하지 못했어요');return}toast(t.dataset.adm==='avOk'?'공개했어요':'사진을 내렸어요');adminAvatars();if(typeof shLoad==='function')shLoad()})}else if(t.dataset.adm==='review'){closeSheet();shS().tab='review';go('action',true);renderAction()}});
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-acct],[data-adm]');if(!t)return;if(t.dataset.acct==='phdel')acPhotoDel(t);else if(t.dataset.acct==='em')acEmblem(t.dataset.k);else if(t.dataset.acct)acctSheet2();else if(t.dataset.adm==='open')adminSheet();else if(t.dataset.adm==='avatars')adminAvatars();else if(t.dataset.adm==='avOk'||t.dataset.adm==='avNo'){t.disabled=true;sb.rpc('admin_avatar_review',{p_user:t.dataset.u,p_ok:t.dataset.adm==='avOk'}).then(r=>{if(r.error){t.disabled=false;toast('처리하지 못했어요');return}toast(t.dataset.adm==='avOk'?'공개했어요':'사진을 내렸어요');adminAvatars();if(typeof shLoad==='function')shLoad()})}else if(t.dataset.adm==='review'){closeSheet();shS().tab='review';go('action',true);renderAction()}});
 
 /* 운영자: 확인을 기다리는 계정 사진 */
 async function adminAvatars(){if(!isAdmin||!sb)return;openSheet('<h2 class="h">계정 사진 확인 대기</h2><p class="note">불러오고 있어요…</p>');
@@ -2153,7 +2192,7 @@ function okLog(x){return x&&typeof x.id==='string'&&typeof x.type==='string'&&ty
 async function acctSync(){
   if(!sb||!me||syncing)return;syncing=true;const uid=me.id;
   try{
-    let r=await sb.from('profiles').select('nickname,region,sigungu,plan,member,role,news,terms_ver,pledge_at,avatar,avatar_ok').eq('id',uid).maybeSingle();if(r.error)throw r.error;prof=r.data||null;const rplan=prof?prof.plan:null;
+    let r=await sb.from('profiles').select('nickname,region,sigungu,plan,member,role,news,terms_ver,pledge_at,avatar,avatar_ok,emblem').eq('id',uid).maybeSingle();if(r.error)throw r.error;prof=r.data||null;const rplan=prof?prof.plan:null;
     /* 약관 동의가 없으면 기록을 서버에 올리지 않고 동의부터 받는다 */
     if(!prof||prof.terms_ver!==TERMS_VER){const pd=joinPending();if(pd){await joinRecord(pd.news)}else{syncing=false;joinConsent('gate');return}}
     sb.rpc('is_admin').then(x=>{isAdmin=x.data===true}).catch(()=>{});
@@ -2257,7 +2296,7 @@ function adminDraw(){
 ${list.length?list.map(f=>`<div style="border-top:1px solid var(--line);padding:10px 0"><span class="note">${kst(f.created_at)} · ${f.area==='여정'?'나의 셀라':esc(f.area)}${f.ver?' · '+esc(f.ver):''}</span><p style="margin:4px 0;white-space:pre-wrap;word-break:break-word">${esc(f.body)}</p>${f.contact?`<span class="note">연락처: ${esc(f.contact)}</span>`:''}</div>`).join(''):'<p class="note">아직 받은 의견이 없어요</p>'}</div>
 <div class="row"><button class="btn" data-act="admin">새로 고침</button><button class="btn line" data-act="member">뒤로</button></div>`)}
 function privacy(){openSheet(`<h2 class="h">개인정보 처리방침</h2>
-<div class="tier"><b>무엇을 받나요</b><p class="note">가입할 때: 이메일, 비밀번호, 별명, 지역(시·도는 필수, 시·군·구는 선택), 약관에 동의한 때와 약관 날짜, 소식 받기 여부.<br>카카오로 가입할 때: 카카오가 전해 주는 닉네임과 프로필 사진 주소, (동의한 경우) 이메일.<br>쓰는 동안: 내가 남긴 기록(실천, 신앙 노트, 읽은 장, 통독 진도와 완독 기록, 「발견」 진도 등).<br>의견 보내기: 적은 글, 고른 화면, 연락처(적은 경우), 기기 종류.<br>나눔에 올린 글과 사진, 감사 인사, 연락용 오픈채팅 주소: 서버에 보관하고, 확인을 거친 글과 거기에 남긴 감사 인사는 누구나 볼 수 있습니다. 「기도하기」를 누른 기록과 「필요해요」 글을 올린 때도 보관하며, 기도한 사람이 누구인지는 다른 사람에게 보이지 않고 수만 보입니다. 내 계정에 올린 사진도 서버에 보관하고, 운영자 확인을 거친 뒤 내가 올린 나눔 글과 함께 누구나 볼 수 있습니다. 사진을 지우거나 탈퇴하면 함께 지웁니다. 별명과 지역이 글과 함께 보이며, 오픈채팅 주소는 로그인한 회원에게만 보입니다.<br>가입하지 않으면 기록은 이 휴대폰 안에만 있고 서버로 가지 않습니다.</p></div>
+<div class="tier"><b>무엇을 받나요</b><p class="note">가입할 때: 이메일, 비밀번호, 별명, 지역(시·도는 필수, 시·군·구는 선택), 약관에 동의한 때와 약관 날짜, 소식 받기 여부.<br>카카오로 가입할 때: 카카오가 전해 주는 닉네임과 프로필 사진 주소, (동의한 경우) 이메일.<br>쓰는 동안: 내가 남긴 기록(실천, 신앙 노트, 읽은 장, 통독 진도와 완독 기록, 「발견」 진도 등).<br>의견 보내기: 적은 글, 고른 화면, 연락처(적은 경우), 기기 종류.<br>나눔에 올린 글과 사진, 감사 인사, 연락용 오픈채팅 주소: 서버에 보관하고, 확인을 거친 글과 거기에 남긴 감사 인사는 누구나 볼 수 있습니다. 「기도하기」를 누른 기록과 「필요해요」 글을 올린 때도 보관하며, 기도한 사람이 누구인지는 다른 사람에게 보이지 않고 수만 보입니다. 내 계정에서 고른 그림은 내가 올린 나눔 글과 함께 누구나 볼 수 있습니다. 협력교회·단체와 파트너가 올린 계정 사진은 서버에 보관하고, 운영자 확인을 거친 뒤 나눔 글과 함께 보입니다. 사진을 지우거나 탈퇴하면 함께 지웁니다. 별명과 지역이 글과 함께 보이며, 오픈채팅 주소는 로그인한 회원에게만 보입니다.<br>가입하지 않으면 기록은 이 휴대폰 안에만 있고 서버로 가지 않습니다.</p></div>
 <div class="tier"><b>왜 받나요</b><p class="note">로그인하고, 기록을 보관해 다른 기기에서도 기록을 이어 보도록 하기 위해서입니다. 지역은 나눔에서 가까운 이웃을 잇는 데 쓰고, 소식은 받겠다고 하신 분께만 이메일로 보냅니다. 신앙에 관한 기록은 민감한 정보여서 가입할 때 따로 동의를 받습니다. 개인의 기록은 광고에 쓰지 않고, 팔지 않으며, 교회·단체·기업을 포함한 어느 곳에도 넘기지 않습니다. 서비스 개선에는 개인을 알 수 없는 합계(가입자 수, 기록 종류별 건수 등)만 봅니다.</p></div>
 <div class="tier"><b>어디에, 언제까지 두나요</b><p class="note">보관은 미국 회사 Supabase, Inc.의 데이터베이스 서비스에 맡기며, 서버는 서울 지역에 있습니다. 비밀번호는 암호화되어 운영자도 볼 수 없습니다. 앱에서는 본인만 자기 기록을 읽을 수 있고, 다른 회원이나 운영자 화면에서는 기록 내용이 보이지 않습니다. 운영자는 기록 내용을 열람하지 않으며, 장애 해결이나 본인의 요청처럼 꼭 필요한 경우에만 최소한으로 접근합니다. 탈퇴하면 계정과 서버의 기록, 나눔에 올린 글과 사진을 바로 지웁니다. 의견으로 보내신 글은 서비스 개선에 쓰고, 지워 달라고 하시면 지웁니다.</p></div>
 <div class="tier"><b>바깥 서비스와 닿는 때</b><p class="note">아래 경우에는 접속 정보(IP 주소, 기기와 브라우저 종류)가 해당 회사에 전달됩니다. 내 기록 내용은 전달되지 않습니다.<br>앱을 열어 공지와 나눔 영상 목록을 받아 올 때: Supabase. 가입하지 않아도 해당됩니다.<br>카카오로 로그인할 때: 카카오(주식회사 카카오)의 로그인 화면을 거칩니다.<br>나눔 영상의 미리보기 그림을 보거나 영상을 재생할 때, 찬양 제목을 눌러 유튜브로 넘어갈 때: 유튜브(Google).<br>성경 본문 글꼴을 받아 올 때: Google Fonts(Google).<br>앱 화면을 내려받을 때: 앱 파일을 올려 둔 GitHub Pages(미국 GitHub, Inc.).<br>개역개정·새번역을 누를 때: 대한성서공회 사이트로 이동합니다.<br>셀라 알림을 켰을 때: 알림을 보낼 주소(브라우저가 만든 주소)와 정한 시간, 시간대를 서버(Supabase)에 보관하고, 알림은 쓰시는 브라우저 회사(Google, Apple 등)의 알림 서비스를 거쳐 전달됩니다. 알림을 끄면 지웁니다.</p></div>
