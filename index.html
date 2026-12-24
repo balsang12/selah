@@ -214,6 +214,11 @@ a.chip{text-decoration:none;color:inherit}a.chip.on{background:var(--terra);bord
 .showo .orig{display:block}
 .en{display:none;color:var(--mute);font-size:14.5px;line-height:1.6;padding:0 8px 4px;font-family:"Noto Serif",Georgia,serif}
 .showe .en{display:block}
+.ez{display:none;margin:2px 8px 6px;padding:6px 10px;border-left:3px solid var(--line,#d9cdb8);background:rgba(160,120,70,.08);border-radius:0 8px 8px 0;font-size:15px;line-height:1.65}
+.ez:empty{display:none!important}
+.showz .ez{display:block}
+.onlyz .ez{display:none!important}
+.ezg{display:none;margin:12px 8px}.showz .ezg{display:block}.ezg summary{cursor:pointer;font-weight:700;font-size:13.5px}.ezg p{margin:8px 0 0;font-size:14px;line-height:1.6}
 .stk{gap:6px;margin-top:2px}.stk .chip{font-size:12px;padding:5px 10px;min-height:0}
 .enpick{display:none;align-items:center}.showe .enpick{display:flex}
 .cm{display:none;flex-direction:column;gap:8px;background:var(--sub);border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.65}.showc .cm{display:flex}.cm ul{margin:0;padding-left:18px}.cm .ko{border-top:1px solid var(--line);padding-top:8px}.cm .link{align-self:flex-start}
@@ -537,7 +542,7 @@ header.top:has(~ #main #v-action.on){display:none}
 </div>
 <div class="ov" id="reader">
   <div class="bar"><button class="ghost" data-act="closeReader" aria-label="돌아가기">← 뒤로</button><b id="rTitle" data-act="books" role="button" tabindex="0" title="다른 책과 장 고르기"></b><button id="rVer" data-act="verPick" aria-label="한글 번역본 고르기">개역한글 ▾</button>
-    <span class="row" style="margin-left:auto;gap:9px;flex-wrap:nowrap"><label class="sw" for="enT"><input type="checkbox" id="enT">영어</label><label class="sw" for="origT"><input type="checkbox" id="origT">원어</label><label class="sw" for="commT"><input type="checkbox" id="commT">주석</label></span></div>
+    <span class="row" style="margin-left:auto;gap:9px;flex-wrap:nowrap"><label class="sw" for="easyT"><input type="checkbox" id="easyT">쉬운 말</label><label class="sw" for="enT"><input type="checkbox" id="enT">영어</label><label class="sw" for="origT"><input type="checkbox" id="origT">원어</label><label class="sw" for="commT"><input type="checkbox" id="commT">주석</label></span></div>
   <div class="body" id="rBody"></div>
 </div>
 <div class="sheet" id="sheet"><div class="in" id="sheetIn" role="dialog" aria-modal="true"></div></div>
@@ -995,6 +1000,18 @@ async function fillOrig(my){
     el.innerHTML=v.split(' ').map(t=>{const k=t.lastIndexOf('|'),w=t.slice(0,k),n=t.slice(k+1),p=P==='H'?hgHebrew(w,n):hgGreek(w),in2=`<span class="oo">${esc(w)}</span><span class="op" lang="ko">${esc(p)||'&nbsp;'}</span><span class="og" lang="${/[가-힣]/.test(g[n]||'')?'ko':'en'}">${esc(g[n]||'')||'&nbsp;'}</span>`;
       return n?`<button class="ow2" data-act="word" data-s="${P}${esc(n)}">${in2}</button>`:`<span class="ow2">${in2}</span>`}).join(' ')});
 }
+const EZ={};let EZG=null;
+async function fillEasy(my){
+  const body=$('#rBody'),only=koVer()==='easy',on=$('#easyT').checked||only;body.classList.toggle('showz',on);body.classList.toggle('onlyz',only);try{localStorage.setItem('selah.easy',$('#easyT').checked?'1':'0')}catch(e){}
+  if(!on)return;const b=R.b,c=R.c;
+  try{if(!EZ[b])EZ[b]=await getJSON('easy/'+String(b+1).padStart(2,'0')+'.json')}catch(e){if(my===rq)toast('쉬운 말 풀이를 불러오지 못했어요');return}
+  if(my!==rq)return;const ch=EZ[b][c-1]||[];
+  body.querySelectorAll('.ez').forEach(el=>{if(!el.textContent)el.textContent=ch[+el.dataset.n-1]||''});
+  const g=body.querySelector('#ezg');if(!g||g.dataset.done)return;g.dataset.done='1';
+  try{if(!EZG)EZG=await getJSON('easy/gloss.json')}catch(e){return}
+  if(my!==rq)return;const t=ch.join('\n'),hit=EZG.filter(x=>{try{return new RegExp(x[1]).test(t)}catch(e){return false}});
+  if(!hit.length)return;g.hidden=false;g.innerHTML=`<summary>이 장의 낱말 풀이 (${hit.length})</summary>`+hit.map(x=>`<p><b>${esc(x[0])}</b>: ${esc(x[2])}</p>`).join('');
+}
 const ENPATH={bsb:'bsb/',web:'web/',asv:'asv/',kjv:'en/'};
 function enVer(){let v='bsb';try{v=localStorage.getItem('selah.en')||'bsb'}catch(e){}return ENPATH[v]?v:'bsb'}
 async function fillEn(my){
@@ -1007,7 +1024,7 @@ async function fillEn(my){
 }
 function parseRef(ref){const m=ref.match(/^(\S+) (\d+):(\d+)(?:-(\d+))?/);return [KO.indexOf(m[1]),+m[2],+m[3],+(m[4]||m[3])]}
 /* 번역본 목록. open:false 인 것은 아직 본문이 없다. 허락을 받으면 path 를 넣고 open:true 로 바꾼다. member:true 는 회원에게만 연다. */
-const KOVERS=[{id:'krv',name:'개역한글',path:'bible/',open:true,note:'보호 기간이 끝난 번역본이에요.'},{id:'nkrv',name:'개역개정',path:null,open:false,member:true,bsk:'NKRV',note:'대한성서공회 성경플랫폼에서 지금 보는 장을 바로 열어 드려요.'},{id:'rnksv',name:'새번역',path:null,open:false,member:true,bsk:'RNKSV',note:'읽기 쉬운 현대어 번역이에요. 대한성서공회 성경플랫폼에서 지금 보는 장을 바로 열어 드려요.'}];
+const KOVERS=[{id:'krv',name:'개역한글',path:'bible/',open:true,note:'보호 기간이 끝난 번역본이에요.'},{id:'easy',name:'쉬운 말 풀이',path:'easy/',open:true,note:'셀라가 개역한글을 쉬운 말로 푼 글이에요. 개역한글과 나란히 보려면 개역한글로 두고 「쉬운 말」을 켜세요.'},{id:'nkrv',name:'개역개정',path:null,open:false,member:true,bsk:'NKRV',note:'대한성서공회 성경플랫폼에서 지금 보는 장을 바로 열어 드려요.'},{id:'rnksv',name:'새번역',path:null,open:false,member:true,bsk:'RNKSV',note:'읽기 쉬운 현대어 번역이에요. 대한성서공회 성경플랫폼에서 지금 보는 장을 바로 열어 드려요.'}];
 const BSKB='GEN EXO LEV NUM DEU JOS JDG RUT 1SA 2SA 1KI 2KI 1CH 2CH EZR NEH EST JOB PSA PRO ECC SNG ISA JER LAM EZK DAN HOS JOL AMO OBA JON MIC NAM HAB ZEP HAG ZEC MAL MAT MRK LUK JHN ACT ROM 1CO 2CO GAL EPH PHP COL 1TH 2TH 1TI 2TI TIT PHM HEB JAS 1PE 2PE 1JN 2JN 3JN JUD REV'.split(' ');
 const bskUrl=(ver,b,c)=>`https://bible.bskorea.or.kr/bible/${ver}/${BSKB[b]}.${c}`;
 const isMember=()=>!!(typeof prof!=='undefined'&&prof&&prof.member);
@@ -1023,7 +1040,7 @@ function openReader(vid){const r=parseRef(vref(vid));openChapter(r[0],r[1],r[2],
 async function openChapter(b,c,hs,he,vid){
   const my=++rq,body=$('#rBody');
   $('#rTitle').textContent=chName(b,c);{const rv=$('#rVer');if(rv)rv.textContent=verName()+' ▾'}$('#reader').classList.add('on');
-  body.classList.toggle('showo',$('#origT').checked);body.classList.toggle('showe',$('#enT').checked);
+  body.classList.toggle('showo',$('#origT').checked);body.classList.toggle('showe',$('#enT').checked);body.classList.toggle('showz',$('#easyT').checked);
   body.innerHTML='<p class="note">말씀을 불러오고 있어요…</p>';
   let vs;
   try{vs=(await loadBook(b))[c-1]}catch(e){
@@ -1036,10 +1053,10 @@ async function openChapter(b,c,hs,he,vid){
   const nav=`<div class="row" style="justify-content:space-between">${nb(pv,1)}${nb(nx,0)}</div>`;
   body.innerHTML=nav+`<div class="row enpick"><span class="lbl">영어 번역</span><button class="chip" data-act="enVer" data-v="bsb" aria-pressed="false">현대 영어 BSB</button><button class="chip" data-act="enVer" data-v="web" aria-pressed="false">현대 영어 WEB</button><button class="chip" data-act="enVer" data-v="asv" aria-pressed="false">옛 영어 ASV</button><button class="chip" data-act="enVer" data-v="kjv" aria-pressed="false">옛 영어 KJV</button></div>`+vs.map((ko,i)=>{const n=i+1,x=om[n];let t=esc(ko);
     if(x)x[3].forEach(([w,sid])=>{t=t.replace(esc(w),`<button class="w" data-act="word" data-s="${sid}">${esc(w)}</button>`)});
-    return `<div data-v="${n}"><p class="vv${hs&&n>=hs&&n<=he?' hl':''}"><sup>${n}</sup>${t}</p><p class="en" lang="en" data-n="${n}"></p><p class="orig" lang="${b<39?'he':'el'}" data-n="${n}"></p></div>`}).join('')
-    +`<p class="note">영어를 켜면 절마다 영어 본문이 함께 나오고, 현대 영어(BSB, WEB)와 옛 영어(ASV, KJV) 가운데 고를 수 있어요. 원어를 켜면 ${b<39?'히브리어':'헬라어'} 낱말마다 한글 발음과 짧은 뜻이 붙고, 낱말을 누르면 한국어 뜻과 스트롱 사전이 열려요. 한글 발음은 규칙으로 옮긴 근사값입니다. 주석을 켜면 단락마다 매튜 헨리 간추린 주석이 나옵니다. <button class="link" data-act="sources">자료 출처</button></p>`+`<button class="btn sage" data-act="readDone" data-b="${b}" data-c="${c}" ${readToday(b,c)?'disabled':''}>${readToday(b,c)?'오늘 읽었어요 · 기록됨':`${chName(b,c)}을 읽었어요`}</button>`+nav;
+    return `<div data-v="${n}"><p class="vv${hs&&n>=hs&&n<=he?' hl':''}"><sup>${n}</sup>${t}</p><p class="ez" data-n="${n}"></p><p class="en" lang="en" data-n="${n}"></p><p class="orig" lang="${b<39?'he':'el'}" data-n="${n}"></p></div>`}).join('')
+    +`<details class="ezg" id="ezg" hidden></details><p class="note">쉬운 말을 켜면 절마다 개역한글을 쉬운 말로 푼 글이 함께 나와요. 셀라가 쓴 풀이예요. 영어를 켜면 절마다 영어 본문이 함께 나오고, 현대 영어(BSB, WEB)와 옛 영어(ASV, KJV) 가운데 고를 수 있어요. 원어를 켜면 ${b<39?'히브리어':'헬라어'} 낱말마다 한글 발음과 짧은 뜻이 붙고, 낱말을 누르면 한국어 뜻과 스트롱 사전이 열려요. 한글 발음은 규칙으로 옮긴 근사값입니다. 주석을 켜면 단락마다 매튜 헨리 간추린 주석이 나옵니다. <button class="link" data-act="sources">자료 출처</button></p>`+`<button class="btn sage" data-act="readDone" data-b="${b}" data-c="${c}" ${readToday(b,c)?'disabled':''}>${readToday(b,c)?'오늘 읽었어요 · 기록됨':`${chName(b,c)}을 읽었어요`}</button>`+nav;
   R.b=b;R.c=c;try{localStorage.setItem('selah.last',JSON.stringify({b,c}))}catch(e){}
-  await fillEn(my);if(my!==rq)return;await fillOrig(my);if(my!==rq)return;await fillComm(my);if(my!==rq)return;
+  await fillEasy(my);if(my!==rq)return;await fillEn(my);if(my!==rq)return;await fillOrig(my);if(my!==rq)return;await fillComm(my);if(my!==rq)return;
   const h=body.querySelector('.hl');if(h)h.scrollIntoView({block:'center'});else body.scrollTop=0;
 }
 const CC={},KOC={};
@@ -2218,6 +2235,7 @@ $('#q').addEventListener('keydown',e=>{if(e.key==='Enter'){clearTimeout(qt);sear
 document.addEventListener('input',e=>{if(e.target.id==='praiseQ'){const a=$('#praiseA');if(a)a.href=yt((e.target.value.trim()||'')+' 찬양')}});
 $('#commT').addEventListener('change',()=>fillComm(rq));
 $('#enT').addEventListener('change',()=>fillEn(rq));
+$('#easyT').addEventListener('change',()=>fillEasy(rq));try{$('#easyT').checked=localStorage.getItem('selah.easy')==='1'}catch(e){}
 $('#origT').addEventListener('change',e=>{$('#rBody').classList.toggle('showo',e.target.checked);fillOrig(rq)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#sheet').classList.contains('on'))closeSheet();else $('#reader').classList.remove('on')}});
 window.addEventListener('hashchange',()=>go(location.hash.slice(1)));

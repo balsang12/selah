@@ -16,5 +16,6 @@
 | 원어 사전 | Strong's Hebrew and Greek Dictionaries (openscriptures/strongs) | 퍼블릭 도메인 |
 | 주석 | Matthew Henry's Concise Commentary | 퍼블릭 도메인 |
 | 「발견」 성경공부, 그림, 한국어 낱말 뜻 | 셀라 | 셀라 |
+| 쉬운 말 풀이 (66권), 낱말 풀이 | 셀라 (개역한글을 바탕으로 씀) | 셀라 |
 
 성경과 사전 본문은 scrollmapper/bible_databases, openscriptures, byztxt, lyteword/mhenry-concise 공개 저장소의 자료를 가공했습니다.
