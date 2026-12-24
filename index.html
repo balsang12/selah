@@ -535,6 +535,14 @@ header.top:has(~ #main #v-action.on){display:none}
 
 .pill.pr{background:#EEE8F3;color:#6B5A86;font-weight:700}
 .sh-pr{margin:0;font-size:13.5px;font-weight:600;color:#6B5A86}
+
+.al-rows{display:flex;flex-direction:column;gap:8px}
+.al-row{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.al-row input{width:22px;height:22px;flex:none;accent-color:var(--sage)}
+.al-row span{flex:1;min-width:0;display:flex;flex-direction:column}.al-row b{font-size:15.5px}.al-row small{font-size:12.5px;color:var(--mute)}
+.al-row select{flex:none;font:inherit;font-size:15px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.al-link{display:flex;align-items:center;justify-content:center;gap:5px;border:0;background:none;font:inherit;font-size:12.5px;font-weight:600;color:var(--sage);padding:6px 0 0;white-space:nowrap;width:0;min-width:100%}
+.al-link svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 </style>
 <div class="ov" id="study">
   <div class="bar"><button class="ghost" data-act="studyBack">← 돌아가기</button><b id="sTitle" style="cursor:default"></b></div>
@@ -1926,6 +1934,48 @@ function praiseMore(){if(S.emo==null){praise();return}const e=EMO[S.emo],heard=n
   <a class="btn line" style="text-align:center;text-decoration:none" href="${esc(yt(S.tag?S.tag+' 찬양 모음':e[0]+' 듣는 찬양 모음'))}" target="_blank" rel="noopener">유튜브에서 「${esc(S.tag||e[0])}」 찬양 더 찾기 ↗</a>
   <button class="btn line" data-pm="all">전체 찬양 목록 보기</button><button class="btn line" data-act="closeSheet">닫기</button>`)}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#praiseBox [data-act=praise]');if(t){e.stopPropagation();e.preventDefault();praiseMore();return}const a=e.target.closest&&e.target.closest('[data-pm]');if(!a)return;if(a.dataset.pm==='next'){pmOff+=8;praiseMore();const sh=$('#sheetIn');if(sh)sh.scrollTop=0}else praise()},true);
+/* ---------- 셀라 알림: 아침·밤 정한 시간에 서버가 알림을 보낸다 ---------- */
+const PUSH_KEY='BLqWFqhpzw10-ovqHJh4lueP6yMdqMjXVtYtsP21CoRVoRoNIm8Mq76bRLLJXRZ1V9r0o6saOimYP3MRfpR9oT8',AL_DEF={on:false,mOn:true,m:'06:30',nOn:true,n:'22:00'};
+function alGet(){try{return Object.assign({},AL_DEF,JSON.parse(localStorage.getItem('selah.alarm')||'{}'))}catch(e){return Object.assign({},AL_DEF)}}
+function alSet(v){try{localStorage.setItem('selah.alarm',JSON.stringify(v))}catch(e){}}
+function alCan(){return 'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window}
+function alFmt(t){const h=+t.slice(0,2),m=t.slice(3);return (h<12?'오전 ':'오후 ')+(h%12||12)+':'+m}
+function alLabel(){const a=alGet();if(!a.on)return '꺼짐';return [a.mOn?alFmt(a.m):'',a.nOn?alFmt(a.n):''].filter(Boolean).join(' · ')}
+function alOpts(from,to,sel){let o='';for(let x=from;x<=to;x+=30){const t=String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0');o+=`<option value="${t}"${t===sel?' selected':''}>${alFmt(t)}</option>`}return o}
+function alSheet(){const a=alGet(),can=alCan(),den=can&&Notification.permission==='denied';let warn='';
+  if(!can)warn=IN_KAKAO?'카카오톡 안에서는 알림을 켤 수 없어요. 크롬이나 사파리에서 myselah.kr을 열어 주세요.':IS_IOS&&!STANDALONE?'아이폰은 홈 화면에 추가한 뒤에 알림을 켤 수 있어요. 홈 화면에서 셀라를 열고 다시 들어와 주세요.':'이 브라우저에서는 알림을 켤 수 없어요. 크롬이나 사파리에서 열어 주세요.';
+  else if(den)warn='이 기기에서 셀라의 알림이 막혀 있어요. 휴대폰 설정의 알림에서 셀라(또는 브라우저)를 허용한 뒤 다시 눌러 주세요.';
+  openSheet(`<h2 class="h">셀라 알림</h2><p class="note">정한 시간에 「잠시만 셀라하세요」 하고 알려 드려요. 소리로 깨우는 자명종이 아니라 조용히 뜨는 알림이고, 5분쯤 늦게 올 수 있어요.</p>
+  ${warn?`<div class="box"><p class="note" style="margin:0;color:var(--ink)">${warn}</p></div>`:''}
+  <div class="al-rows"><label class="al-row"><input type="checkbox" id="alMOn" ${a.mOn?'checked':''}><span><b>아침</b><small>하루를 시작하기 전</small></span><select id="alM" aria-label="아침 알림 시간">${alOpts(240,600,a.m)}</select></label>
+  <label class="al-row"><input type="checkbox" id="alNOn" ${a.nOn?'checked':''}><span><b>밤</b><small>하루를 내려놓기 전</small></span><select id="alN" aria-label="밤 알림 시간">${alOpts(1140,1410,a.n)}</select></label></div>
+  ${a.on?`<button class="btn" data-al="on" ${can&&!den?'':'disabled'}>바꾼 시간 저장하기</button><button class="btn sage" data-al="test">시험 알림 보내기</button><button class="btn line" data-al="off">알림 끄기</button>`:`<button class="btn" data-al="on" ${can&&!den?'':'disabled'}>알림 켜기</button>`}
+  ${!can&&IS_IOS&&!STANDALONE&&!IN_KAKAO?'<button class="btn line" data-act="a2hs">홈 화면에 추가하는 법</button>':''}<button class="btn line" data-act="closeSheet">닫기</button>`)}
+function alB64(s){const p='='.repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))}
+async function alReg(){return await Promise.race([navigator.serviceWorker.ready,new Promise((_,no)=>setTimeout(()=>no(new Error('sw')),8000))])}
+async function alRpc(fn,args){if(sb){const r=await sb.rpc(fn,args);if(r.error)throw r.error;return}
+  const r=await fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:FB_KEY,Authorization:'Bearer '+FB_KEY,'Content-Type':'application/json'},body:JSON.stringify(args)});if(!r.ok)throw new Error('rpc')}
+async function alSub(){const reg=await alReg(),opt={userVisibleOnly:true,applicationServerKey:alB64(PUSH_KEY)};let s=await reg.pushManager.getSubscription();
+  if(!s){try{s=await reg.pushManager.subscribe(opt)}catch(e){const o=await reg.pushManager.getSubscription();if(o)await o.unsubscribe();s=await reg.pushManager.subscribe(opt)}}return s}
+async function alOn(btn){const mOn=$('#alMOn').checked,nOn=$('#alNOn').checked,m=$('#alM').value,n=$('#alN').value;
+  if(!mOn&&!nOn){toast('아침과 밤 가운데 하나는 골라 주세요');return}
+  btn.disabled=true;try{const p=await Notification.requestPermission();if(p!=='granted'){btn.disabled=false;toast('알림을 허용해야 켤 수 있어요');if(p==='denied')alSheet();return}
+    const s=await alSub(),j=s.toJSON();let tz='Asia/Seoul';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||tz}catch(e){}
+    await alRpc('push_save',{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_morning:mOn?m:'',p_night:nOn?n:'',p_tz:tz});
+    alSet({on:true,mOn,m,nOn,n});alSheet();alDraw();toast('알림을 켰어요. '+alLabel())}
+  catch(e){btn.disabled=false;toast(e&&e.message==='sw'?'앱을 한 번 닫았다 연 뒤 다시 눌러 주세요':'알림을 켜지 못했어요. 잠시 뒤 다시 해 주세요')}}
+async function alOff(btn){btn.disabled=true;try{const reg=await alReg(),s=await reg.pushManager.getSubscription();if(s){await alRpc('push_remove',{p_endpoint:s.endpoint});await s.unsubscribe()}}catch(e){}
+  const a=alGet();a.on=false;alSet(a);alSheet();alDraw();toast('알림을 껐어요')}
+async function alTest(btn){btn.disabled=true;try{const reg=await alReg(),s=await reg.pushManager.getSubscription();if(!s){toast('알림을 다시 켜 주세요');const a=alGet();a.on=false;alSet(a);alSheet();alDraw();return}
+    const r=await fetch(SB_URL+'/functions/v1/push-tick',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({test:s.endpoint})});
+    if(r.status===429){toast('조금 전에 보냈어요. 1분 뒤에 다시 눌러 주세요')}else{const j=await r.json().catch(()=>({}));toast(j.ok?'시험 알림을 보냈어요. 곧 도착해요':j.gone?'알림 등록이 풀려 있어요. 「바꾼 시간 저장하기」를 눌러 주세요':'보내지 못했어요. 잠시 뒤 다시 해 주세요')}}
+  catch(e){toast('보내지 못했어요. 연결을 확인해 주세요')}setTimeout(()=>{btn.disabled=false},3000)}
+/* 찬양 탭 멈추기 단추 아래의 작은 알림 줄 */
+function alDraw(){const w=$('#v-rest .pwrap');if(!w)return;let b=$('#alLink');if(!b){w.insertAdjacentHTML('beforeend','<button class="al-link" id="alLink" data-al="open"></button>');b=$('#alLink')}const a=alGet();
+  b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.500 2H4.500z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>'+(a.on?'알림 켜짐':'알림 받기');b.setAttribute('aria-label',a.on?'셀라 알림 '+alLabel():'셀라 알림 받기');
+  const mm=$('#myMore [data-al] span');if(mm)mm.textContent=alLabel()}
+alDraw();window.addEventListener('load',alDraw);
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-al]');if(!b)return;const k=b.dataset.al;if(k==='open')alSheet();else if(k==='on')alOn(b);else if(k==='off')alOff(b);else if(k==='test')alTest(b)});
 /* ---------- 나의 셀라: 맨 위 계정 줄 ---------- */
 function acctCardHTML(){
   if(typeof sb==='undefined'||!sb)return '';
@@ -1939,7 +1989,7 @@ function acctCardDraw(){let box=document.getElementById('acctBox');const v=docum
   const h=acctCardHTML();if(box.dataset.h!==h){box.innerHTML=h;box.dataset.h=h;box.style.display=h?'':'none'}}
 {const rn2=renderNote;renderNote=function(){rn2.apply(this,arguments);try{acctCardDraw()}catch(e){}}}
 function myMoreHTML(){const n=(typeof nNew==='function')?nNew():0,has=(typeof NOTICES!=='undefined')&&NOTICES.length;
-  return `<p class="lbl" style="margin:0 0 2px">더 보기</p><div class="sh-menu">${has?`<button data-act="notices">공지${n?`<span class="newtag">새 글 ${n}</span>`:''}</button>`:''}<button data-act="feedback">의견 보내기</button><button data-act="member">앱 안내 · 기록 내보내기</button>${STANDALONE?'':'<button data-act="a2hs">홈 화면에 추가하는 법</button>'}<button data-ja="terms">이용약관</button><button data-act="privacy">개인정보 처리방침</button><button data-sp="1">시작 화면 보기<span>${spOff()?'꺼짐':'켜짐'}</span></button></div>`}
+  return `<p class="lbl" style="margin:0 0 2px">더 보기</p><div class="sh-menu">${has?`<button data-act="notices">공지${n?`<span class="newtag">새 글 ${n}</span>`:''}</button>`:''}<button data-al="open">셀라 알림<span>${alLabel()}</span></button><button data-act="feedback">의견 보내기</button><button data-act="member">앱 안내 · 기록 내보내기</button>${STANDALONE?'':'<button data-act="a2hs">홈 화면에 추가하는 법</button>'}<button data-ja="terms">이용약관</button><button data-act="privacy">개인정보 처리방침</button><button data-sp="1">시작 화면 보기<span>${spOff()?'꺼짐':'켜짐'}</span></button></div>`}
 function myMoreDraw(){const v=document.getElementById('v-note');if(!v||!v.querySelector('.tree'))return;let box=document.getElementById('myMore');
   if(!box){v.insertAdjacentHTML('beforeend','<div id="myMore" class="my-more"></div>');box=document.getElementById('myMore')}
   const h=myMoreHTML();if(box.dataset.h!==h){box.innerHTML=h;box.dataset.h=h}
@@ -2110,7 +2160,7 @@ function privacy(){openSheet(`<h2 class="h">개인정보 처리방침</h2>
 <div class="tier"><b>무엇을 받나요</b><p class="note">가입할 때: 이메일, 비밀번호, 별명, 지역(시·도는 필수, 시·군·구는 선택), 약관에 동의한 때와 약관 날짜, 소식 받기 여부.<br>카카오로 가입할 때: 카카오가 전해 주는 닉네임과 프로필 사진 주소, (동의한 경우) 이메일.<br>쓰는 동안: 내가 남긴 기록(실천, 신앙 노트, 읽은 장, 통독 진도와 완독 기록, 「발견」 진도 등).<br>의견 보내기: 적은 글, 고른 화면, 연락처(적은 경우), 기기 종류.<br>나눔에 올린 글과 사진, 감사 인사, 연락용 오픈채팅 주소: 서버에 보관하고, 확인을 거친 글과 거기에 남긴 감사 인사는 누구나 볼 수 있습니다. 「기도하기」를 누른 기록과 「필요해요」 글을 올린 때도 보관하며, 기도한 사람이 누구인지는 다른 사람에게 보이지 않고 수만 보입니다. 별명과 지역이 글과 함께 보이며, 오픈채팅 주소는 로그인한 회원에게만 보입니다.<br>가입하지 않으면 기록은 이 휴대폰 안에만 있고 서버로 가지 않습니다.</p></div>
 <div class="tier"><b>왜 받나요</b><p class="note">로그인하고, 기록을 보관해 다른 기기에서도 기록을 이어 보도록 하기 위해서입니다. 지역은 나눔에서 가까운 이웃을 잇는 데 쓰고, 소식은 받겠다고 하신 분께만 이메일로 보냅니다. 신앙에 관한 기록은 민감한 정보여서 가입할 때 따로 동의를 받습니다. 개인의 기록은 광고에 쓰지 않고, 팔지 않으며, 교회·단체·기업을 포함한 어느 곳에도 넘기지 않습니다. 서비스 개선에는 개인을 알 수 없는 합계(가입자 수, 기록 종류별 건수 등)만 봅니다.</p></div>
 <div class="tier"><b>어디에, 언제까지 두나요</b><p class="note">보관은 미국 회사 Supabase, Inc.의 데이터베이스 서비스에 맡기며, 서버는 서울 지역에 있습니다. 비밀번호는 암호화되어 운영자도 볼 수 없습니다. 앱에서는 본인만 자기 기록을 읽을 수 있고, 다른 회원이나 운영자 화면에서는 기록 내용이 보이지 않습니다. 운영자는 기록 내용을 열람하지 않으며, 장애 해결이나 본인의 요청처럼 꼭 필요한 경우에만 최소한으로 접근합니다. 탈퇴하면 계정과 서버의 기록, 나눔에 올린 글과 사진을 바로 지웁니다. 의견으로 보내신 글은 서비스 개선에 쓰고, 지워 달라고 하시면 지웁니다.</p></div>
-<div class="tier"><b>바깥 서비스와 닿는 때</b><p class="note">아래 경우에는 접속 정보(IP 주소, 기기와 브라우저 종류)가 해당 회사에 전달됩니다. 내 기록 내용은 전달되지 않습니다.<br>앱을 열어 공지와 나눔 영상 목록을 받아 올 때: Supabase. 가입하지 않아도 해당됩니다.<br>카카오로 로그인할 때: 카카오(주식회사 카카오)의 로그인 화면을 거칩니다.<br>나눔 영상의 미리보기 그림을 보거나 영상을 재생할 때, 찬양 제목을 눌러 유튜브로 넘어갈 때: 유튜브(Google).<br>성경 본문 글꼴을 받아 올 때: Google Fonts(Google).<br>앱 화면을 내려받을 때: 앱 파일을 올려 둔 GitHub Pages(미국 GitHub, Inc.).<br>개역개정·새번역을 누를 때: 대한성서공회 사이트로 이동합니다.</p></div>
+<div class="tier"><b>바깥 서비스와 닿는 때</b><p class="note">아래 경우에는 접속 정보(IP 주소, 기기와 브라우저 종류)가 해당 회사에 전달됩니다. 내 기록 내용은 전달되지 않습니다.<br>앱을 열어 공지와 나눔 영상 목록을 받아 올 때: Supabase. 가입하지 않아도 해당됩니다.<br>카카오로 로그인할 때: 카카오(주식회사 카카오)의 로그인 화면을 거칩니다.<br>나눔 영상의 미리보기 그림을 보거나 영상을 재생할 때, 찬양 제목을 눌러 유튜브로 넘어갈 때: 유튜브(Google).<br>성경 본문 글꼴을 받아 올 때: Google Fonts(Google).<br>앱 화면을 내려받을 때: 앱 파일을 올려 둔 GitHub Pages(미국 GitHub, Inc.).<br>개역개정·새번역을 누를 때: 대한성서공회 사이트로 이동합니다.<br>셀라 알림을 켰을 때: 알림을 보낼 주소(브라우저가 만든 주소)와 정한 시간, 시간대를 서버(Supabase)에 보관하고, 알림은 쓰시는 브라우저 회사(Google, Apple 등)의 알림 서비스를 거쳐 전달됩니다. 알림을 끄면 지웁니다.</p></div>
 <div class="tier"><b>이 기기에 저장하는 것</b><p class="note">기록, 설정(시작 화면 보기 등), 가려 둔 글쓴이 목록, 로그인 상태를 이 기기의 브라우저 저장 공간에 둡니다. 브라우저 데이터를 지우면 가입하지 않은 기록은 사라집니다. 광고나 추적을 위한 쿠키는 쓰지 않습니다.</p></div>
 <div class="tier"><b>내 권리</b><p class="note">나의 셀라 → 내 정보에서 별명과 지역을 고치거나 탈퇴할 수 있습니다. 만 14세 미만은 가입할 수 없습니다. 문의는 나의 셀라 → 더 보기 → 의견 보내기로 해 주세요.</p></div>
 <div class="tier"><b>방침이 바뀌면</b><p class="note">바뀌는 내용과 시행일을 앱의 공지로 알립니다.</p></div>
