@@ -559,6 +559,14 @@ header.top:has(~ #main #v-action.on){display:none}
 
 .ac-go{flex:none;border:0;background:none;font:inherit;font-size:13.5px;font-weight:700;color:var(--mute);padding:8px 2px 8px 10px;white-space:nowrap}
 .my-i.mi-admin{background:#E9EEF4;color:#4A6282}
+
+.ac-avb{flex:none;border:0;background:none;padding:0;line-height:0}
+.ac-av{display:block;width:46px;height:46px;border-radius:50%;object-fit:cover;background:var(--sub)}
+.ac-av.none{display:flex;align-items:center;justify-content:center;color:var(--mute)}
+.ac-av.none svg{width:60%;height:60%;fill:none;stroke:currentColor;stroke-width:1.600;stroke-linecap:round}
+.ac-av.big{width:96px;height:96px}
+.ac-top{display:flex;flex-direction:column;align-items:center;gap:6px}.ac-top .ac-phb{font-size:13.5px;padding:2px 6px;cursor:pointer}
+.ac-top>div{display:flex;gap:10px}
 </style>
 <div class="ov" id="study">
   <div class="bar"><button class="ghost" data-act="studyBack">← 돌아가기</button><b id="sTitle" style="cursor:default"></b></div>
@@ -1997,7 +2005,7 @@ function acctCardHTML(){
   if(typeof sb==='undefined'||!sb)return '';
   if(me){const ok=prof&&prof.terms_ver===TERMS_VER,done=ok&&prof.region&&prof.pledge_at;
     if(!ok)return `<div class="ac-row"><div class="ac-who"><b>가입 동의가 남았어요</b><span>동의하시면 기록을 서버에 보관해요.</span></div><button class="btn" data-ja="gate">이어서 하기</button><button class="btn line" data-act="acOut">로그아웃</button></div>`;
-    return `<div class="ac-row"><div class="ac-who"><b>${esc(prof.nickname||'순례자')}님</b><span>${ROLE_KO[prof.role]||'이웃'}${prof.region?' · '+esc(prof.region):''} · 기록 ${S.logs.length}건 보관 중</span></div>${done?'<button class="ac-go" data-acct="open" aria-label="내 계정">내 계정 ›</button>':'<button class="btn" data-ja="next">가입 이어서 하기</button><button class="btn line" data-act="acOut">로그아웃</button>'}</div>`}
+    return `<div class="ac-row">${done?`<button class="ac-avb" data-acct="open" aria-label="내 계정">${acAv()}</button>`:''}<div class="ac-who"><b>${esc(prof.nickname||'순례자')}님</b><span>${ROLE_KO[prof.role]||'이웃'}${prof.region?' · '+esc(prof.region):''} · 기록 ${S.logs.length}건 보관 중</span></div>${done?'<button class="ac-go" data-acct="open" aria-label="내 계정">내 계정 ›</button>':'<button class="btn" data-ja="next">가입 이어서 하기</button><button class="btn line" data-act="acOut">로그아웃</button>'}</div>`}
   return `<div class="ac-row"><div class="ac-who"><b>가입하면 기록이 보관돼요</b><span>휴대폰을 바꿔도 이어져요. 하지 않아도 쓸 수 있어요.</span></div><button class="btn" data-act="acUp">가입</button><button class="btn line" data-act="acIn">로그인</button></div>`}
 var acctSig='';
 function acctCardDraw(){let box=document.getElementById('acctBox');const v=document.getElementById('v-note');if(!v)return;
@@ -2027,9 +2035,25 @@ document.addEventListener('click',e=>{if(!(e.target.closest&&e.target.closest('[
 <button class="btn sage" data-act="closeSheet">알겠어요</button>`)});
 
 /* 계정 줄은 한 줄로: 내 정보와 로그아웃은 「내 계정」 창으로, 운영자 도구는 단추 묶음의 「운영자」로 */
-function acctSheet2(){if(!me||!prof)return;openSheet(`<h2 class="h">${esc(prof.nickname||'순례자')}님</h2><p class="note">${ROLE_KO[prof.role]||'이웃'}${prof.region?' · '+esc(prof.region):''}${prof.sigungu?' '+esc(prof.sigungu):''} · 기록 ${S.logs.length}건 보관 중</p><button class="btn line" data-act="acEdit">내 정보 고치기</button><button class="btn line" data-act="acOut">로그아웃</button><button class="btn line" data-act="closeSheet">닫기</button>`)}
+function acAv(big){const c='ac-av'+(big?' big':'');return prof&&prof.avatar?`<img class="${c}" src="${SB_URL}/storage/v1/object/public/share/${esc(prof.avatar)}" alt="">`:`<span class="${c} none"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="4"/><path d="M4.500 20c1-4 4-6 7.500-6s6.500 2 7.500 6"/></svg></span>`}
+/* 고른 사진을 가운데 정사각형으로 잘라 320px JPEG로 줄인다 */
+async function acShrink(file){const url=URL.createObjectURL(file);try{const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=url});
+    const s=Math.min(img.naturalWidth,img.naturalHeight),c=document.createElement('canvas');c.width=c.height=320;
+    c.getContext('2d').drawImage(img,(img.naturalWidth-s)/2,(img.naturalHeight-s)/2,s,s,0,0,320,320);
+    return await new Promise(ok=>c.toBlob(ok,'image/jpeg',.85))}finally{URL.revokeObjectURL(url)}}
+async function acPhoto(file){if(!sb||!me||!prof||!file)return;if(!/^image\//.test(file.type||'')){toast('사진 파일을 골라 주세요');return}
+  toast('사진을 올리고 있어요…');let path='';try{const blob=await acShrink(file);if(!blob)throw new Error('img');path=me.id+'/av-'+Date.now()+'.jpg';
+    const u=await sb.storage.from('share').upload(path,blob,{contentType:'image/jpeg'});if(u.error)throw u.error;
+    const r=await sb.from('profiles').update({avatar:path}).eq('id',me.id);if(r.error)throw r.error;
+    const old=prof.avatar;prof.avatar=path;if(old)sb.storage.from('share').remove([old]).catch(()=>{});
+    acctSig='';acctCardDraw();acctSheet2();toast('사진을 바꿨어요')}
+  catch(e){if(path)sb.storage.from('share').remove([path]).catch(()=>{});toast(e&&e.message==='img'?'이 사진은 읽을 수 없어요. 다른 사진을 골라 주세요':'사진을 올리지 못했어요. 잠시 뒤 다시 해 주세요')}}
+async function acPhotoDel(btn){if(!sb||!me||!prof||!prof.avatar)return;btn.disabled=true;const old=prof.avatar,r=await sb.from('profiles').update({avatar:null}).eq('id',me.id);
+  if(r.error){btn.disabled=false;toast('지우지 못했어요');return}prof.avatar=null;sb.storage.from('share').remove([old]).catch(()=>{});acctSig='';acctCardDraw();acctSheet2();toast('사진을 지웠어요')}
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='acPh'){const f=e.target.files&&e.target.files[0];e.target.value='';if(f)acPhoto(f)}});
+function acctSheet2(){if(!me||!prof)return;openSheet(`<div class="ac-top">${acAv(1)}<div><label class="link ac-phb">${prof.avatar?'사진 바꾸기':'사진 올리기'}<input type="file" id="acPh" accept="image/*" hidden></label>${prof.avatar?'<button class="link ac-phb" data-acct="phdel">사진 지우기</button>':''}</div></div><h2 class="h" style="text-align:center">${esc(prof.nickname||'순례자')}님</h2><p class="note" style="text-align:center">${ROLE_KO[prof.role]||'이웃'}${prof.region?' · '+esc(prof.region):''}${prof.sigungu?' '+esc(prof.sigungu):''} · 기록 ${S.logs.length}건 보관 중</p><p class="note" style="text-align:center;margin-top:-6px">사진은 지금 내 계정 화면에만 보여요.</p><button class="btn line" data-act="acEdit">내 정보 고치기</button><button class="btn line" data-act="acOut">로그아웃</button><button class="btn line" data-act="closeSheet">닫기</button>`)}
 function adminSheet(){if(!isAdmin)return;openSheet(`<h2 class="h">운영자</h2><p class="note">운영자 계정에만 보이는 단추예요.</p><button class="btn sage" data-act="admin">운영자 화면</button><button class="btn line" data-adm="review">나눔 글 확인 대기</button><button class="btn line" data-act="nWrite">공지 쓰기</button><button class="btn line" data-sa="vadmin">나눔 영상</button><button class="btn line" data-sa="places">나눔 장소</button><button class="btn line" data-act="closeSheet">닫기</button>`)}
-document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-acct],[data-adm]');if(!t)return;if(t.dataset.acct)acctSheet2();else if(t.dataset.adm==='open')adminSheet();else if(t.dataset.adm==='review'){closeSheet();shS().tab='review';go('action',true);renderAction()}});
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-acct],[data-adm]');if(!t)return;if(t.dataset.acct==='phdel')acPhotoDel(t);else if(t.dataset.acct)acctSheet2();else if(t.dataset.adm==='open')adminSheet();else if(t.dataset.adm==='review'){closeSheet();shS().tab='review';go('action',true);renderAction()}});
 /* ---------- 나의 셀라: 첫 화면은 계정·여정 그림·단추 묶음만, 나머지는 단추를 눌러 들어가는 작은 화면으로 ---------- */
 const MY_IC={note:'<path d="M5 4h11l3 3v13H5z"/><path d="M9 9h6M9 13h6M9 17h3"/>',act:'<circle cx="12" cy="12" r="8"/><path d="M8.500 12.500l2.500 2.500 4.500-5"/>',find:'<circle cx="12" cy="12" r="8"/><path d="M15 9l-2 4-4 2 2-4z"/>',walk:'<circle cx="9" cy="8" r="3"/><circle cx="16.500" cy="9.500" r="2.300"/><path d="M3.500 19c.500-3 2.800-4.500 5.500-4.500s5 1.500 5.500 4.500M15 14.600c2.600-.200 4.700 1.100 5.300 4"/>',fruit:'<path d="M12 8c-4-2-7 1-7 5s3 7 7 7 7-3 7-7-3-7-7-5z"/><path d="M12 8c0-2 1-3.500 3-4"/>',alarm:'<path d="M6 16V11a6 6 0 0 1 12 0v5l1.500 2H4.500z"/><path d="M10 20a2 2 0 0 0 4 0"/>',notice:'<path d="M4 10v4h3l6 4V6l-6 4z"/><path d="M16.500 9.500a4 4 0 0 1 0 5"/>',admin:'<path d="M12 3l7 3v5c0 4.500-3 8-7 10-4-2-7-5.500-7-10V6z"/><path d="M9 12l2 2 4-4"/>',more:'<circle cx="6" cy="12" r="1.400"/><circle cx="12" cy="12" r="1.400"/><circle cx="18" cy="12" r="1.400"/>'};
 const MY_T={note:'신앙 노트',act:'오늘 실천',find:'발견',walk:'전도 기록',fruit:'아홉 열매',more:'더 보기'};
@@ -2101,7 +2125,7 @@ function okLog(x){return x&&typeof x.id==='string'&&typeof x.type==='string'&&ty
 async function acctSync(){
   if(!sb||!me||syncing)return;syncing=true;const uid=me.id;
   try{
-    let r=await sb.from('profiles').select('nickname,region,sigungu,plan,member,role,news,terms_ver,pledge_at').eq('id',uid).maybeSingle();if(r.error)throw r.error;prof=r.data||null;const rplan=prof?prof.plan:null;
+    let r=await sb.from('profiles').select('nickname,region,sigungu,plan,member,role,news,terms_ver,pledge_at,avatar').eq('id',uid).maybeSingle();if(r.error)throw r.error;prof=r.data||null;const rplan=prof?prof.plan:null;
     /* 약관 동의가 없으면 기록을 서버에 올리지 않고 동의부터 받는다 */
     if(!prof||prof.terms_ver!==TERMS_VER){const pd=joinPending();if(pd){await joinRecord(pd.news)}else{syncing=false;joinConsent('gate');return}}
     sb.rpc('is_admin').then(x=>{isAdmin=x.data===true}).catch(()=>{});
@@ -2205,7 +2229,7 @@ function adminDraw(){
 ${list.length?list.map(f=>`<div style="border-top:1px solid var(--line);padding:10px 0"><span class="note">${kst(f.created_at)} · ${f.area==='여정'?'나의 셀라':esc(f.area)}${f.ver?' · '+esc(f.ver):''}</span><p style="margin:4px 0;white-space:pre-wrap;word-break:break-word">${esc(f.body)}</p>${f.contact?`<span class="note">연락처: ${esc(f.contact)}</span>`:''}</div>`).join(''):'<p class="note">아직 받은 의견이 없어요</p>'}</div>
 <div class="row"><button class="btn" data-act="admin">새로 고침</button><button class="btn line" data-act="member">뒤로</button></div>`)}
 function privacy(){openSheet(`<h2 class="h">개인정보 처리방침</h2>
-<div class="tier"><b>무엇을 받나요</b><p class="note">가입할 때: 이메일, 비밀번호, 별명, 지역(시·도는 필수, 시·군·구는 선택), 약관에 동의한 때와 약관 날짜, 소식 받기 여부.<br>카카오로 가입할 때: 카카오가 전해 주는 닉네임과 프로필 사진 주소, (동의한 경우) 이메일.<br>쓰는 동안: 내가 남긴 기록(실천, 신앙 노트, 읽은 장, 통독 진도와 완독 기록, 「발견」 진도 등).<br>의견 보내기: 적은 글, 고른 화면, 연락처(적은 경우), 기기 종류.<br>나눔에 올린 글과 사진, 감사 인사, 연락용 오픈채팅 주소: 서버에 보관하고, 확인을 거친 글과 거기에 남긴 감사 인사는 누구나 볼 수 있습니다. 「기도하기」를 누른 기록과 「필요해요」 글을 올린 때도 보관하며, 기도한 사람이 누구인지는 다른 사람에게 보이지 않고 수만 보입니다. 별명과 지역이 글과 함께 보이며, 오픈채팅 주소는 로그인한 회원에게만 보입니다.<br>가입하지 않으면 기록은 이 휴대폰 안에만 있고 서버로 가지 않습니다.</p></div>
+<div class="tier"><b>무엇을 받나요</b><p class="note">가입할 때: 이메일, 비밀번호, 별명, 지역(시·도는 필수, 시·군·구는 선택), 약관에 동의한 때와 약관 날짜, 소식 받기 여부.<br>카카오로 가입할 때: 카카오가 전해 주는 닉네임과 프로필 사진 주소, (동의한 경우) 이메일.<br>쓰는 동안: 내가 남긴 기록(실천, 신앙 노트, 읽은 장, 통독 진도와 완독 기록, 「발견」 진도 등).<br>의견 보내기: 적은 글, 고른 화면, 연락처(적은 경우), 기기 종류.<br>나눔에 올린 글과 사진, 감사 인사, 연락용 오픈채팅 주소: 서버에 보관하고, 확인을 거친 글과 거기에 남긴 감사 인사는 누구나 볼 수 있습니다. 「기도하기」를 누른 기록과 「필요해요」 글을 올린 때도 보관하며, 기도한 사람이 누구인지는 다른 사람에게 보이지 않고 수만 보입니다. 내 계정에 올린 사진도 서버에 보관하고, 사진을 지우거나 탈퇴하면 함께 지웁니다. 별명과 지역이 글과 함께 보이며, 오픈채팅 주소는 로그인한 회원에게만 보입니다.<br>가입하지 않으면 기록은 이 휴대폰 안에만 있고 서버로 가지 않습니다.</p></div>
 <div class="tier"><b>왜 받나요</b><p class="note">로그인하고, 기록을 보관해 다른 기기에서도 기록을 이어 보도록 하기 위해서입니다. 지역은 나눔에서 가까운 이웃을 잇는 데 쓰고, 소식은 받겠다고 하신 분께만 이메일로 보냅니다. 신앙에 관한 기록은 민감한 정보여서 가입할 때 따로 동의를 받습니다. 개인의 기록은 광고에 쓰지 않고, 팔지 않으며, 교회·단체·기업을 포함한 어느 곳에도 넘기지 않습니다. 서비스 개선에는 개인을 알 수 없는 합계(가입자 수, 기록 종류별 건수 등)만 봅니다.</p></div>
 <div class="tier"><b>어디에, 언제까지 두나요</b><p class="note">보관은 미국 회사 Supabase, Inc.의 데이터베이스 서비스에 맡기며, 서버는 서울 지역에 있습니다. 비밀번호는 암호화되어 운영자도 볼 수 없습니다. 앱에서는 본인만 자기 기록을 읽을 수 있고, 다른 회원이나 운영자 화면에서는 기록 내용이 보이지 않습니다. 운영자는 기록 내용을 열람하지 않으며, 장애 해결이나 본인의 요청처럼 꼭 필요한 경우에만 최소한으로 접근합니다. 탈퇴하면 계정과 서버의 기록, 나눔에 올린 글과 사진을 바로 지웁니다. 의견으로 보내신 글은 서비스 개선에 쓰고, 지워 달라고 하시면 지웁니다.</p></div>
 <div class="tier"><b>바깥 서비스와 닿는 때</b><p class="note">아래 경우에는 접속 정보(IP 주소, 기기와 브라우저 종류)가 해당 회사에 전달됩니다. 내 기록 내용은 전달되지 않습니다.<br>앱을 열어 공지와 나눔 영상 목록을 받아 올 때: Supabase. 가입하지 않아도 해당됩니다.<br>카카오로 로그인할 때: 카카오(주식회사 카카오)의 로그인 화면을 거칩니다.<br>나눔 영상의 미리보기 그림을 보거나 영상을 재생할 때, 찬양 제목을 눌러 유튜브로 넘어갈 때: 유튜브(Google).<br>성경 본문 글꼴을 받아 올 때: Google Fonts(Google).<br>앱 화면을 내려받을 때: 앱 파일을 올려 둔 GitHub Pages(미국 GitHub, Inc.).<br>개역개정·새번역을 누를 때: 대한성서공회 사이트로 이동합니다.<br>셀라 알림을 켰을 때: 알림을 보낼 주소(브라우저가 만든 주소)와 정한 시간, 시간대를 서버(Supabase)에 보관하고, 알림은 쓰시는 브라우저 회사(Google, Apple 등)의 알림 서비스를 거쳐 전달됩니다. 알림을 끄면 지웁니다.</p></div>
