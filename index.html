@@ -2665,8 +2665,16 @@ function ttVoiceSheet(){const v=ttKo(),cur=(ttVoice()||{}).name||'';
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-tt=vsheet],[data-tt=voice],[data-tt=pitch]');if(!b)return;e.stopPropagation();const a=b.dataset.tt;
   if(a==='vsheet'){ttVoiceSheet();return}
   if(a==='voice'){TT.voice=b.dataset.n;ttSaveCfg();document.querySelectorAll('#sheet [data-tt=voice]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.n===TT.voice))}
-  if(a==='pitch'){TT.pitch=+b.dataset.p;ttSaveCfg();document.querySelectorAll('#sheet [data-tt=pitch]').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.p===TT.pitch))}
-  if(TT.on)ttSay(TT.i)},true);
+  if(a==='pitch'){TT.pitch=+b.dataset.p;ttSaveCfg();document.querySelectorAll('#sheet [data-tt=pitch]').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.p===TT.pitch))}},true);
+/* 목소리 창: 누르면 바로 미리 들려준다(읽던 것은 잠깐 멈춘다) */
+function ttPreview(){if(!ttOK())return;if(TT.on&&!TT.paused){TT.paused=true;ttDraw()}TT.tok++;try{speechSynthesis.cancel()}catch(e){}
+  const u=new SpeechSynthesisUtterance('여호와는 나의 목자시니 내가 부족함이 없으리로다');u.lang='ko-KR';u.rate=TT.rate;const v=ttVoice();if(v)u.voice=v;setTimeout(()=>{try{speechSynthesis.speak(u)}catch(e){}},80)}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#sheet [data-tt=voice],#sheet [data-tt=pitch]');if(!b)return;setTimeout(ttPreview,0)},true);
+{const vs=ttVoiceSheet;ttVoiceSheet=function(){vs();const n=$('#sheet .tt-vl');if(n&&n.previousElementSibling)n.previousElementSibling.textContent='이 휴대폰에 있는 한국어 목소리예요. 누르면 시편 한 구절을 그 목소리로 바로 들려 드려요. 마음에 드는 것에서 멈추면 그 목소리로 정해져요.';
+  const t=[...document.querySelectorAll('#sheet .tier')].find(x=>/높낮이/.test(x.textContent));if(t){const p=t.querySelector('.note');if(p)p.textContent='누르면 바로 들려 드려요. 낮게 하면 더 굵고 낮은 소리로 읽어요.'}}}
+/* 목소리 창 맨 위에 언제나 「지금 목소리 미리 듣기」: 휴대폰 설정에서 음성을 바꾼 뒤 바로 확인할 수 있게 */
+{const vs2=ttVoiceSheet;ttVoiceSheet=function(){vs2();const h=$('#sheet h2');if(h&&!$('#sheet [data-tt=pv]'))h.insertAdjacentHTML('afterend','<button class="btn sage" data-tt="pv">▶ 지금 목소리 미리 듣기</button>')}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-tt=pv]');if(!b)return;e.stopPropagation();ttPreview()},true);
 /* ---------- 공지: 새 공지는 안내 버튼의 점으로, 중요 공지만 한 번 띄운다 ---------- */
 let NOTICES=[];const nGet=k=>{try{return +localStorage.getItem(k)||0}catch(e){return 0}},nSet=(k,v)=>{try{localStorage.setItem(k,String(v))}catch(e){}};
 const nNew=()=>NOTICES.filter(n=>n.id>nGet('selah.nseen')).length;
