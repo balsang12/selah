@@ -644,6 +644,7 @@ header.top:has(~ #main #v-rest.on){display:none}
 .ps-key{flex:none;margin:0;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--mute)}
 .ps-key span{display:flex;align-items:center;gap:5px;white-space:nowrap}.ps-key b{color:var(--ink);font-weight:700}
 .ps-key i{width:10px;height:10px;border-radius:50%;flex:none}.ps-key i.yt{background:var(--terra,#C96F4A)}.ps-key i.sc{background:#9DB8A6}
+.ccard.typing .orline,.ccard.typing #emo,.ccard.typing #sub,.ccard.typing #praiseBox{display:none!important}
 </style>
 <div class="ov" id="study">
   <div class="bar"><button class="ghost" data-act="studyBack">← 돌아가기</button><b id="sTitle" style="cursor:default"></b></div>
@@ -2132,6 +2133,14 @@ if(window.visualViewport){visualViewport.addEventListener('resize',psFit);visual
 function psGo(){const i=$('#psQ');if(!i)return;if(!i.value.trim()){toast('제목이나 장 번호를 적어 주세요');i.focus();return}psDraw();i.blur();const sh=$('#sheetIn');if(sh)sh.scrollTop=0}
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='psQ'){e.preventDefault();psGo()}});
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-psgo]'))psGo()});
+/* 마음으로 검색: 글을 적는 동안에는 마음 단추 묶음을 접어, 「검색」 단추가 자판 위에 보이게 한다 */
+function heartFold(){const h=$('#heart');if(!h)return;const c=h.closest('.ccard');if(!c)return;const on=!!h.value.trim();c.classList.toggle('typing',on);
+  let x=$('#heartX');if(on&&!x){$('#tellBtn').insertAdjacentHTML('afterend','<button class="link" id="heartX" data-heartx="1" style="align-self:center">적은 글 지우고 단추로 고르기</button>')}else if(!on&&x)x.remove()}
+{const h=$('#heart');if(h){h.setAttribute('enterkeyhint','search');heartFold()}}
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='heart')heartFold()});
+document.addEventListener('focusin',e=>{if(e.target&&e.target.id==='heart'){const c=e.target.closest('.ccard');setTimeout(()=>{try{c.scrollIntoView({block:'start',behavior:'smooth'})}catch(x){}},250)}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&e.target&&e.target.id==='heart'&&e.target.value.trim()){e.preventDefault();e.target.blur();$('#tellBtn').click()}});
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-heartx]')){const h=$('#heart');h.value='';heartFold();h.blur()}});
 /* ---------- 나의 셀라: 맨 위 계정 줄 ---------- */
 function acctCardHTML(){
   if(typeof sb==='undefined'||!sb)return '';
