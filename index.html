@@ -2147,6 +2147,18 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&e.targe
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-heartx]')){const h=$('#heart');h.value='';heartFold();h.blur()}});
 /* 마음으로 검색: 적는 칸 오른쪽에 「검색」 단추를 붙인다(제목으로 검색과 같은 모양) */
 {const h=$('#heart');if(h&&!$('#heartGo')){const w=document.createElement('div');w.className='heart-in';h.parentNode.insertBefore(w,h);w.appendChild(h);w.insertAdjacentHTML('beforeend','<button class="btn" id="heartGo" data-act="tell">검색</button>');h.rows=2;h.style.alignSelf=''}}
+/* 찬양 탭을 세 가지 검색으로 나눈다: 제목으로 검색 · 마음으로 검색(글로 적기) · 버튼으로 검색(마음 단추) */
+heartFold=function(){const h=$('#heart'),c=h&&h.closest('.ccard');if(c)c.classList.remove('typing');const x=$('#heartX');if(x)x.remove()};
+{const emo=$('#emo'),c1=emo&&emo.closest('.ccard');if(c1&&!$('#btnCard')){const c2=document.createElement('div');c2.className='ccard';c2.id='btnCard';
+  c2.innerHTML='<div class="cbody"><b class="ct">버튼으로 검색</b><p>지금 내 마음에 가까운 것을 눌러 보세요.</p></div>';const b=c2.firstChild;
+  ['#emo','#sub','#tellBtn','#praiseBox'].forEach(s=>{const e=$(s);if(e)b.appendChild(e)});const ol=c1.querySelector('.orline');if(ol)ol.remove();c1.after(c2);
+  const p=c1.querySelector('.cbody>p');if(p)p.textContent='지금 마음을 한 줄 적어 보세요. 찬양과 말씀, 기도, 실천을 찾아 드려요.';heartFold()}}
+/* 아래 큰 단추는 고른 마음 단추로만 찾는다(위 칸에 적어 둔 글은 쓰지 않는다) */
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#tellBtn')){const h=$('#heart');if(h)h.value=''}},true);
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#heartGo,#tellBtn');if(!t)return;const stop=m=>{e.stopPropagation();e.preventDefault();toast(m)};
+  if(t.id==='heartGo'){const h=$('#heart');if(!h.value.trim()){stop('지금 마음을 한 줄 적어 주세요');h.focus()}}
+  else if(S.emo==null)stop('마음 단추를 하나 눌러 주세요')},true);
+{const h=$('#heart');if(h)h.placeholder='예) 오해를 받아 억울하고 화가 나요'}
 /* ---------- 나의 셀라: 맨 위 계정 줄 ---------- */
 function acctCardHTML(){
   if(typeof sb==='undefined'||!sb)return '';
