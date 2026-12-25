@@ -755,6 +755,62 @@ header.top:has(~ #main #v-standard.on){display:none}
 .tt-s[aria-pressed=true]{background:var(--sage);border-color:var(--sage);color:#fff;font-weight:700}
 .tt-vl button[aria-pressed=true]{background:#EEF2EE;font-weight:700}.tt-vl button span{font-size:12px;color:var(--mute);font-weight:400}
 @media(max-width:350px){.tt-bar .tt-s{padding:7px 8px;font-size:12px}.tt-bar{gap:5px}.tt-pp{width:38px;height:38px}}
+
+/* ── 넓은 화면(태블릿·컴퓨터) ── */
+@media (min-width:481px) and (max-width:859px){
+.app{width:min(100%,640px);height:100%;border:0;border-radius:0;box-shadow:0 0 0 1px var(--line)}
+.sh-wr.fab{right:max(16px,calc(50vw - 304px))}
+}
+@media (min-width:860px){
+body{display:block}
+.app{width:100%;height:100%;border:0;border-radius:0;box-shadow:none;display:grid;grid-template-columns:228px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+.app>header.top{grid-column:2;grid-row:1;padding:14px max(28px,calc((100% - 860px)/2 + 28px))}
+.app>main{grid-column:2;grid-row:2}
+.app>nav.tabs{grid-column:1;grid-row:1/3;display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:22px 14px;border-top:0;border-right:1px solid var(--line);background:var(--card)}
+.app>nav.tabs::before{content:'내 마음의 셀라';font-family:var(--display);font-weight:700;font-size:21px;letter-spacing:-.02em;color:var(--ink);padding:4px 10px 20px}
+.tabs button,.tabs button.mid{flex-direction:row;justify-content:flex-start;gap:12px;padding:12px 14px;font-size:16px;border-radius:12px;cursor:pointer}
+.tabs button:hover{background:#F3EFE8}
+.tabs button[aria-current=page],.tabs button.mid[aria-current=page]{background:#E6ECE5}
+.tabs .ti{height:24px;width:24px}
+.tabs button.hasnew .ti::after{left:auto;right:-3px}
+.view{width:100%;max-width:860px;margin:0 auto;padding:28px 28px 48px;gap:20px}
+button,[role=button],label.sw,select{cursor:pointer}
+/* 겹쳐 뜨는 창은 가운데 상자로 */
+.sheet{align-items:center;justify-content:center}
+.sheet .in{width:min(600px,92%);max-height:86%;border-radius:18px;padding:22px 24px 24px;box-shadow:0 18px 50px rgba(45,41,38,.28)}
+.sheet.pstop{align-items:flex-start;padding-top:6vh}
+.sheet.pstop .in{height:auto;max-height:86vh;border-radius:18px;padding-top:22px}
+/* 성경 읽는 화면 */
+.ov .bar{padding:14px max(28px,calc((100% - 800px)/2))}
+.ov .body{padding:26px max(28px,calc((100% - 800px)/2)) 110px}
+.rn-fab{right:max(28px,calc((100% - 800px)/2));bottom:28px}
+.tt-fab{right:auto;left:max(28px,calc((100% - 800px)/2))}
+.vc-bar{left:max(28px,calc((100% - 560px)/2));right:max(28px,calc((100% - 560px)/2));bottom:24px}
+.sh-wr.fab{right:max(28px,calc((100vw - 228px - 860px)/2 + 28px));bottom:32px}
+.toast{bottom:40px}
+}
+@media (min-width:481px){
+/* 그림이 커져도 「그림 안내」 단추가 제자리에 있도록 그림 너비에 맞춰 잡음 */
+#v-note>.tree{container-type:inline-size}
+.tg-on{top:12.9cqw;font-size:clamp(11.5px,2.9cqw,15px);padding:.25em .8em!important}
+}
+@media (min-width:1000px){
+/* 찬양: 제목·마음 검색을 나란히 */
+#v-rest.on{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:stretch}
+#v-rest.on>*{grid-column:1/-1}
+#v-rest.on>#psBar{grid-column:1}
+#v-rest.on>#psBar+.hero+.ccard,#v-rest.on>#psBar+.ccard{grid-column:2}
+/* 성경: 두 가지 검색을 나란히 */
+#v-standard.on{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:stretch}
+#v-standard.on>*{grid-column:1/-1}
+#v-standard.on>#refCard{grid-column:1}
+#v-standard.on>#kwCard{grid-column:2}
+/* 나의 셀라 첫 화면: 왼쪽에 그림, 오른쪽에 단추 */
+#v-note.on:has(>#myGrid){max-width:1040px;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr);align-items:start;column-gap:24px}
+#v-note.on:has(>#myGrid)>*{grid-column:2}
+#v-note.on:has(>#myGrid)>.tree{grid-column:1;grid-row:1/span 6}
+.app>header.top:has(~ #main #v-note.on>#myGrid){padding-left:max(28px,calc((100% - 1040px)/2 + 28px));padding-right:max(28px,calc((100% - 1040px)/2 + 28px))}
+}
 </style>
 <div class="ov" id="study">
   <div class="bar"><button class="ghost" data-act="studyBack">← 돌아가기</button><b id="sTitle" style="cursor:default"></b></div>
