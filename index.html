@@ -2159,6 +2159,10 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
   if(t.id==='heartGo'){const h=$('#heart');if(!h.value.trim()){stop('지금 마음을 한 줄 적어 주세요');h.focus()}}
   else if(S.emo==null)stop('마음 단추를 하나 눌러 주세요')},true);
 {const h=$('#heart');if(h)h.placeholder='예) 오해를 받아 억울하고 화가 나요'}
+/* 마음으로 검색: 설명 줄은 빼고, 적는 칸 안의 예시가 안내를 맡는다 */
+{const h=$('#heart'),c=h&&h.closest('.ccard'),p=c&&c.querySelector('.cbody>p');if(p)p.remove();if(h)h.placeholder='지금 마음을 한 줄 적어 보세요. 예) 오해를 받아 억울하고 화가 나요'}
+{const h=$('#heart');if(h)h.placeholder='예) 오해를 받아 억울하고 화가 나요'}
+{const h=$('#heart');if(h)h.placeholder='예) 오해받아 억울하고 속상해요'}
 /* ---------- 나의 셀라: 맨 위 계정 줄 ---------- */
 function acctCardHTML(){
   if(typeof sb==='undefined'||!sb)return '';
