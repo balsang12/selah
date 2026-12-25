@@ -655,6 +655,7 @@ header.top:has(~ #main #v-rest.on){display:none}
 .ps-in svg{width:19px;height:19px;flex:none;fill:none;stroke:var(--sage);stroke-width:2;stroke-linecap:round}
 .ps-go{flex:none;width:auto;margin:0;padding:0 18px;display:flex;align-items:center}
 #btnCard #emo{margin-top:0}
+#tellBtn{display:none!important}
 </style>
 <div class="ov" id="study">
   <div class="bar"><button class="ghost" data-act="studyBack">← 돌아가기</button><b id="sTitle" style="cursor:default"></b></div>
@@ -2172,6 +2173,8 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
 /* 제목으로 검색도 다른 두 칸과 같은 크기의 칸으로. 누르면 검색 창이 열린다 */
 {const b=$('#psBar');if(b){b.className='ccard ps-card';b.innerHTML='<span class="cbody"><b class="ct">제목으로 검색</b><span class="ps-fake"><span class="ps-in"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/></svg>곡 제목이나 찬송가 장 번호</span><span class="btn ps-go">검색</span></span></span>'}
  const p=$('#btnCard .cbody>p');if(p)p.remove()}
+/* 버튼으로 검색: 큰 단추 없이, 가까운 마음을 고르면 바로 결과를 보여 준다 */
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#sub [data-act=tag]');if(!t)return;setTimeout(()=>{if(!S.tag)return;const h=$('#heart');if(h)h.value='';tell()},0)});
 /* ---------- 나의 셀라: 맨 위 계정 줄 ---------- */
 function acctCardHTML(){
   if(typeof sb==='undefined'||!sb)return '';
