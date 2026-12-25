@@ -685,6 +685,31 @@ body:has(#reader.on) #rBody div[data-v],body:has(#reader.on) #rBody div[data-v] 
 #v-note>.tree{order:-3}#v-note>#acctBox{order:-2}#v-note>.tg{order:-1}
 .cap2 .c-g.c9{grid-template-columns:repeat(3,1fr);gap:3px 4px}.cap2{padding:8px 12px 9px}
 .cap2 .c-g.c9 span{flex-direction:row;justify-content:center;align-items:baseline;gap:5px;font-size:11.5px;line-height:1.5}.cap2 .c-g.c9 b{font-size:13.5px;order:2}
+/* 계획과 기도 */
+.my-grid{grid-template-columns:repeat(3,1fr)}.my-i.mi-plan{background:#EEF2EE;color:var(--sage)}
+#planBox{display:flex;flex-direction:column;gap:12px}
+.pl-yr{display:flex;align-items:center;justify-content:center;gap:18px}.pl-yr b{font-size:19px;font-weight:800;min-width:84px;text-align:center}
+.pl-yr button{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:20px;color:var(--ink)}.pl-yr button:disabled{opacity:.3}
+.pl-v{display:flex;flex-direction:column;gap:3px;text-align:left;font:inherit;color:var(--ink);background:#F3F6F1;border:0;border-left:4px solid var(--sage);border-radius:0 12px 12px 0;padding:11px 14px}
+.pl-v small{font-size:12px;color:var(--mute)}.pl-v b{font-size:15.5px;line-height:1.5;font-weight:700}
+.pl-h{display:flex;align-items:center;justify-content:space-between;gap:8px}.pl-h>b{font-size:16.5px}.pl-h .btn{width:auto;margin:0;padding:8px 14px;font-size:14px}
+.pl-card .cbody{display:flex;flex-direction:column;gap:7px}
+.pl-s{margin:4px 0 0;display:flex;flex-direction:column;gap:1px;font-size:13.5px}.pl-s>b{font-size:14.5px}.pl-s span b{color:var(--terra,#C96F4A)}
+.pl-bar{display:flex;height:7px;border-radius:4px;background:var(--line);overflow:hidden}.pl-bar .d{background:var(--sage)}.pl-bar .r{background:#C9B79A}
+.pl-c{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 0}.pl-c span{font-size:12.5px;padding:3px 9px;border-radius:999px;background:var(--sub,#F1ECE4);color:var(--mute)}
+.pl-sec{display:flex;flex-direction:column;gap:8px;margin-top:6px}.pl-e{margin:0;padding:10px 2px}
+.pl-it{display:grid;grid-template-columns:12px 1fr auto;gap:10px;align-items:start;text-align:left;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 12px}
+.pl-dot{width:10px;height:10px;border-radius:50%;margin-top:6px;border:2px solid var(--mute)}.st-done .pl-dot{background:var(--sage);border-color:var(--sage)}.st-drop .pl-dot{background:#C9B79A;border-color:#C9B79A}
+.pl-tx{display:flex;flex-direction:column;gap:2px;min-width:0}.pl-tx b{font-size:15px;line-height:1.45;font-weight:600;overflow-wrap:anywhere}.pl-tx small{font-size:12.5px;color:var(--mute);line-height:1.5;overflow-wrap:anywhere}
+.st-done .pl-tx small{color:var(--sage)}.pl-go{color:var(--mute);font-size:18px}.pl-n{text-align:center;margin:4px 0 0}
+.pl-form #plText{flex:1;min-height:64px;resize:none;max-height:none!important;height:auto!important}.pl-form #plRes{flex:none;height:84px;resize:none}
+.pl-cs,.pl-sts{display:flex;flex-wrap:wrap;gap:6px}.pl-cs .chip,.pl-sts .chip{padding:7px 12px;font-size:13.5px}
+.pl-cs .chip[aria-pressed=true],.pl-sts .chip[aria-pressed=true]{background:var(--sage);border-color:var(--sage);color:#fff;font-weight:700}
+.pl-del{align-self:center;color:var(--mute);font-size:13px}
+.pl-q{border-left:4px solid var(--sage);padding:4px 0 4px 12px;font-weight:700;line-height:1.55}.pl-ul{margin:6px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:14.5px}
+.pl-tb{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.pl-tr{display:grid;grid-template-columns:64px 1fr 1fr;gap:6px;padding:10px 12px;text-align:left;font:inherit;font-size:13px;color:var(--ink);background:var(--card);border:0;border-top:1px solid var(--line);line-height:1.45}.pl-tr.hd{border-top:0;background:var(--sub,#F1ECE4);font-weight:700;font-size:12.5px;color:var(--mute)}.pl-tr b{font-size:15px}
+.pl-bar{width:100%;align-self:stretch;flex:none}.pl-card .cbody{align-items:stretch}
 </style>
 <div class="ov" id="study">
   <div class="bar"><button class="ghost" data-act="studyBack">← 돌아가기</button><b id="sTitle" style="cursor:default"></b></div>
@@ -1607,7 +1632,7 @@ function renderNote(){
   const first=S.logs.length?Math.min.apply(null,S.logs.map(l=>l.ts)):Date.now();
   const days=Math.floor((new Date().setHours(0,0,0,0)-new Date(first).setHours(0,0,0,0))/864e5)+1;
   const fmt=ts=>{const d=new Date(ts);return `${d.getMonth()+1}월 ${d.getDate()}일 ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
-  const tl=S.logs.slice().sort((a,b)=>b.ts-a.ts).slice(0,60);
+  const tl=S.logs.filter(l=>l.type!=='PLAN'&&l.type!=='PRAYT'&&l.type!=='YEARV').sort((a,b)=>b.ts-a.ts).slice(0,60);
   const mem=S.logs.filter(l=>l.fruit&&FRUITS[l.fruit]).sort((x,y)=>y.ts-x.ts).slice(0,12),cnt2=k=>S.logs.filter(l=>l.type===k).length,comp=cnt2('COMPANION'),met=(cnt2('MET')>0&&studyGate())||faithBase()>0||!faithLog();
   $('#v-note').innerHTML=`<div class="tg"><div class="tg-h"><b>내 믿음의 여정</b><button class="link" data-tg="1">그림은 어떻게 바뀌나요?</button></div><p>기록할 때마다 위 그림이 조금씩 달라져요.</p>${met?(faithLog()||cnt2('MET')?'':'<div class="tg-f"><span>예수님을 만난 지 얼마나 되셨나요?</span><button class="btn line" data-fa="open">출발점 고르기 ›</button></div>'):'<div class="tg-f"><span>이미 믿고 계신가요?</span><button class="btn sage" data-fa="open">길이 보이는 여정에서 시작 ›</button></div>'}</div><div class="tree">${sceneSVG({fl,days,comp,met,base:faithBase(),member:trial(),read:readSet().size,wl:(typeof planAll==='function'?planAll().hist.length:0),notes:cnt2('NOTE'),study:[...studyDone()].filter(x=>x<ST_GATE).length,praise:cnt2('PRAISE'),share:cnt2('SHARE')+cnt2('PRAY')})}<div class="cap2"><div class="c-g c9">${[[cnt2('PRAISE'),'찬양'],[readSet().size,'읽은 장'],[studyDone().size+'/'+ST_TOTAL,'발견'],[cnt2('NOTE'),'신앙 노트'],[cnt2('ACTION'),'1분 실천'],[cnt2('OBEY'),'순종'],[n,'열매 실천'],[cnt2('SHARE')+cnt2('PRAY'),'나눔'],[comp,'동행']].map(x=>`<span><b>${typeof x[0]==='number'?x[0].toLocaleString():x[0]}</b>${x[1]}</span>`).join('')}</div></div></div>
   ${met?`<div class="ccard"><div class="cbody"><span class="cbadge">발견 · ${studyDone().size}/${ST_TOTAL}과</span><b class="ct">${studyDone().size>=ST_TOTAL?'발견 과정을 모두 마쳤어요':'하나님의 나라를 더 깊이 만나는 길'}</b><p>${studyDone().size>=ST_TOTAL?'언제든 다시 읽을 수 있어요.':'구약의 약속에서 복음서, 교회, 완성까지 순례길에서 이어 갑니다.'}</p><button class="btn" data-act="study" style="align-self:stretch">${studyDone().size>=ST_TOTAL?'다시 읽기':'발견 과정 이어가기'}</button></div></div>`:`<div class="ccard" style="border-color:var(--terra)"><div class="cbody"><span class="cbadge">여정의 시작 · 발견</span><b class="ct">길이요 진리이신 예수님을 만나는 길</b><p>지금은 아직 길이 보이지 않는 여정이에요. 「발견」 1단계 다섯 과를 지나 예수님을 만나면 길이 보이기 시작해요.</p><button class="btn" data-act="study" style="align-self:stretch">${studyGate()?'예수님을 만나러 가기':`발견 과정 ${studyDone().size?'이어가기':'시작하기'} (${Math.min(ST_GATE,[...studyDone()].filter(x=>x<ST_GATE).length)}/${ST_GATE})`}</button></div></div>`}
@@ -2365,6 +2390,68 @@ try{gearDraw()}catch(e){}window.addEventListener('load',()=>{try{gearDraw()}catc
 document.addEventListener('click',e=>{const g=e.target.closest&&e.target.closest('[data-gear]');if(!g)return;
   if(typeof sb==='undefined'||!sb){toast('지금은 계정을 쓸 수 없어요. 연결을 확인해 주세요');return}
   if(me&&prof&&prof.terms_ver===TERMS_VER)acctSheet2();else if(me)joinConsent('gate');else acctSheet()});
+/* ---------- 나의 셀라 「계획과 기도」: 해마다 계획과 기도 제목을 적고, 결과를 남기고, 한 해를 숫자로 돌아본다 ---------- */
+var PL_CAT=['신앙','가정','일','건강','이웃','기타'];
+var PL_ST={PLAN:{on:'하는 중',done:'이루었어요',drop:'내려놓았어요'},PRAYT:{on:'기도하는 중',done:'응답받았어요',drop:'다른 길로 인도하셨어요'}};
+var PL_KO={PLAN:'계획',PRAYT:'기도 제목'};
+try{TYPES.PLAN='계획';TYPES.PRAYT='기도 제목';TYPES.YEARV='올해의 말씀'}catch(e){}
+try{MY_IC.plan='<path d="M6 21V4"/><path d="M6 5h11l-2.200 3.500 2.200 3.500H6"/>';MY_T.plan='계획과 기도'}catch(e){}
+function plNow(){return new Date().getFullYear()}
+function plYr(){return S.plY||plNow()}
+function plItems(k,y){return S.logs.filter(l=>l.type===k&&(l.yr||new Date(l.ts).getFullYear())===y).sort((a,b)=>a.ts-b.ts)}
+function plYears(){const s=new Set([plNow()]);S.logs.forEach(l=>{if(l.type==='PLAN'||l.type==='PRAYT'||l.type==='YEARV')s.add(l.yr||new Date(l.ts).getFullYear())});return [...s].sort((a,b)=>a-b)}
+function plVerse(y){let b=null;S.logs.forEach(l=>{if(l.type==='YEARV'&&l.yr===y&&(!b||l.ts>b.ts))b=l});return b}
+function plSave(l){lsSave();if(store){try{store.db.doc(store.base+'/'+l.id).set(l).catch(()=>{})}catch(e){}}}
+function plStat(y){const o={};['PLAN','PRAYT'].forEach(k=>{const a=plItems(k,y),c={n:a.length,on:0,done:0,drop:0,days:[]};a.forEach(l=>{const s=l.st||'on';c[s]++;if(s==='done'&&l.dts)c.days.push(Math.max(0,Math.round((l.dts-l.ts)/864e5)))});o[k]=c});
+  const cat={};['PLAN','PRAYT'].forEach(k=>plItems(k,y).forEach(l=>{if(l.cat)cat[l.cat]=(cat[l.cat]||0)+1}));o.cat=cat;return o}
+function plBar(c){if(!c.n)return '';const w=v=>(v/c.n*100).toFixed(1);return `<span class="pl-bar"><i class="d" style="width:${w(c.done)}%"></i><i class="r" style="width:${w(c.drop)}%"></i></span>`}
+function plLine(k,c){if(!c.n)return `<p class="pl-s"><b>${PL_KO[k]}</b><span class="note">아직 적은 것이 없어요</span></p>`;
+  const t=k==='PLAN'?`이룬 것 <b>${c.done}</b> · 내려놓은 것 <b>${c.drop}</b> · 하는 중 <b>${c.on}</b>`:`응답을 기록한 것 <b>${c.done}</b> · 다른 길 <b>${c.drop}</b> · 기도하는 중 <b>${c.on}</b>`;
+  return `<p class="pl-s"><b>${PL_KO[k]} ${c.n}가지</b><span>${t}</span></p>${plBar(c)}`}
+function plRow(l){const s=l.st||'on',d=new Date(l.ts);return `<button class="pl-it st-${s}" data-pl="edit" data-id="${l.id}"><span class="pl-dot"></span><span class="pl-tx"><b>${esc(l.content)}</b><small>${PL_ST[l.type][s]}${l.cat?' · '+esc(l.cat):''} · ${d.getMonth()+1}월 ${d.getDate()}일${l.res?'<br>'+esc(l.res):''}</small></span><span class="pl-go">›</span></button>`}
+function plHTML(){const y=plYr(),ys=plYears(),v=plVerse(y),st=plStat(y),mn=ys[0],mx=Math.max(plNow()+1,ys[ys.length-1]),cats=Object.keys(st.cat).sort((a,b)=>st.cat[b]-st.cat[a]);
+  const sec=k=>{const a=plItems(k,y);return `<div class="pl-sec"><div class="pl-h"><b>${PL_KO[k]}</b><button class="btn ${k==='PRAYT'?'sage':''}" data-pl="add" data-k="${k}">+ 더하기</button></div>${a.length?a.map(plRow).join(''):`<p class="note pl-e">${k==='PRAYT'?'올해 붙들고 기도할 제목을 적어 보세요.':'올해 하나님 앞에서 세운 계획을 적어 보세요.'}</p>`}</div>`};
+  const dd=st.PRAYT.days,avg=dd.length?Math.round(dd.reduce((a,b)=>a+b,0)/dd.length):null;
+  return `<div class="pl-yr"><button data-pl="yr" data-d="-1" ${y<=mn-1?'disabled':''} aria-label="이전 해">‹</button><b>${y}년</b><button data-pl="yr" data-d="1" ${y>=mx?'disabled':''} aria-label="다음 해">›</button></div>
+<button class="pl-v" data-pl="verse">${v&&v.content?`<small>${y}년 붙잡은 말씀 · 다짐</small><b>${esc(v.content)}</b>`:`<small>${y}년 붙잡은 말씀 · 다짐</small><span class="note">눌러서 한 줄 적어 두세요</span>`}</button>
+<div class="ccard pl-card"><div class="cbody"><div class="pl-h"><b>${y}년 돌아보기</b>${st.PLAN.n+st.PRAYT.n?'<button class="link" data-pl="review">한 장으로 보기</button>':''}</div>${plLine('PRAYT',st.PRAYT)}${plLine('PLAN',st.PLAN)}
+${cats.length?`<p class="pl-c">${cats.map(c=>`<span>${esc(c)} ${st.cat[c]}</span>`).join('')}</p>`:''}${avg?`<p class="note">기도를 적고 응답을 기록하기까지 평균 ${avg}일</p>`:''}${ys.length>1?'<button class="link" data-pl="years">해마다 나란히 보기</button>':''}</div></div>
+${sec('PRAYT')}${sec('PLAN')}<p class="note pl-n">여기 적은 것은 나만 볼 수 있어요. 운영자도 내용을 읽지 않아요.</p>`}
+function plDraw(){const v=$('#v-note');if(!v)return;const old=$('#planBox');if(old)old.remove();if(S.my!=='plan')return;v.insertAdjacentHTML('beforeend','<div id="planBox">'+plHTML()+'</div>')}
+{const mg=myGroup;myGroup=function(el,prev){return el.id==='planBox'?'plan':mg(el,prev)};
+ const gh=myGridHTML;myGridHTML=function(){const h=gh(),n=S.logs.filter(l=>(l.type==='PLAN'||l.type==='PRAYT')&&(l.st||'on')==='on').length,b=`<button class="my-b" data-my="plan"><span class="my-i mi-plan"><svg viewBox="0 0 24 24" aria-hidden="true">${MY_IC.plan}</svg></span><b>계획과 기도</b>${n?`<small>${n}가지</small>`:''}</button>`,a='<button class="my-b" data-my="find">';return h.includes(a)?h.replace(a,b+a):h.replace('</div>',b+'</div>')};
+ const rn=renderNote;renderNote=function(){rn.apply(this,arguments);try{plDraw()}catch(e){}}}
+function plTop(title){return `<div class="ps-top rn-top"><div class="ps-hd"><h2 class="h">${title}</h2><button class="btn sage rn-save" data-pl="save">저장</button><button class="ps-x" data-act="closeSheet" aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>닫기</button></div></div>`}
+function plCats(cur){return `<div class="pl-cs" role="group" aria-label="분야">${PL_CAT.map(c=>`<button class="chip" data-pl="cat" data-c="${c}" aria-pressed="${cur===c}">${c}</button>`).join('')}</div>`}
+function plForm(k,l){S.plF={k,id:l?l.id:null,cat:l?l.cat||'':'',st:l?l.st||'on':'on'};const s=PL_ST[k];
+  openSheet(plTop(l?PL_KO[k]:PL_KO[k]+' 더하기')+`<div class="sh-form rn-form pl-form"><textarea class="inp" id="plText" maxlength="200" placeholder="${k==='PRAYT'?'예) 아버지의 건강이 회복되도록':'예) 성경 한 번 통독하기'}">${l?esc(l.content):''}</textarea><span class="note">분야 (선택)</span>${plCats(S.plF.cat)}
+${l?`<span class="note">지금 어떤가요?</span><div class="pl-sts">${['on','done','drop'].map(x=>`<button class="chip" data-pl="st" data-s="${x}" aria-pressed="${S.plF.st===x}">${s[x]}</button>`).join('')}</div><textarea class="inp" id="plRes" maxlength="300" placeholder="${k==='PRAYT'?'어떻게 응답하셨는지, 무엇을 알게 되었는지 (선택)':'어떻게 되었는지, 무엇을 배웠는지 (선택)'}">${esc(l.res||'')}</textarea><button class="link pl-del" data-pl="del">이 항목 지우기</button>`:''}</div>`);
+  $('#sheet').classList.add('pstop');psFit();if(!l){const t=$('#plText');if(t)t.focus()}}
+function plVerseForm(){const y=plYr(),v=plVerse(y);S.plF={k:'YEARV'};openSheet(plTop(y+'년 말씀 · 다짐')+`<div class="sh-form rn-form pl-form"><textarea class="inp" id="plText" maxlength="160" placeholder="예) 너는 마음을 다하여 여호와를 의뢰하라 (잠 3:5)">${v?esc(v.content):''}</textarea></div>`);$('#sheet').classList.add('pstop');psFit();const t=$('#plText');if(t)t.focus()}
+function plReview(){const y=plYr(),v=plVerse(y),st=plStat(y),li=(k,s)=>plItems(k,y).filter(l=>(l.st||'on')===s).map(l=>`<li><b>${esc(l.content)}</b>${l.res?'<br><span class="note">'+esc(l.res)+'</span>':''}</li>`).join('');
+  const blk=(t,h)=>h?`<div class="tier"><b>${t}</b><ul class="pl-ul">${h}</ul></div>`:'';
+  openSheet(`<h2 class="h">${y}년 돌아보기</h2>${v&&v.content?`<p class="pl-q">${esc(v.content)}</p>`:''}<p>올해 드린 기도 <b>${st.PRAYT.n}가지</b>, 응답을 기록한 것 <b>${st.PRAYT.done}가지</b>.<br>세운 계획 <b>${st.PLAN.n}가지</b>, 이룬 것 <b>${st.PLAN.done}가지</b>.</p>
+${blk('응답받은 기도',li('PRAYT','done'))}${blk('다른 길로 인도하신 기도',li('PRAYT','drop'))}${blk('아직 기도하는 것',li('PRAYT','on'))}${blk('이룬 계획',li('PLAN','done'))}${blk('내려놓은 계획',li('PLAN','drop'))}${blk('아직 하는 중인 계획',li('PLAN','on'))}
+<p class="note">숫자는 믿음의 성적이 아니라 한 해를 돌아보는 표시예요.</p><button class="btn line" data-act="closeSheet">닫기</button>`)}
+function plYearsSheet(){const ys=plYears().filter(y=>{const s=plStat(y);return s.PLAN.n+s.PRAYT.n>0});
+  openSheet(`<h2 class="h">해마다 나란히 보기</h2><div class="pl-tb"><div class="pl-tr hd"><span>해</span><span>기도 제목</span><span>계획</span></div>${ys.map(y=>{const s=plStat(y);return `<button class="pl-tr" data-pl="goyr" data-y="${y}"><b>${y}</b><span>${s.PRAYT.n}가지 가운데<br>응답 기록 ${s.PRAYT.done}</span><span>${s.PLAN.n}가지 가운데<br>이룬 것 ${s.PLAN.done}</span></button>`}).join('')}</div><p class="note">해를 누르면 그해로 가요.</p><button class="btn line" data-act="closeSheet">닫기</button>`)}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-pl]');if(!b)return;const a=b.dataset.pl,F=S.plF||{};
+  if(a==='yr'){S.plY=plYr()+(+b.dataset.d);plDraw();return}
+  if(a==='goyr'){S.plY=+b.dataset.y;closeSheet();plDraw();return}
+  if(a==='add'){plForm(b.dataset.k,null);return}
+  if(a==='edit'){const l=S.logs.find(x=>x.id===b.dataset.id);if(l)plForm(l.type,l);return}
+  if(a==='verse'){plVerseForm();return}
+  if(a==='review'){plReview();return}
+  if(a==='years'){plYearsSheet();return}
+  if(a==='cat'){F.cat=F.cat===b.dataset.c?'':b.dataset.c;document.querySelectorAll('#sheet [data-pl=cat]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.c===F.cat));return}
+  if(a==='st'){F.st=b.dataset.s;document.querySelectorAll('#sheet [data-pl=st]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.s===F.st));return}
+  if(a==='del'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='한 번 더 누르면 지워져요';return}const id=F.id;closeSheet();delLog(id);toast('지웠어요');return}
+  if(a==='save'){const tx=(($('#plText')||{}).value||'').trim();
+    if(F.k==='YEARV'){const y=plYr(),old=S.logs.filter(l=>l.type==='YEARV'&&l.yr===y).map(l=>l.id);closeSheet();if(tx)addLog('YEARV',tx,null,{yr:y});old.forEach(delLog);if(!tx&&!old.length)renderNote();toast(tx?'적어 두었어요':'비워 두었어요');return}
+    if(!tx){toast('내용을 적어 주세요');const t=$('#plText');if(t)t.focus();return}
+    if(!F.id){closeSheet();addLog(F.k,tx,null,{yr:plYr(),cat:F.cat||'',st:'on',res:''});toast(F.k==='PRAYT'?'기도 제목을 적었어요':'계획을 적었어요');return}
+    const l=S.logs.find(x=>x.id===F.id);if(!l){closeSheet();return}const was=l.st||'on';l.content=tx;l.cat=F.cat||'';l.st=F.st||'on';l.res=(($('#plRes')||{}).value||'').trim().slice(0,300);
+    if(l.st==='on')delete l.dts;else if(was!==l.st||!l.dts)l.dts=Date.now();plSave(l);closeSheet();renderNote();toast(l.st==='done'?(l.type==='PRAYT'?'응답을 기록했어요':'이룬 것으로 기록했어요'):'고쳤어요')}});
 /* ---------- 공지: 새 공지는 안내 버튼의 점으로, 중요 공지만 한 번 띄운다 ---------- */
 let NOTICES=[];const nGet=k=>{try{return +localStorage.getItem(k)||0}catch(e){return 0}},nSet=(k,v)=>{try{localStorage.setItem(k,String(v))}catch(e){}};
 const nNew=()=>NOTICES.filter(n=>n.id>nGet('selah.nseen')).length;
@@ -2493,7 +2580,7 @@ function acBye(){openSheet(`<h2 class="h">탈퇴하기</h2><p>계정과 서버�
 async function acDoBye(){if(acBusy||!me)return;acLock(true,'지우는 중…');
   try{const r=await sb.rpc('delete_my_account');if(r.error)throw r.error;try{await sb.auth.signOut({scope:'local'})}catch(e){}me=null;prof=null;store=null;try{localStorage.removeItem('selah.owner')}catch(e){}acBusy=false;closeSheet();toast('탈퇴했어요. 서버의 기록을 지웠습니다')}
   catch(e){toast(acErr(e));acLock(false,'탈퇴하고 서버 기록 지우기')}}
-const LOGNAME={ACTION:'1분 실천',OBEY:'순종',NOTE:'신앙 노트',SCRAP_WORD:'말씀 담기',SCRAP_SONG:'찬양 담기',PRAY:'중보기도',COMPANION:'전도 기록',MET:'예수님 만남',PRAISE:'찬양 듣기',SHARE:'나눔 실천',STUDY:'「발견」 공부',READ:'성경 읽기'};
+const LOGNAME={ACTION:'1분 실천',OBEY:'순종',NOTE:'신앙 노트',SCRAP_WORD:'말씀 담기',SCRAP_SONG:'찬양 담기',PRAY:'중보기도',COMPANION:'전도 기록',MET:'예수님 만남',PRAISE:'찬양 듣기',SHARE:'나눔 실천',STUDY:'「발견」 공부',READ:'성경 읽기',PLAN:'계획',PRAYT:'기도 제목',YEARV:'올해의 말씀'};
 const kst=t=>{try{return new Date(t).toLocaleString('ko-KR',{timeZone:'Asia/Seoul',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false})}catch(e){return ''}};
 async function adminLoad(){
   if(!sb||!me||!isAdmin)return;openSheet(`<h2 class="h">운영자 화면</h2><p class="note">불러오는 중…</p>`);
@@ -2513,7 +2600,7 @@ function adminDraw(){
 ${list.length?list.map(f=>`<div style="border-top:1px solid var(--line);padding:10px 0"><span class="note">${kst(f.created_at)} · ${f.area==='여정'?'나의 셀라':esc(f.area)}${f.ver?' · '+esc(f.ver):''}</span><p style="margin:4px 0;white-space:pre-wrap;word-break:break-word">${esc(f.body)}</p>${f.contact?`<span class="note">연락처: ${esc(f.contact)}</span>`:''}</div>`).join(''):'<p class="note">아직 받은 의견이 없어요</p>'}</div>
 <div class="row"><button class="btn" data-act="admin">새로 고침</button><button class="btn line" data-act="member">뒤로</button></div>`)}
 function privacy(){openSheet(`<h2 class="h">개인정보 처리방침</h2>
-<div class="tier"><b>무엇을 받나요</b><p class="note">가입할 때: 이메일, 비밀번호, 별명, 지역(시·도는 필수, 시·군·구는 선택), 약관에 동의한 때와 약관 날짜, 소식 받기 여부.<br>카카오로 가입할 때: 카카오가 전해 주는 닉네임과 프로필 사진 주소, (동의한 경우) 이메일.<br>쓰는 동안: 내가 남긴 기록(실천, 신앙 노트, 읽은 장, 통독 진도와 완독 기록, 「발견」 진도 등).<br>의견 보내기: 적은 글, 고른 화면, 연락처(적은 경우), 기기 종류.<br>나눔에 올린 글과 사진, 감사 인사, 연락용 오픈채팅 주소: 서버에 보관하고, 확인을 거친 글과 거기에 남긴 감사 인사는 누구나 볼 수 있습니다. 「기도하기」를 누른 기록과 「필요해요」 글을 올린 때도 보관하며, 기도한 사람이 누구인지는 다른 사람에게 보이지 않고 수만 보입니다. 내 계정에서 고른 그림은 내가 올린 나눔 글과 함께 누구나 볼 수 있습니다. 협력교회·단체와 파트너가 올린 계정 사진은 서버에 보관하고, 운영자 확인을 거친 뒤 나눔 글과 함께 보입니다. 사진을 지우거나 탈퇴하면 함께 지웁니다. 별명과 지역이 글과 함께 보이며, 오픈채팅 주소는 로그인한 회원에게만 보입니다.<br>가입하지 않으면 기록은 이 휴대폰 안에만 있고 서버로 가지 않습니다.</p></div>
+<div class="tier"><b>무엇을 받나요</b><p class="note">가입할 때: 이메일, 비밀번호, 별명, 지역(시·도는 필수, 시·군·구는 선택), 약관에 동의한 때와 약관 날짜, 소식 받기 여부.<br>카카오로 가입할 때: 카카오가 전해 주는 닉네임과 프로필 사진 주소, (동의한 경우) 이메일.<br>쓰는 동안: 내가 남긴 기록(실천, 신앙 노트, 읽은 장, 통독 진도와 완독 기록, 「발견」 진도, 한 해 계획과 기도 제목과 그 결과 등).<br>의견 보내기: 적은 글, 고른 화면, 연락처(적은 경우), 기기 종류.<br>나눔에 올린 글과 사진, 감사 인사, 연락용 오픈채팅 주소: 서버에 보관하고, 확인을 거친 글과 거기에 남긴 감사 인사는 누구나 볼 수 있습니다. 「기도하기」를 누른 기록과 「필요해요」 글을 올린 때도 보관하며, 기도한 사람이 누구인지는 다른 사람에게 보이지 않고 수만 보입니다. 내 계정에서 고른 그림은 내가 올린 나눔 글과 함께 누구나 볼 수 있습니다. 협력교회·단체와 파트너가 올린 계정 사진은 서버에 보관하고, 운영자 확인을 거친 뒤 나눔 글과 함께 보입니다. 사진을 지우거나 탈퇴하면 함께 지웁니다. 별명과 지역이 글과 함께 보이며, 오픈채팅 주소는 로그인한 회원에게만 보입니다.<br>가입하지 않으면 기록은 이 휴대폰 안에만 있고 서버로 가지 않습니다.</p></div>
 <div class="tier"><b>왜 받나요</b><p class="note">로그인하고, 기록을 보관해 다른 기기에서도 기록을 이어 보도록 하기 위해서입니다. 지역은 나눔에서 가까운 이웃을 잇는 데 쓰고, 소식은 받겠다고 하신 분께만 이메일로 보냅니다. 신앙에 관한 기록은 민감한 정보여서 가입할 때 따로 동의를 받습니다. 개인의 기록은 광고에 쓰지 않고, 팔지 않으며, 교회·단체·기업을 포함한 어느 곳에도 넘기지 않습니다. 서비스 개선에는 개인을 알 수 없는 합계(가입자 수, 기록 종류별 건수 등)만 봅니다.</p></div>
 <div class="tier"><b>어디에, 언제까지 두나요</b><p class="note">보관은 미국 회사 Supabase, Inc.의 데이터베이스 서비스에 맡기며, 서버는 서울 지역에 있습니다. 비밀번호는 암호화되어 운영자도 볼 수 없습니다. 앱에서는 본인만 자기 기록을 읽을 수 있고, 다른 회원이나 운영자 화면에서는 기록 내용이 보이지 않습니다. 운영자는 기록 내용을 열람하지 않으며, 장애 해결이나 본인의 요청처럼 꼭 필요한 경우에만 최소한으로 접근합니다. 탈퇴하면 계정과 서버의 기록, 나눔에 올린 글과 사진을 바로 지웁니다. 의견으로 보내신 글은 서비스 개선에 쓰고, 지워 달라고 하시면 지웁니다.</p></div>
 <div class="tier"><b>바깥 서비스와 닿는 때</b><p class="note">아래 경우에는 접속 정보(IP 주소, 기기와 브라우저 종류)가 해당 회사에 전달됩니다. 내 기록 내용은 전달되지 않습니다.<br>앱을 열어 공지와 나눔 영상 목록을 받아 올 때: Supabase. 가입하지 않아도 해당됩니다.<br>카카오로 로그인할 때: 카카오(주식회사 카카오)의 로그인 화면을 거칩니다.<br>나눔 영상의 미리보기 그림을 보거나 영상을 재생할 때, 찬양 제목을 눌러 유튜브로 넘어갈 때: 유튜브(Google).<br>성경 본문 글꼴을 받아 올 때: Google Fonts(Google).<br>앱 화면을 내려받을 때: 앱 파일을 올려 둔 GitHub Pages(미국 GitHub, Inc.).<br>개역개정·새번역을 누를 때: 대한성서공회 사이트로 이동합니다.<br>셀라 알림을 켰을 때: 알림을 보낼 주소(브라우저가 만든 주소)와 정한 시간, 시간대를 서버(Supabase)에 보관하고, 알림은 쓰시는 브라우저 회사(Google, Apple 등)의 알림 서비스를 거쳐 전달됩니다. 알림을 끄면 지웁니다.</p></div>
