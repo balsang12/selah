@@ -665,6 +665,14 @@ body:has(#reader.on) #rBody div[data-v],body:has(#reader.on) #rBody div[data-v] 
 .vc-bar .btn{flex:none;width:auto;margin:0;padding:10px 16px;font-size:15px}
 .vc-x{flex:none;border:0;background:none;font-size:17px;color:var(--mute);padding:8px 6px}
 #reader.vc-on .rn-fab{display:none}#reader.vc-on .body{padding-bottom:96px}
+/* 찬양 탭을 한눈에: 적는 칸은 한 줄 높이(적으면 늘어남), 마음 단추는 작게 */
+#heart{min-height:52px!important;height:52px;max-height:96px;padding-top:14px!important;padding-bottom:12px!important;resize:none;line-height:1.4}
+#emo{gap:5px!important}
+#emo .chip{min-height:0!important;padding:6px 0!important;font-size:13.5px!important;border-radius:10px}
+#sub .sublbl{margin:0 0 6px!important;font-size:13px}
+#sub .chip{min-height:0!important;padding:6px 12px!important;font-size:13.5px!important}
+#btnCard #sub{padding:10px 12px!important;margin-top:8px!important}
+#v-rest .ccard{padding:12px 14px}
 </style>
 <div class="ov" id="study">
   <div class="bar"><button class="ghost" data-act="studyBack">← 돌아가기</button><b id="sTitle" style="cursor:default"></b></div>
@@ -2206,6 +2214,9 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;cons
   const v=t.closest('#rBody .vv');if(!v||t.closest('button,a'))return;const s=getSelection();if(s&&!s.isCollapsed)return;
   v.classList.toggle('pick');vcDraw()});
 window.addEventListener('load',()=>{const rb=$('#rBody');if(rb)new MutationObserver(()=>vcDraw()).observe(rb,{childList:true})});
+{const h=$('#heart');if(h){h.rows=1;const fit=()=>{h.style.height='52px';if(h.value)h.style.height=Math.min(96,Math.max(52,h.scrollHeight+2))+'px'};h.addEventListener('input',fit);fit()}}
+/* 마음 단추를 누르면 아래 가까운 마음 단추가 화면에 다 보이게 올려 준다 */
+document.addEventListener('click',e=>{if(!(e.target.closest&&e.target.closest('#emo [data-act=emo]')))return;setTimeout(()=>{const s=$('#sub'),m=$('#main');if(!s||!s.offsetParent)return;const nav=document.querySelector('nav.tabs,.tabbar,nav');const lim=(nav&&nav.getBoundingClientRect().top)||innerHeight;const over=s.getBoundingClientRect().bottom+10-lim;if(over>0)(m&&m.scrollHeight>m.clientHeight?m:document.scrollingElement).scrollBy({top:over,behavior:'smooth'})},60)});
 /* ---------- 나의 셀라: 맨 위 계정 줄 ---------- */
 function acctCardHTML(){
   if(typeof sb==='undefined'||!sb)return '';
