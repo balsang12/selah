@@ -2262,13 +2262,17 @@ rnOpen=function(){const d=rnDraft[rnKey()]||{t:'',v:''};
 function jDay(ts){const d=new Date(ts);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
 try{const v=JSON.parse(localStorage.getItem('selah.visit')||'[]'),k=jDay(Date.now());if(!v.includes(k)){v.push(k);localStorage.setItem('selah.visit',JSON.stringify(v.slice(-4000)))}}catch(e){}
 function openDays(){const s=new Set();try{JSON.parse(localStorage.getItem('selah.visit')||'[]').forEach(k=>s.add(k))}catch(e){}try{S.logs.forEach(l=>{if(l&&l.ts)s.add(jDay(l.ts))})}catch(e){}return Math.max(1,s.size)}
-/* 종려나무(대추야자): 찾은 날마다 열매 한 알. 30알이면 한 송이, 6송이(180알)가 차면 길옆에 새 나무. 열두 그루까지 */
-var PALM_CL=30,PALM_PER=180,PALM_POS=[[1122,956],[838,938],[936,852],[688,852],[842,790],[664,772],[972,740],[800,712],[962,680],[700,668],[852,650],[952,600]];
+/* 종려나무(대추야자): 찾은 날마다 열매 한 알. 300알이면 한 송이, 6송이(1,800알)가 차면 길옆에 새 나무. 열두 그루까지 */
+var PALM_CL=300,PALM_PER=1800,PALM_POS=[[1122,956],[838,938],[936,852],[688,852],[842,790],[664,772],[972,740],[800,712],[962,680],[700,668],[852,650],[952,600]];
+var PALM_R1=[2,3,4,5,5,4,4,2,1],PALM_R2=[4,7,9,11,12,13,14,15,15,16,16,16,16,16,15,15,14,13,12,11,10,8,7,5,4,3,3];
 function palmSVG(x,y,h,dates){const f=v=>v.toFixed(1),w=h*595/854,cy=y-h*.61;
   let o=`<ellipse cx="${f(x+h*.09)}" cy="${f(y)}" rx="${f(h*.2)}" ry="${f(h*.026)}" fill="#000" opacity=".26"/><image href="art/palm.webp" x="${f(x-w*.5)}" y="${f(y-h)}" width="${f(w)}" height="${f(h)}" preserveAspectRatio="none"/>`;
-  const AX=[-.05,.054,-.098,.102,-.018,.024],SL=[.03,.038,.012,.016,.07,.082],ROW=[2,3,4,5,5,4,4,2,1],r=h*.0058;let left=dates;
+  const AX=[-.05,.054,-.098,.102,-.018,.024],SL=[.03,.038,.012,.016,.07,.082],C=['#D9862A','#C2691F','#E39B3A'];let left=dates;
   for(let k=0;k<6&&left>0;k++){const ax=x+h*AX[k],sy=cy+h*SL[k];o+=`<path d="M${f(x+h*AX[k]*.25)} ${f(cy-h*.02)}Q${f(ax)} ${f(cy-h*.015)} ${f(ax)} ${f(sy)}" fill="none" stroke="#C08A30" stroke-width="${f(Math.max(.8,h*.006))}"/>`;
-    let m=Math.min(PALM_CL,left);left-=m;for(let j=0;j<ROW.length&&m>0;j++)for(let q=0;q<ROW[j]&&m>0;q++,m--){const dx=ax+(q-(ROW[j]-1)/2)*r*1.85,dy=sy+j*r*1.8;o+=`<ellipse cx="${f(dx)}" cy="${f(dy)}" rx="${f(r*.9)}" ry="${f(r*1.15)}" fill="${['#D9862A','#C2691F','#E39B3A'][(j+q+k)%3]}" stroke="#7A3F12" stroke-width="${f(r*.15)}"/>`}}
+    let m=Math.min(PALM_CL,left);left-=m;const ROW=m<=30?PALM_R1:PALM_R2,r=h*Math.max(.0023,.0058*Math.min(1,Math.sqrt(30/m))),big=r>h*.004,D=[[],[],[]];
+    for(let j=0;j<ROW.length&&m>0;j++)for(let q=0;q<ROW[j]&&m>0;q++,m--){const dx=ax+(q-(ROW[j]-1)/2)*r*1.85,dy=sy+j*r*1.8;
+      if(big)o+=`<ellipse cx="${f(dx)}" cy="${f(dy)}" rx="${f(r*.9)}" ry="${f(r*1.15)}" fill="${C[(j+q+k)%3]}" stroke="#7A3F12" stroke-width="${f(r*.15)}"/>`;else D[(j+q+k)%3].push(`M${f(dx-r)} ${f(dy)}a${f(r)} ${f(r*1.15)} 0 1 0 ${f(r*2)} 0a${f(r)} ${f(r*1.15)} 0 1 0 ${f(-r*2)} 0`)}
+    if(!big)o+=D.map((d,i)=>d.length?`<path d="${d.join('')}" fill="${C[i]}"/>`:'').join('')}
   return o}
 function palmGrove(od){const out=[];for(let i=0;i<PALM_POS.length;i++){const d=od-i*PALM_PER;if(d<=0)break;const p=PALM_POS[i],dates=Math.min(PALM_PER,d),h=sceneHt(p[1])*2*(.7+.3*Math.min(1,dates/60));
     out.push([p[1],palmSVG(p[0],p[1],h,dates)])}return out}
@@ -2308,7 +2312,7 @@ document.addEventListener('click',e=>{if(!(e.target.closest&&e.target.closest('[
   openSheet(`<h2 class="h">그림이 이렇게 바뀌어요</h2><p>이 그림은 내가 남긴 기록으로 그려져요. 기록이 쌓일수록 풍경이 달라져요.</p>
 <div class="tier"><b>광야에서 길로</b><p class="note">처음부터 길이 보이는 곳에서 출발해요. 그림 위 「출발점 고르기」에서 예수님을 만난 지 얼마나 됐는지 고르면 그만큼 앞에서 출발해요. 예수님을 아직 잘 모르시면 거기서 광야를 골라 주세요. 광야에서는 「발견」 1단계를 마치고 예수님을 만나면 길이 열려요.</p></div>
 <div class="tier"><b>순례자가 앞으로 가요</b><p class="note">셀라를 찾은 날이 쌓일수록 순례자가 길을 따라 성 쪽으로 나아가요. 쉬는 날이 있어도 뒤로 가지 않아요.</p></div>
-<div class="tier"><b>종려나무에 열매가 달려요</b><p class="note">셀라를 찾은 날마다 길가 종려나무(대추야자)에 열매가 한 알씩 달려요. 서른 알이 차면 새 송이가 생기고, 여섯 송이가 차면 길옆에 새 나무가 자라요. 열두 그루까지 늘어나요.</p></div>
+<div class="tier"><b>종려나무에 열매가 달려요</b><p class="note">셀라를 찾은 날마다 길가 종려나무(대추야자)에 열매가 한 알씩 달려요. 삼백 알이 차면 새 송이가 생기고, 여섯 송이가 차면 길옆에 새 나무가 자라요. 열두 그루까지 늘어나요.</p></div>
 <div class="tier"><b>아홉 빛이 순례자를 감싸요</b><p class="note">실천할 때마다 그 실천에 맞는 성령의 열매(갈 5:22-23)가 순례자 곁에 빛으로 켜져요. 같은 열매를 거듭 실천할수록 그 빛이 크고 밝아져요. 어느 빛이 어느 열매인지는 「아홉 열매」에서 볼 수 있어요.</p></div>
 <div class="tier"><b>땅이 푸르러지고 성이 지어져요</b><p class="note">실천이 쌓일수록 메마른 땅에 풀이 돋고 푸른 들이 되며, 멀리 새 예루살렘이 지어져요. 생명나무는 저 성 안에 있어요(계 22:2).</p></div>
 <div class="tier"><b>구름이 걷혀요</b><p class="note">신앙 노트를 적을 때마다 하늘의 구름이 하나씩 걷혀요.</p></div>
