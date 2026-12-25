@@ -2623,7 +2623,7 @@ var TT_RATE=[[.8,'느리게'],[1,'보통'],[1.25,'빠르게']];
 function ttOK(){return 'speechSynthesis' in window&&typeof SpeechSynthesisUtterance!=='undefined'}
 function ttVerses(){return [...document.querySelectorAll('#rBody div[data-v]')].map(d=>({n:+d.dataset.v,el:d.querySelector('.vv')})).filter(x=>x.el)}
 function ttSaveCfg(){try{localStorage.setItem('selah.tts',JSON.stringify({rate:TT.rate,auto:TT.auto}))}catch(e){}}
-function ttVoice(){try{const v=speechSynthesis.getVoices().filter(x=>/^ko/i.test(x.lang));return v.find(x=>x.localService)||v[0]||null}catch(e){return null}}
+function ttVoice(){try{const v=speechSynthesis.getVoices().filter(x=>/^ko([-_]|$)/i.test(x.lang));return v.find(x=>x.localService)||v[0]||null}catch(e){return null}}
 function ttMark(el){document.querySelectorAll('#rBody .vv.tt-now').forEach(v=>v.classList.remove('tt-now'));if(el){el.classList.add('tt-now');try{el.scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}}}
 function ttDraw(){const r=$('#reader');if(!r)return;let bar=$('#ttBar');if(!TT.on){if(bar)bar.remove();r.classList.remove('tt-on');ttMark(null);return}
   if(!bar){r.insertAdjacentHTML('beforeend','<div id="ttBar" class="vc-bar tt-bar"><button class="tt-pp" data-tt="toggle"></button><span id="ttRef"></span><button class="tt-s" data-tt="rate"></button><button class="tt-s" data-tt="auto"></button><button class="vc-x" data-tt="stop" aria-label="듣기 끝내기">✕</button></div>');bar=$('#ttBar')}
@@ -2653,7 +2653,7 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;cons
 /* ---------- 성경 듣기: 목소리 고르기(휴대폰에 있는 한국어 음성 가운데)와 낮은 목소리 ---------- */
 try{const c=JSON.parse(localStorage.getItem('selah.tts')||'{}');TT.voice=c.voice||'';TT.pitch=c.pitch||1}catch(e){TT.voice='';TT.pitch=1}
 ttSaveCfg=function(){try{localStorage.setItem('selah.tts',JSON.stringify({rate:TT.rate,auto:TT.auto,voice:TT.voice||'',pitch:TT.pitch||1}))}catch(e){}};
-function ttKo(){try{return speechSynthesis.getVoices().filter(x=>/^ko/i.test(x.lang))}catch(e){return []}}
+function ttKo(){try{return speechSynthesis.getVoices().filter(x=>/^ko([-_]|$)/i.test(x.lang))}catch(e){return []}}
 ttVoice=function(){const v=ttKo();return (TT.voice&&v.find(x=>x.name===TT.voice))||v.find(x=>x.localService)||v[0]||null};
 {const mk=window.SpeechSynthesisUtterance;if(mk){/* 읽을 때마다 고른 높낮이를 입힌다 */const sp=speechSynthesis.speak.bind(speechSynthesis);try{speechSynthesis.speak=function(u){try{u.pitch=TT.pitch||1}catch(e){}return sp(u)}}catch(e){}}}
 function ttVoiceSheet(){const v=ttKo(),cur=(ttVoice()||{}).name||'';
