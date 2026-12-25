@@ -645,6 +645,10 @@ header.top:has(~ #main #v-rest.on){display:none}
 .ps-key span{display:flex;align-items:center;gap:5px;white-space:nowrap}.ps-key b{color:var(--ink);font-weight:700}
 .ps-key i{width:10px;height:10px;border-radius:50%;flex:none}.ps-key i.yt{background:var(--terra,#C96F4A)}.ps-key i.sc{background:#9DB8A6}
 .ccard.typing .orline,.ccard.typing #emo,.ccard.typing #sub,.ccard.typing #praiseBox{display:none!important}
+.heart-in{display:flex;gap:8px;align-items:stretch;align-self:stretch}
+.heart-in textarea{flex:1;min-width:0}
+.heart-in .btn{flex:none;width:auto;padding:0 18px;margin:0}
+.ccard.typing #tellBtn{display:none}
 </style>
 <div class="ov" id="study">
   <div class="bar"><button class="ghost" data-act="studyBack">← 돌아가기</button><b id="sTitle" style="cursor:default"></b></div>
@@ -2139,8 +2143,10 @@ function heartFold(){const h=$('#heart');if(!h)return;const c=h.closest('.ccard'
 {const h=$('#heart');if(h){h.setAttribute('enterkeyhint','search');heartFold()}}
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='heart')heartFold()});
 document.addEventListener('focusin',e=>{if(e.target&&e.target.id==='heart'){const c=e.target.closest('.ccard');setTimeout(()=>{try{c.scrollIntoView({block:'start',behavior:'smooth'})}catch(x){}},250)}});
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&e.target&&e.target.id==='heart'&&e.target.value.trim()){e.preventDefault();e.target.blur();$('#tellBtn').click()}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&e.target&&e.target.id==='heart'&&e.target.value.trim()){e.preventDefault();e.target.blur();$('#heartGo').click()}});
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-heartx]')){const h=$('#heart');h.value='';heartFold();h.blur()}});
+/* 마음으로 검색: 적는 칸 오른쪽에 「검색」 단추를 붙인다(제목으로 검색과 같은 모양) */
+{const h=$('#heart');if(h&&!$('#heartGo')){const w=document.createElement('div');w.className='heart-in';h.parentNode.insertBefore(w,h);w.appendChild(h);w.insertAdjacentHTML('beforeend','<button class="btn" id="heartGo" data-act="tell">검색</button>');h.rows=2;h.style.alignSelf=''}}
 /* ---------- 나의 셀라: 맨 위 계정 줄 ---------- */
 function acctCardHTML(){
   if(typeof sb==='undefined'||!sb)return '';
