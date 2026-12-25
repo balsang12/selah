@@ -659,6 +659,12 @@ header.top:has(~ #main #v-rest.on){display:none}
 /* 성경 읽기: 글을 고를 때 뒤에 가려진 화면이나 단추까지 잡히지 않게, 본문만 고를 수 있게 한다 */
 body:has(#reader.on) :not(input):not(textarea){-webkit-user-select:none!important;user-select:none!important}
 body:has(#reader.on) #rBody div[data-v],body:has(#reader.on) #rBody div[data-v] :not(button):not(input):not(textarea){-webkit-user-select:text!important;user-select:text!important}
+.vv.pick{background:#E6EEE8;box-shadow:inset 3px 0 0 var(--sage)}
+.vc-bar{position:absolute;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:4;display:flex;align-items:center;gap:8px;padding:10px 10px 10px 16px;border-radius:16px;background:var(--card);border:1px solid var(--line);box-shadow:0 8px 24px rgba(45,41,38,.2)}
+.vc-bar #vcRef{flex:1;min-width:0;font-weight:700;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vc-bar .btn{flex:none;width:auto;margin:0;padding:10px 16px;font-size:15px}
+.vc-x{flex:none;border:0;background:none;font-size:17px;color:var(--mute);padding:8px 6px}
+#reader.vc-on .rn-fab{display:none}#reader.vc-on .body{padding-bottom:96px}
 </style>
 <div class="ov" id="study">
   <div class="bar"><button class="ghost" data-act="studyBack">← 돌아가기</button><b id="sTitle" style="cursor:default"></b></div>
@@ -2178,6 +2184,28 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
  const p=$('#btnCard .cbody>p');if(p)p.remove()}
 /* 버튼으로 검색: 큰 단추 없이, 가까운 마음을 고르면 바로 결과를 보여 준다 */
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#sub [data-act=tag]');if(!t)return;setTimeout(()=>{if(!S.tag)return;const h=$('#heart');if(h)h.value='';tell()},0)});
+/* 성경 읽기: 절을 톡 누르면 골라지고(여러 절도), 아래 줄에서 복사하거나 노트로 가져간다 */
+function vcPicked(){return [...document.querySelectorAll('#rBody div[data-v]')].filter(d=>d.querySelector('.vv.pick')).map(d=>({n:+d.dataset.v,el:d.querySelector('.vv')}))}
+function vcSpan(ns){const o=[];let a=ns[0],b=ns[0];for(let i=1;i<=ns.length;i++){if(ns[i]===b+1){b=ns[i];continue}o.push(a===b?''+a:a+'-'+b);a=b=ns[i]}return o.join(',')}
+function vcRef(ns){return chName(R.b,R.c).replace(/\s*(\d+)\s*(장|편)$/,' $1')+':'+vcSpan(ns)}
+function vcText(el){const c=el.cloneNode(true);c.querySelectorAll('sup').forEach(s=>s.remove());return c.textContent.replace(/\s+/g,' ').trim()}
+function vcDraw(){const r=$('#reader');if(!r)return;let bar=$('#vcBar');const p=vcPicked();
+  if(!p.length){if(bar)bar.remove();r.classList.remove('vc-on');return}
+  if(!bar){r.insertAdjacentHTML('beforeend','<div id="vcBar" class="vc-bar"><span id="vcRef"></span><button class="btn" data-vc="copy">복사</button><button class="btn sage" data-vc="note">노트</button><button class="vc-x" data-vc="x" aria-label="고른 절 풀기">✕</button></div>');bar=$('#vcBar')}
+  $('#vcRef').textContent=vcRef(p.map(x=>x.n));r.classList.add('vc-on')}
+function vcClear(){document.querySelectorAll('#rBody .vv.pick').forEach(v=>v.classList.remove('pick'));vcDraw()}
+function vcPut(t){const fb=()=>{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;left:-9999px;top:0';document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();return ok};
+  if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(t).then(()=>true,()=>fb());return Promise.resolve(fb())}
+document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;const b=t.closest('[data-vc]');
+  if(b){const p=vcPicked(),ns=p.map(x=>x.n);
+    if(b.dataset.vc==='x'){vcClear();return}
+    if(b.dataset.vc==='copy'){const body=p.length===1?vcText(p[0].el):p.map(x=>x.n+' '+vcText(x.el)).join('\n');
+      vcPut(body+'\n('+vcRef(ns)+', '+verName()+')').then(ok=>{toast(ok?(p.length===1?'한 절을 복사했어요':p.length+'절을 복사했어요'):'복사하지 못했어요. 글을 길게 눌러 복사해 주세요');if(ok)vcClear()});return}
+    if(b.dataset.vc==='note'){const d=rnDraft[rnKey()]||{t:'',v:''};rnDraft[rnKey()]={t:d.t,v:vcSpan(ns).slice(0,7)};vcClear();rnOpen();return}
+    return}
+  const v=t.closest('#rBody .vv');if(!v||t.closest('button,a'))return;const s=getSelection();if(s&&!s.isCollapsed)return;
+  v.classList.toggle('pick');vcDraw()});
+window.addEventListener('load',()=>{const rb=$('#rBody');if(rb)new MutationObserver(()=>vcDraw()).observe(rb,{childList:true})});
 /* ---------- 나의 셀라: 맨 위 계정 줄 ---------- */
 function acctCardHTML(){
   if(typeof sb==='undefined'||!sb)return '';
