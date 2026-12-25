@@ -753,6 +753,8 @@ header.top:has(~ #main #v-standard.on){display:none}
 .tt-pp{flex:none;width:42px;height:42px;border-radius:50%;border:0;background:var(--sage);display:grid;place-items:center;padding:0}.tt-pp svg{width:20px;height:20px;fill:#fff}
 .tt-s{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;font:inherit;font-size:12.500px;color:var(--ink);padding:7px 10px;white-space:nowrap}
 .tt-s[aria-pressed=true]{background:var(--sage);border-color:var(--sage);color:#fff;font-weight:700}
+.tt-vl button[aria-pressed=true]{background:#EEF2EE;font-weight:700}.tt-vl button span{font-size:12px;color:var(--mute);font-weight:400}
+@media(max-width:350px){.tt-bar .tt-s{padding:7px 8px;font-size:12px}.tt-bar{gap:5px}.tt-pp{width:38px;height:38px}}
 </style>
 <div class="ov" id="study">
   <div class="bar"><button class="ghost" data-act="studyBack">← 돌아가기</button><b id="sTitle" style="cursor:default"></b></div>
@@ -2648,6 +2650,23 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;cons
     if(a==='auto'){TT.auto=!TT.auto;ttSaveCfg();ttDraw();toast(TT.auto?'이 장이 끝나면 다음 장도 읽어요':'이 장만 읽어요');return}
     return}
   if(TT.on){const v=t.closest('#rBody .vv');if(v&&!t.closest('button,a')){e.stopPropagation();e.preventDefault();const vs=ttVerses(),i=vs.findIndex(x=>x.el===v);if(i>=0)ttSay(i)}}},true);
+/* ---------- 성경 듣기: 목소리 고르기(휴대폰에 있는 한국어 음성 가운데)와 낮은 목소리 ---------- */
+try{const c=JSON.parse(localStorage.getItem('selah.tts')||'{}');TT.voice=c.voice||'';TT.pitch=c.pitch||1}catch(e){TT.voice='';TT.pitch=1}
+ttSaveCfg=function(){try{localStorage.setItem('selah.tts',JSON.stringify({rate:TT.rate,auto:TT.auto,voice:TT.voice||'',pitch:TT.pitch||1}))}catch(e){}};
+function ttKo(){try{return speechSynthesis.getVoices().filter(x=>/^ko/i.test(x.lang))}catch(e){return []}}
+ttVoice=function(){const v=ttKo();return (TT.voice&&v.find(x=>x.name===TT.voice))||v.find(x=>x.localService)||v[0]||null};
+{const mk=window.SpeechSynthesisUtterance;if(mk){/* 읽을 때마다 고른 높낮이를 입힌다 */const sp=speechSynthesis.speak.bind(speechSynthesis);try{speechSynthesis.speak=function(u){try{u.pitch=TT.pitch||1}catch(e){}return sp(u)}}catch(e){}}}
+function ttVoiceSheet(){const v=ttKo(),cur=(ttVoice()||{}).name||'';
+  openSheet(`<h2 class="h">목소리</h2>${v.length>1?`<p class="note">이 휴대폰에 있는 한국어 목소리예요. 눌러서 들어 보고 고르세요.</p><div class="sh-menu tt-vl">${v.map((x,i)=>`<button data-tt="voice" data-n="${esc(x.name)}" aria-pressed="${x.name===cur}">목소리 ${i+1}<span>${esc(x.name)}</span></button>`).join('')}</div>`:`<p class="note">이 휴대폰은 한국어 목소리를 하나만 내어 줘서, 셀라 안에서 남성·여성을 바꿀 수 없어요. 아래 두 가지 방법이 있어요.</p>`}
+<div class="tier"><b>목소리 높낮이</b><p class="note">낮게 하면 더 굵고 낮은 소리로 읽어요. 남성 목소리와 똑같지는 않아요.</p><div class="pl-sts">${[[1,'보통'],[.8,'조금 낮게'],[.6,'낮게']].map(p=>`<button class="chip" data-tt="pitch" data-p="${p[0]}" aria-pressed="${(TT.pitch||1)===p[0]}">${p[1]}</button>`).join('')}</div></div>
+<div class="tier"><b>휴대폰 설정에서 남성 목소리로 바꾸기</b><p class="note">휴대폰의 「설정」에서 "글자 읽어 주기"(TTS)를 찾아, 쓰는 음성 엔진의 설정에서 한국어 목소리를 남성으로 고르세요. 바꾼 뒤 셀라를 다시 열면 그 목소리로 읽어요. 메뉴 이름은 휴대폰마다 조금 달라요.</p></div>
+<button class="btn line" data-act="closeSheet">닫기</button>`)}
+{const d0=ttDraw;ttDraw=function(){d0();const bar=$('#ttBar');if(bar&&!bar.querySelector('[data-tt=vsheet]')){const x=bar.querySelector('[data-tt=stop]');x.insertAdjacentHTML('beforebegin','<button class="tt-s" data-tt="vsheet">목소리</button>')}}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-tt=vsheet],[data-tt=voice],[data-tt=pitch]');if(!b)return;e.stopPropagation();const a=b.dataset.tt;
+  if(a==='vsheet'){ttVoiceSheet();return}
+  if(a==='voice'){TT.voice=b.dataset.n;ttSaveCfg();document.querySelectorAll('#sheet [data-tt=voice]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.n===TT.voice))}
+  if(a==='pitch'){TT.pitch=+b.dataset.p;ttSaveCfg();document.querySelectorAll('#sheet [data-tt=pitch]').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.p===TT.pitch))}
+  if(TT.on)ttSay(TT.i)},true);
 /* ---------- 공지: 새 공지는 안내 버튼의 점으로, 중요 공지만 한 번 띄운다 ---------- */
 let NOTICES=[];const nGet=k=>{try{return +localStorage.getItem(k)||0}catch(e){return 0}},nSet=(k,v)=>{try{localStorage.setItem(k,String(v))}catch(e){}};
 const nNew=()=>NOTICES.filter(n=>n.id>nGet('selah.nseen')).length;
