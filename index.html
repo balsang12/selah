@@ -724,6 +724,17 @@ header.top:has(~ #main #v-standard.on){display:none}
 #v-standard .ccard{padding:12px 14px}#kwCard #qres:empty{display:none}#kwCard #qres{margin-top:8px}
 #v-standard>#stdBody{display:none!important}
 .pill.nr{background:#E6EEE8;color:var(--sage);font-weight:700}
+/* 내가 정한 실천 */
+.ua-card .cbody{display:flex;flex-direction:column;gap:9px;align-items:stretch}
+.ua-it{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center}
+.ua-ck{width:34px;height:34px;flex:none;border-radius:50%;border:2px solid var(--line);background:var(--card);display:grid;place-items:center;padding:0}
+.ua-ck svg{width:18px;height:18px;fill:none;stroke:transparent;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.ua-it.on .ua-ck{background:var(--sage);border-color:var(--sage)}.ua-it.on .ua-ck svg{stroke:#fff}
+.ua-tx{display:flex;flex-direction:column;gap:2px;min-width:0;text-align:left;font:inherit;color:var(--ink);background:none;border:0;padding:2px 0}
+.ua-tx b{font-size:15.500px;line-height:1.45;font-weight:600;overflow-wrap:anywhere}.ua-tx small{font-size:12.500px;color:var(--mute);display:flex;flex-wrap:wrap;align-items:center;gap:4px;overflow-wrap:anywhere}
+.ua-it.on .ua-tx b{color:var(--mute)}.ua-m{font-size:12.500px;white-space:nowrap}
+.ua-sub{margin:2px 2px -4px;font-size:13px;font-weight:700;color:var(--mute)}
+.pl-form #uaText{flex:none;height:76px;resize:none}.pl-form #uaMemo{flex:1;min-height:70px;resize:none;max-height:none!important;height:auto!important}
 </style>
 <div class="ov" id="study">
   <div class="bar"><button class="ghost" data-act="studyBack">← 돌아가기</button><b id="sTitle" style="cursor:default"></b></div>
@@ -1647,7 +1658,7 @@ function renderNote(){
   const first=S.logs.length?Math.min.apply(null,S.logs.map(l=>l.ts)):Date.now();
   const days=Math.floor((new Date().setHours(0,0,0,0)-new Date(first).setHours(0,0,0,0))/864e5)+1;
   const fmt=ts=>{const d=new Date(ts);return `${d.getMonth()+1}월 ${d.getDate()}일 ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
-  const tl=S.logs.filter(l=>l.type!=='PLAN'&&l.type!=='PRAYT'&&l.type!=='YEARV').sort((a,b)=>b.ts-a.ts).slice(0,60);
+  const tl=S.logs.filter(l=>l.type!=='PLAN'&&l.type!=='PRAYT'&&l.type!=='YEARV'&&l.type!=='MYACT').sort((a,b)=>b.ts-a.ts).slice(0,60);
   const mem=S.logs.filter(l=>l.fruit&&FRUITS[l.fruit]).sort((x,y)=>y.ts-x.ts).slice(0,12),cnt2=k=>S.logs.filter(l=>l.type===k).length,comp=cnt2('COMPANION'),met=(cnt2('MET')>0&&studyGate())||faithBase()>0||!faithLog();
   $('#v-note').innerHTML=`<div class="tg"><div class="tg-h"><b>내 믿음의 여정</b><button class="link" data-tg="1">그림은 어떻게 바뀌나요?</button></div><p>기록할 때마다 위 그림이 조금씩 달라져요.</p>${met?(faithLog()||cnt2('MET')?'':'<div class="tg-f"><span>예수님을 만난 지 얼마나 되셨나요?</span><button class="btn line" data-fa="open">출발점 고르기 ›</button></div>'):'<div class="tg-f"><span>이미 믿고 계신가요?</span><button class="btn sage" data-fa="open">길이 보이는 여정에서 시작 ›</button></div>'}</div><div class="tree">${sceneSVG({fl,days,comp,met,base:faithBase(),member:trial(),read:readSet().size,wl:(typeof planAll==='function'?planAll().hist.length:0),notes:cnt2('NOTE'),study:[...studyDone()].filter(x=>x<ST_GATE).length,praise:cnt2('PRAISE'),share:cnt2('SHARE')+cnt2('PRAY')})}<div class="cap2"><div class="c-g c9">${[[openDays().toLocaleString()+'<i>일</i>','출석'],[cnt2('PRAISE').toLocaleString()+'<i>번</i>','찬양'],[readSet().size.toLocaleString()+'<i>장</i>','성경 읽기'],[comp.toLocaleString()+'<i>명</i>','전도'],[cnt2('NOTE').toLocaleString()+'<i>편</i>','노트'],[(cnt2('SHARE')+cnt2('PRAY')).toLocaleString()+'<i>번</i>','나눔']].map(x=>`<span><b>${typeof x[0]==='number'?x[0].toLocaleString():x[0]}</b>${x[1]}</span>`).join('')}</div></div></div>
   ${met?`<div class="ccard"><div class="cbody"><span class="cbadge">발견 · ${studyDone().size}/${ST_TOTAL}과</span><b class="ct">${studyDone().size>=ST_TOTAL?'발견 과정을 모두 마쳤어요':'하나님의 나라를 더 깊이 만나는 길'}</b><p>${studyDone().size>=ST_TOTAL?'언제든 다시 읽을 수 있어요.':'구약의 약속에서 복음서, 교회, 완성까지 순례길에서 이어 갑니다.'}</p><button class="btn" data-act="study" style="align-self:stretch">${studyDone().size>=ST_TOTAL?'다시 읽기':'발견 과정 이어가기'}</button></div></div>`:`<div class="ccard" style="border-color:var(--terra)"><div class="cbody"><span class="cbadge">여정의 시작 · 발견</span><b class="ct">길이요 진리이신 예수님을 만나는 길</b><p>지금은 아직 길이 보이지 않는 여정이에요. 「발견」 1단계 다섯 과를 지나 예수님을 만나면 길이 보이기 시작해요.</p><button class="btn" data-act="study" style="align-self:stretch">${studyGate()?'예수님을 만나러 가기':`발견 과정 ${studyDone().size?'이어가기':'시작하기'} (${Math.min(ST_GATE,[...studyDone()].filter(x=>x<ST_GATE).length)}/${ST_GATE})`}</button></div></div>`}
@@ -2546,6 +2557,33 @@ try{const ADD={사랑:['가족 한 사람에게 "사랑해요" 말이나 글로 
  let n=MIS.length;if(n<20)for(let r=0;r<5;r++)Object.keys(ADD).forEach(f=>{MIS.push(['m'+(++n),ADD[f][r],f])})}catch(e){}
 msPick=function(){const c={},last={};S.logs.forEach(l=>{if(l.fruit)c[l.fruit]=(c[l.fruit]||0)+1;if(l.mid)last[l.mid]=Math.max(last[l.mid]||0,l.ts)});const d=Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5),N=MIS.length;
   const o=MIS.map((m,i)=>[last[m[0]]?1:0,c[m[2]]||0,last[m[0]]||0,(i*7+d*13)%N,m]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]||a[2]-b[2]||a[3]-b[3]).map(x=>x[4]);return o[(S.msSkip||0)%o.length]};
+/* ---------- 내가 정한 실천: 스스로 적고(다섯 개까지), 한 날 체크한다. 안 한 날은 세지 않는다 ---------- */
+try{TYPES.MYACT='내가 정한 실천'}catch(e){}
+var UA_MAX=5;
+function uaList(){return S.logs.filter(l=>l.type==='MYACT'&&l.st!=='done').sort((a,b)=>a.ts-b.ts)}
+function uaDone(d){return S.logs.find(l=>l.type==='ACTION'&&l.mid==='u:'+d.id&&l.day===today())}
+function uaRow(d){const dn=uaDone(d);return `<div class="ua-it${dn?' on':''}"><button class="ua-ck" data-ua="check" data-id="${d.id}" aria-pressed="${!!dn}" aria-label="${dn?'했어요, 누르면 취소':'했으면 누르기'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></button><button class="ua-tx" data-ua="edit" data-id="${d.id}"><b>${esc(d.content)}</b><small>${d.fr?fdot(d.fr)+esc(d.fr)+' · ':''}${d.rep==='daily'?'매일':'한 번만'}${dn&&dn.memo?' · '+esc(dn.memo):''}</small></button>${dn?`<button class="link ua-m" data-ua="memo" data-id="${d.id}">${dn.memo?'고치기':'한 줄 남기기'}</button>`:''}</div>`}
+function uaHTML(){const a=uaList();return `<div class="ccard ua-card"><div class="cbody"><div class="pl-h"><b>내가 정한 실천</b>${a.length<UA_MAX?'<button class="btn sage" data-ua="add">+ 내 실천 적기</button>':''}</div>${a.length?a.map(uaRow).join(''):'<p class="note" style="margin:0">내 삶에 필요한 작은 실천을 스스로 적어 보세요. 예) 퇴근하면 아이와 10분 놀기</p>'}${a.length>=UA_MAX?`<p class="note" style="margin:0">한 번에 ${UA_MAX}개까지 둘 수 있어요. 마친 것은 지워서 자리를 내 주세요.</p>`:''}</div></div>`}
+{const mb=MISBODY;MISBODY=function(done){const h=mb(done),i=h.indexOf('</div></div>')+12;return h.slice(0,i)+uaHTML()+h.slice(i).replace('<div class="ccard ms-card">',(uaList().length?'<p class="ua-sub">셀라가 권하는 오늘의 하나</p>':'')+'<div class="ccard ms-card">')}}
+function uaForm(d){S.uaF={id:d?d.id:null,fr:d?d.fr||'':'',rep:d?d.rep||'daily':'daily'};
+  openSheet(`<div class="ps-top rn-top"><div class="ps-hd"><h2 class="h">${d?'내 실천 고치기':'내 실천 적기'}</h2><button class="btn sage rn-save" data-ua="save">저장</button><button class="ps-x" data-act="closeSheet" aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>닫기</button></div></div><div class="sh-form rn-form pl-form"><textarea class="inp" id="uaText" maxlength="60" placeholder="예) 퇴근하면 아이와 10분 놀기">${d?esc(d.content):''}</textarea>
+<span class="note">얼마나 자주 할까요?</span><div class="pl-sts">${[['daily','매일'],['once','한 번만']].map(x=>`<button class="chip" data-ua="rep" data-r="${x[0]}" aria-pressed="${S.uaF.rep===x[0]}">${x[1]}</button>`).join('')}</div>
+<span class="note">어느 열매에 가까운가요? (선택 · 고르면 그 빛이 밝아져요)</span><div class="pl-cs">${Object.keys(FRUITS).map(f=>`<button class="chip" data-ua="fr" data-f="${f}" aria-pressed="${S.uaF.fr===f}">${f}</button>`).join('')}</div>${d?'<button class="link pl-del" data-ua="del">이 실천 지우기</button>':''}</div>`);
+  $('#sheet').classList.add('pstop');psFit();if(!d){const t=$('#uaText');if(t)t.focus()}}
+function uaMemo(d){const dn=uaDone(d);if(!dn)return;S.uaF={memoOf:dn.id,base:d.content};openSheet(`<div class="ps-top rn-top"><div class="ps-hd"><h2 class="h">한 줄 남기기</h2><button class="btn sage rn-save" data-ua="msave">저장</button><button class="ps-x" data-act="closeSheet" aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>닫기</button></div></div><div class="sh-form rn-form pl-form"><p class="ms-q"><b>${esc(d.content)}</b></p><textarea class="inp" id="uaMemo" maxlength="200" placeholder="해 보니 어땠는지 한 줄 (선택)">${esc(dn.memo||'')}</textarea></div>`);$('#sheet').classList.add('pstop');psFit();const t=$('#uaMemo');if(t)t.focus()}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-ua]');if(!b)return;const a=b.dataset.ua,F=S.uaF||{},d=b.dataset.id&&S.logs.find(l=>l.id===b.dataset.id);
+  if(a==='add'){uaForm(null);return}
+  if(a==='edit'){if(d)uaForm(d);return}
+  if(a==='memo'){if(d)uaMemo(d);return}
+  if(a==='rep'){F.rep=b.dataset.r;document.querySelectorAll('#sheet [data-ua=rep]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.r===F.rep));return}
+  if(a==='fr'){F.fr=F.fr===b.dataset.f?'':b.dataset.f;document.querySelectorAll('#sheet [data-ua=fr]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.f===F.fr));return}
+  if(a==='check'){if(!d)return;const dn=uaDone(d);if(dn){delLog(dn.id);toast('취소했어요');return}
+    addLog('ACTION',d.content,d.fr||null,{mid:'u:'+d.id});if(!d.fr)toast('기록했어요');if(d.rep==='once'){d.st='done';plSave(d);renderNote()}return}
+  if(a==='del'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='한 번 더 누르면 지워져요';return}const id=F.id;closeSheet();delLog(id);toast('지웠어요');return}
+  if(a==='msave'){const l=S.logs.find(x=>x.id===F.memoOf),tx=(($('#uaMemo')||{}).value||'').trim().slice(0,200);if(l){l.memo=tx;l.content=F.base+(tx?' — '+tx:'');plSave(l)}closeSheet();renderNote();toast(tx?'남겼어요':'비워 두었어요');return}
+  if(a==='save'){const tx=(($('#uaText')||{}).value||'').trim();if(tx.length<2){toast('실천할 것을 적어 주세요');const t=$('#uaText');if(t)t.focus();return}
+    if(!F.id){if(uaList().length>=UA_MAX){closeSheet();toast(`한 번에 ${UA_MAX}개까지 둘 수 있어요`);return}closeSheet();addLog('MYACT',tx,null,{fr:F.fr||'',rep:F.rep||'daily'});toast('적어 두었어요');return}
+    const l=S.logs.find(x=>x.id===F.id);if(l){l.content=tx;l.fr=F.fr||'';l.rep=F.rep||'daily';plSave(l)}closeSheet();renderNote();toast('고쳤어요')}});
 /* ---------- 공지: 새 공지는 안내 버튼의 점으로, 중요 공지만 한 번 띄운다 ---------- */
 let NOTICES=[];const nGet=k=>{try{return +localStorage.getItem(k)||0}catch(e){return 0}},nSet=(k,v)=>{try{localStorage.setItem(k,String(v))}catch(e){}};
 const nNew=()=>NOTICES.filter(n=>n.id>nGet('selah.nseen')).length;
@@ -2674,7 +2712,7 @@ function acBye(){openSheet(`<h2 class="h">탈퇴하기</h2><p>계정과 서버�
 async function acDoBye(){if(acBusy||!me)return;acLock(true,'지우는 중…');
   try{const r=await sb.rpc('delete_my_account');if(r.error)throw r.error;try{await sb.auth.signOut({scope:'local'})}catch(e){}me=null;prof=null;store=null;try{localStorage.removeItem('selah.owner')}catch(e){}acBusy=false;closeSheet();toast('탈퇴했어요. 서버의 기록을 지웠습니다')}
   catch(e){toast(acErr(e));acLock(false,'탈퇴하고 서버 기록 지우기')}}
-const LOGNAME={ACTION:'1분 실천',OBEY:'순종',NOTE:'신앙 노트',SCRAP_WORD:'말씀 담기',SCRAP_SONG:'찬양 담기',PRAY:'중보기도',COMPANION:'전도 기록',MET:'예수님 만남',PRAISE:'찬양 듣기',SHARE:'나눔 실천',STUDY:'「발견」 공부',READ:'성경 읽기',PLAN:'계획',PRAYT:'기도 제목',YEARV:'올해의 말씀'};
+const LOGNAME={ACTION:'1분 실천',OBEY:'순종',NOTE:'신앙 노트',SCRAP_WORD:'말씀 담기',SCRAP_SONG:'찬양 담기',PRAY:'중보기도',COMPANION:'전도 기록',MET:'예수님 만남',PRAISE:'찬양 듣기',SHARE:'나눔 실천',STUDY:'「발견」 공부',READ:'성경 읽기',PLAN:'계획',PRAYT:'기도 제목',YEARV:'올해의 말씀',MYACT:'내가 정한 실천'};
 const kst=t=>{try{return new Date(t).toLocaleString('ko-KR',{timeZone:'Asia/Seoul',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false})}catch(e){return ''}};
 async function adminLoad(){
   if(!sb||!me||!isAdmin)return;openSheet(`<h2 class="h">운영자 화면</h2><p class="note">불러오는 중…</p>`);
