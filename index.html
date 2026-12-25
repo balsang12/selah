@@ -1507,7 +1507,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-fa]');if(!
   if(typeof renderNote==='function')renderNote();toast(f?'길이 보이는 나의 셀라에서 시작해요':'광야에서 시작해요')});
 
 /* ---------- 나의 셀라 ---------- */
-const STAGES=[[0,'겨자씨'],[30,'새싹'],[365,'어린 나무'],[3650,'가지를 뻗는 나무'],[20000,'생명나무']];
+const STAGES=[[0,'겨자씨'],[7,'새싹'],[30,'어린 나무'],[120,'가지를 뻗는 나무'],[365,'생명나무']];const JFULL=1000;
 const PATHP=[[1010,965],[900,900],[790,850],[716,800],[760,766],[860,745],[915,716],[890,690],[790,668],[736,650],[800,633],[880,620],[905,560],[912,480],[960,440],[1040,400],[1045,374]];
 const RIVER=[[330,636],[140,672],[50,705],[70,745],[200,765],[340,792],[470,812],[462,872],[395,912],[310,982],[0,982],[0,870],[110,850],[245,812],[110,790],[0,765],[0,690],[110,655],[250,638]];
 const TSZ=[[131,52,74,0],[131,136,170,1],[259,357,400,3],[259,357,530,3],[386,429,580,4]],TCAN=[null,null,[432,402,140,106],[432,308,186,141],[432,319,254,203]];
@@ -1537,7 +1537,7 @@ function sceneClouds(){
 function sceneSVG(a){
   const n=a.fl.length,fl=(n>2500?a.fl.filter((_,i)=>Math.floor(i*2500/n)!==Math.floor((i-1)*2500/n)):a.fl).map((f,i)=>[(Math.sin(i*99.13+1)*10000)%1,f]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]),W=1227,H=982,KEYS=Object.keys(FRUITS),met=a.met,P=a.praise,SH=a.share,comp=a.comp;
   const lvl=(v,T)=>{let k=0;T.forEach((t,i)=>{if(v>=t)k=i+1});return k};
-  const FULL=STAGES[4][0],tree=n<1?-1:lvl(n,STAGES.slice(1).map(x=>x[0])),city=met?lvl(n,[365,3650,11000,FULL]):0,vil=met?lvl(comp,[3,10,30]):0,joy=met?lvl(SH,[30,300,1000,2500]):0,pct=Math.min(100,Math.round(100*((a.base||0)+(1-(a.base||0))*Math.sqrt(Math.min(1,n/FULL)))));
+  const FULL=JFULL,od=a.open!=null?a.open:openDays(),jprog=(a.base||0)+(1-(a.base||0))*Math.min(1,od/365),tree=n<1?-1:lvl(n,STAGES.slice(1).map(x=>x[0])),city=met?lvl(n,[30,120,365,FULL]):0,vil=met?lvl(comp,[3,10,30]):0,joy=met?lvl(SH,[3,15,50,150]):0,pct=Math.min(100,Math.round(100*jprog));
   const FB='font-family="Pretendard,Apple SD Gothic Neo,Malgun Gothic,sans-serif"';
   const mix=(h,t,k)=>'#'+[1,3,5].map(i=>Math.round(parseInt(h.slice(i,i+2),16)*(1-k)+t*k).toString(16).padStart(2,'0')).join('');
   const pill=(x,y,txt,anchor)=>{const w=txt.length*31+40,x0=Math.max(10,Math.min(W-10-w,anchor==='l'?x-w:anchor==='r'?x:x-w/2));return `<rect x="${x0.toFixed(0)}" y="${(y-26).toFixed(0)}" width="${w}" height="50" rx="25" fill="#FFFDF8" opacity=".93"/><text x="${(x0+w/2).toFixed(0)}" y="${(y+11).toFixed(0)}" text-anchor="middle" font-size="31" font-weight="600" fill="#2D2926" ${FB}>${txt}</text>`};
@@ -1549,7 +1549,7 @@ function sceneSVG(a){
   const blue=Math.max(0,Math.min(1,(extra-60)/540)),bluesky=blue>0?`<rect width="${W}" height="${H}" fill="#2F86E8" opacity="${(.3*blue).toFixed(2)}" mask="url(#cfade)" style="mix-blend-mode:multiply"/>`:'';
   let o=`<defs>${KEYS.map((k,i)=>`<radialGradient id="fg${i}" cx=".36" cy=".3" r=".75"><stop offset="0" stop-color="${mix(FRUITS[k],255,.6)}"/><stop offset=".45" stop-color="${FRUITS[k]}"/><stop offset="1" stop-color="${mix(FRUITS[k],0,.45)}"/></radialGradient>`).join('')}<linearGradient id="ttop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1B2530" stop-opacity=".62"/><stop offset="1" stop-color="#1B2530" stop-opacity="0"/></linearGradient><radialGradient id="tray" cx=".93" cy=".2" r=".9"><stop offset="0" stop-color="#FFE9A8" stop-opacity=".9"/><stop offset=".5" stop-color="#FFD98A" stop-opacity=".25"/><stop offset="1" stop-color="#FFD98A" stop-opacity="0"/></radialGradient><radialGradient id="tvig" cx=".5" cy=".55" r=".75"><stop offset=".15" stop-color="#05070C" stop-opacity="0"/><stop offset="1" stop-color="#05070C" stop-opacity=".95"/></radialGradient><radialGradient id="tglory" cx=".885" cy=".24" r="1.05"><stop offset="0" stop-color="#FFFFFF" stop-opacity="1"/><stop offset=".22" stop-color="#FFF4CC" stop-opacity=".8"/><stop offset=".6" stop-color="#FFE9A8" stop-opacity=".3"/><stop offset="1" stop-color="#FFE9A8" stop-opacity="0"/></radialGradient>${WDEF}</defs>`;
   if(!met)o+=img('p0.jpg',0,0,W,H)+`<image href="art/p6.jpg" width="${W}" height="${H}" preserveAspectRatio="none" mask="url(#gfade)"/>`+clouds;
-  else{const c01=v=>Math.max(0,Math.min(1,v)),g3=c01((n-4000)/8000),seq=[['p1.jpg',1],['p2.jpg',c01((n-1500)/2500)],['p3.jpg',g3],['p4.jpg',Math.min(g3,c01((P-1500)/4500))],['p5.jpg',Math.min(g3,c01((P-6000)/9000))]];
+  else{const c01=v=>Math.max(0,Math.min(1,v)),g3=c01((n-100)/300),seq=[['p1.jpg',1],['p2.jpg',c01((n-10)/90)],['p3.jpg',g3],['p4.jpg',Math.min(g3,c01((P-60)/240))],['p5.jpg',Math.min(g3,c01((P-300)/700))]];
     let top=0;seq.forEach((x,i)=>{if(x[1]>=1)top=i});const rf=Math.min(1,(a.read||0)/1189),stack=x=>{let r=img(seq[top][0].replace('.jpg',x+'.jpg'),0,0,W,H);for(let i=top+1;i<seq.length;i++)if(seq[i][1]>0)r+=img(seq[i][0].replace('.jpg',x+'.jpg'),0,0,W,H,seq[i][1]);return r};
     if(rf<1)o+=stack('d');
     if(rf>=1)o+=stack('');else if(rf>0){const yF=628+(990-628)*rf;o+=`<linearGradient id="rvg" gradientUnits="userSpaceOnUse" x1="0" y1="${(yF-22).toFixed(0)}" x2="0" y2="${(yF+22).toFixed(0)}"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient><mask id="rvm" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><rect width="${W}" height="${H}" fill="url(#rvg)"/></mask><g mask="url(#rvm)">${stack('')}</g>`}
@@ -1559,7 +1559,7 @@ function sceneSVG(a){
   for(let i=0;i<ng;i++){const s=spots[(i*2)%spots.length],k=6+i%2;put(`f${k}.webp`,FSZ[k],s[0],s[1]+4,Math.max(9,sceneHt(s[1])*.1))}
   for(let i=0;i<nf;i++){const s=spots[(i*2+1)%spots.length],k=i%6;put(`f${k}.webp`,FSZ[k],s[0],s[1]+4,Math.max(11,sceneHt(s[1])*.13))}
   if(tree>=0){const t=TSZ[tree],h=t[2],w=h*t[0]/t[1];B.push([692,shadow(432,692,w*(tree<2?.9:.7),h*(tree<2?.6:1.1))+img(`t${t[3]}.webp`,432-w/2,692-h+(tree<2?10:6),w,h)])}
-  const pth=scenePath(),tp=met?pth.L*Math.min(1,(a.base||0)+(1-(a.base||0))*Math.sqrt(Math.min(1,n/FULL))):0,pp=pth.at(tp),ph=sceneHt(pp[1]),pw=ph*JSZ[0][0]/JSZ[0][1];
+  const pth=scenePath(),tp=met?pth.L*Math.min(1,jprog):0,pp=pth.at(tp),ph=sceneHt(pp[1]),pw=ph*JSZ[0][0]/JSZ[0][1];
   B.push([pp[1],shadow(pp[0],pp[1],pw,ph)+img('j0.webp',pp[0]-pw/2,pp[1]-ph,pw,ph)]);
   const show=Math.min(comp,30);
   for(let i=0;i<show;i++){let x,y;if(tp>50){const sp=Math.min(72,tp/(show+.6)),q=pth.at(tp-sp*(i+1));const h0=sceneHt(q[1]),off=(i%2?1:-1)*h0*.3;x=q[0]+q[2]*off;y=q[1]+q[3]*off*.4}else{x=1010-70*(i+1)*(i%2?1:-.9)-40;y=955-(i%3)*14}
@@ -1567,7 +1567,7 @@ function sceneSVG(a){
   if(a.member){const wx=548,wy=892,h=sceneHt(wy)*.98,w=h*339/414;B.push([wy,shadow(wx,wy,w*1.5,h)+img('w0.webp',wx-w/2,wy-h,w,h)])}
   {const WL=[[345,768,160],[70,655,125],[255,738,140],[435,800,170],[115,668,130],[300,752,150],[25,640,120],[390,784,165],[150,684,135],[95,610,105],[40,600,100],[150,620,105]];
    for(let i=0;i<Math.min(a.wl||0,WL.length);i++){const [x,y,h]=WL[i],w=h*118/300;const im=i%2?`<g transform="translate(${2*x},0) scale(-1,1)">${img('wl0.webp',x-w/2,y-h,w,h)}</g>`:img('wl0.webp',x-w/2,y-h,w,h);B.push([y,shadow(x,y,w*1.3,h*.5)+(met?im:`<g style="filter:brightness(.42) saturate(.55)">${im}</g>`)])}}
-  o+=B.sort((x,y)=>x[0]-y[0]).map(x=>x[1]).join('');
+  if(met)palmGrove(od).forEach(x=>B.push(x));o+=B.sort((x,y)=>x[0]-y[0]).map(x=>x[1]).join('');
   const QSZ=[[143, 173], [116, 155], [106, 173], [126, 142], [135, 130], [130, 146], [120, 171], [115, 174], [148, 171]];
   const fruit=(x,y,f,r)=>{const k=KEYS.indexOf(f),q=QSZ[k],sc=2.3*r/Math.max(q[0],q[1]),w=q[0]*sc,h=q[1]*sc;return `<ellipse cx="${(x+r*.15).toFixed(0)}" cy="${(y+r*.2).toFixed(0)}" rx="${(r*.95).toFixed(0)}" ry="${(r*.95).toFixed(0)}" fill="#0B1A0E" opacity=".28"/>`+img(`q${k}.webp`,x-w/2,y-h/2,w,h)};
   const can=tree>=0?TCAN[tree]:null;
@@ -1578,7 +1578,7 @@ function sceneSVG(a){
       if(rx>=200)labels+=pill(p[2]==='l'?x-r-8:p[2]==='r'?x+r+8:x,p[2]==='u'?y-r-34:y,f,p[2]);return fruit(x,y,f,r)}).join('')+labels;
   }else if(tree>=0)o+=KEYS.filter(f=>cnt[f]).map((f,i)=>fruit(432-150+i*38,716+(i%2)*12,f,9+9*grow(cnt[f]))).join('');
   if(!met)o+=`<rect width="${W}" height="${H}" fill="#070A12" opacity="${(.6-.06*st).toFixed(2)}"/><rect width="${W}" height="${H}" fill="url(#tvig)" opacity="${(1-.11*Math.min(5,a.study||0)).toFixed(2)}"/>`;
-  else{const dark=Math.max(0,.26-.05*joy-.00015*(n+P))+.3*cl;if(dark>.01)o+=`<rect width="${W}" height="${H}" fill="#101624" opacity="${dark.toFixed(2)}"/>`;
+  else{const dark=Math.max(0,.26-.05*joy-.0008*(n+P))+.3*cl;if(dark>.01)o+=`<rect width="${W}" height="${H}" fill="#101624" opacity="${dark.toFixed(2)}"/>`;
     if(joy)o+=`<rect width="${W}" height="${H}" fill="url(#tray)" opacity="${(.16*joy).toFixed(2)}" style="mix-blend-mode:screen"/>`+Array.from({length:joy*7},(_,i)=>{const s=spots[(i*37+11)%spots.length];return `<circle cx="${s[0]}" cy="${s[1]-40-(i%5)*22}" r="${3+i%3}" fill="#FFF6D0" opacity=".85"/><circle cx="${s[0]}" cy="${s[1]-40-(i%5)*22}" r="${9+i%3*2}" fill="#FFE9A8" opacity=".25"/>`}).join('')}
   const glory=met?Math.max(0,Math.min(1,(n/FULL-.45)/.55)):0;
   if(glory>0){o+=`<g style="mix-blend-mode:screen">`+Array.from({length:16},(_,i)=>{const a0=(96+i*11)*Math.PI/180,a1=a0+(2.2+(i%3))*Math.PI/180,R=1500;return `<path d="M1085 236L${(1085+R*Math.cos(a0)).toFixed(0)} ${(236+R*Math.sin(a0)).toFixed(0)}L${(1085+R*Math.cos(a1)).toFixed(0)} ${(236+R*Math.sin(a1)).toFixed(0)}z" fill="#FFF6D8" opacity="${(.1+.22*glory).toFixed(2)}"/>`}).join('')+`<rect width="${W}" height="${H}" fill="url(#tglory)" opacity="${(.68*glory).toFixed(2)}"/></g><rect width="${W}" height="${H}" fill="#FFFDF2" opacity="${(.08*glory).toFixed(2)}"/>`}
@@ -1591,7 +1591,7 @@ function sceneSVG(a){
   o+=`<rect width="${W}" height="190" fill="url(#ttop)"/>`+pill(pp[1]<560?Math.max(800,pp[0]-150):pp[0],pp[1]<560?pp[1]+92:pp[1]-ph-34,`순례 ${a.days||1}일째${comp>0?` · 동행 ${comp}명`:''}`,pp[1]<560?'r':pp[0]>820?'l':'u');
   if(city)o+=pill(1085,74,city<4?'새 예루살렘 · 짓는 중':'새 예루살렘','u');
   if(met)o+=`<g font-size="29" font-weight="600" fill="#FFFFFF" stroke="#1B2530" stroke-opacity=".55" stroke-width="5" paint-order="stroke" ${FB}><text x="64" y="828">생명의 강${a.read&&a.read<1189?' · '+Math.max(1,Math.round(a.read/1189*100))+'%':''}${a.wl?' · 완독 '+a.wl+'회':''}</text>${a.member?'<text x="548" y="972" text-anchor="middle">나눔의 우물</text>':''}</g>`;
-  o+=`<text x="40" y="70" font-size="46" font-weight="700" fill="#FFFFFF" font-family="Pretendard,Apple SD Gothic Neo,Malgun Gothic,sans-serif">${met?'천국을 향한 여정':'아직 길이 보이지 않는 여정'}</text><text x="40" y="118" font-size="30" fill="#FFFFFF" opacity=".95" ${FB}>${met?(tree<0?'길이 열렸어요 · 첫 실천으로 씨앗을 심어 보세요':`생명나무 ${tree+1}단계 · ${STAGES[tree][1]} · 여정 ${pct}% 동행`):(a.study?`발견 1단계 ${a.study}/5과 · 비바람이 잦아들고 있어요`:'예수님을 만나면 길이 보이기 시작해요')}</text>`;
+  o+=`<text x="40" y="70" font-size="46" font-weight="700" fill="#FFFFFF" font-family="Pretendard,Apple SD Gothic Neo,Malgun Gothic,sans-serif">${met?'천국을 향한 여정':'아직 길이 보이지 않는 여정'}</text><text x="40" y="118" font-size="30" fill="#FFFFFF" opacity=".95" ${FB}>${met?(tree<0?'길이 열렸어요 · 첫 실천으로 씨앗을 심어 보세요':`생명나무 ${tree+1}단계 · ${STAGES[tree][1]} · 종려 열매 ${od.toLocaleString()}개`):(a.study?`발견 1단계 ${a.study}/5과 · 비바람이 잦아들고 있어요`:'예수님을 만나면 길이 보이기 시작해요')}</text>`;
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${met?`천국을 향한 여정. 아홉 가지 열매를 키운 실천 ${n}번, 찬양으로 핀 꽃 ${P}송이, 함께 걷는 사람 ${comp}명, 여정 ${pct}퍼센트`:'먹구름과 비바람이 몰아치는, 길이 보이지 않는 광야. 예수님을 만나면 길이 열립니다'}">${o}</svg>`;
 }
 const TYPES={READ:'말씀 읽기',STUDY:'성경공부',MET:'만남',PRAISE:'찬양',SHARE:'나눔',COMPANION:'동행',ACTION:'실천',OBEY:'순종',NOTE:'신앙 노트',SCRAP_WORD:'원어 스크랩',SCRAP_SONG:'찬양 스크랩',PRAY:'중보기도'};
@@ -2228,6 +2228,20 @@ document.addEventListener('click',e=>{if(!(e.target.closest&&e.target.closest('#
 rnOpen=function(){const d=rnDraft[rnKey()]||{t:'',v:''};
   openSheet(`<div class="ps-top rn-top"><div class="ps-hd"><h2 class="h">신앙 노트</h2><button class="btn sage rn-save" data-rn="save">기록하기</button><button class="ps-x" data-act="closeSheet" aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>닫기</button></div></div><div class="sh-form rn-form"><textarea class="inp" id="rnText" maxlength="460" placeholder="${esc(chName(R.b,R.c))}을 읽다가 떠오른 깨달음, 은혜, 계획을 적어 두세요">${esc(d.t)}</textarea><label class="rn-v">몇 절인지 (선택)<input id="rnVerse" inputmode="numeric" maxlength="7" placeholder="예: 20 또는 14-19" value="${esc(d.v)}"></label></div>`);
   $('#sheet').classList.add('pstop');psFit();const t=$('#rnText');if(t){t.focus();t.setSelectionRange(t.value.length,t.value.length)}};
+/* 여정 그림 「자주」: 셀라를 찾은 날 수. 기록이 있는 날과 앱을 연 날을 합쳐 센다 */
+function jDay(ts){const d=new Date(ts);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+try{const v=JSON.parse(localStorage.getItem('selah.visit')||'[]'),k=jDay(Date.now());if(!v.includes(k)){v.push(k);localStorage.setItem('selah.visit',JSON.stringify(v.slice(-4000)))}}catch(e){}
+function openDays(){const s=new Set();try{JSON.parse(localStorage.getItem('selah.visit')||'[]').forEach(k=>s.add(k))}catch(e){}try{S.logs.forEach(l=>{if(l&&l.ts)s.add(jDay(l.ts))})}catch(e){}return Math.max(1,s.size)}
+/* 종려나무(대추야자): 찾은 날마다 열매 한 알. 30알이면 한 송이, 6송이(180알)가 차면 길옆에 새 나무. 열두 그루까지 */
+const PALM_CL=30,PALM_PER=180,PALM_POS=[[1122,956],[838,938],[936,852],[688,852],[842,790],[664,772],[972,740],[800,712],[962,680],[700,668],[852,650],[952,600]];
+function palmSVG(x,y,h,dates){const f=v=>v.toFixed(1),w=h*595/854,cy=y-h*.61;
+  let o=`<ellipse cx="${f(x+h*.09)}" cy="${f(y)}" rx="${f(h*.2)}" ry="${f(h*.026)}" fill="#000" opacity=".26"/><image href="art/palm.webp" x="${f(x-w*.5)}" y="${f(y-h)}" width="${f(w)}" height="${f(h)}" preserveAspectRatio="none"/>`;
+  const AX=[-.062,.066,-.118,.122,-.022,.03],SL=[.035,.045,.012,.018,.085,.1],ROW=[2,3,4,5,5,4,4,2,1],r=h*.0105;let left=dates;
+  for(let k=0;k<6&&left>0;k++){const ax=x+h*AX[k],sy=cy+h*SL[k];o+=`<path d="M${f(x+h*AX[k]*.25)} ${f(cy-h*.02)}Q${f(ax)} ${f(cy-h*.015)} ${f(ax)} ${f(sy)}" fill="none" stroke="#C08A30" stroke-width="${f(Math.max(.8,h*.006))}"/>`;
+    let m=Math.min(PALM_CL,left);left-=m;for(let j=0;j<ROW.length&&m>0;j++)for(let q=0;q<ROW[j]&&m>0;q++,m--){const dx=ax+(q-(ROW[j]-1)/2)*r*1.85,dy=sy+j*r*1.8;o+=`<ellipse cx="${f(dx)}" cy="${f(dy)}" rx="${f(r*.9)}" ry="${f(r*1.15)}" fill="${['#D9862A','#C2691F','#E39B3A'][(j+q+k)%3]}" stroke="#7A3F12" stroke-width="${f(r*.15)}"/>`}}
+  return o}
+function palmGrove(od){const out=[];for(let i=0;i<PALM_POS.length;i++){const d=od-i*PALM_PER;if(d<=0)break;const p=PALM_POS[i],dates=Math.min(PALM_PER,d),h=sceneHt(p[1])*1.42*(.55+.45*Math.min(1,dates/60));
+    out.push([p[1],palmSVG(p[0],p[1],h,dates)])}return out}
 /* ---------- 나의 셀라: 맨 위 계정 줄 ---------- */
 function acctCardHTML(){
   if(typeof sb==='undefined'||!sb)return '';
@@ -2256,7 +2270,8 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 document.addEventListener('click',e=>{if(!(e.target.closest&&e.target.closest('[data-tg]')))return;
   openSheet(`<h2 class="h">그림이 이렇게 바뀌어요</h2><p>이 그림은 내가 남긴 기록으로 그려져요. 기록이 쌓일수록 풍경이 달라져요.</p>
 <div class="tier"><b>광야에서 길로</b><p class="note">처음에는 비바람 치는 광야예요. 예수님을 만나면 길이 열려요. 이미 믿고 계시면 그림 위 「길이 보이는 여정에서 시작」을 눌러 주세요.</p></div>
-<div class="tier"><b>순례자가 앞으로 가요</b><p class="note">찬양, 1분 실천, 나눔을 할 때마다 순례자가 길을 따라 조금씩 나아가요.</p></div>
+<div class="tier"><b>순례자가 앞으로 가요</b><p class="note">셀라를 찾은 날이 쌓일수록 순례자가 길을 따라 성 쪽으로 나아가요. 쉬는 날이 있어도 뒤로 가지 않아요.</p></div>
+<div class="tier"><b>종려나무에 열매가 달려요</b><p class="note">셀라를 찾은 날마다 길가 종려나무(대추야자)에 열매가 한 알씩 달려요. 서른 알이 차면 새 송이가 생기고, 여섯 송이가 차면 길옆에 새 나무가 자라요. 열두 그루까지 늘어나요.</p></div>
 <div class="tier"><b>열매가 굵어져요</b><p class="note">실천할 때마다 그 실천에 맞는 성령의 열매가 굵어지고, 나무도 겨자씨에서 생명나무까지 자라요.</p></div>
 <div class="tier"><b>구름이 걷혀요</b><p class="note">신앙 노트를 적을 때마다 하늘의 구름이 하나씩 걷혀요.</p></div>
 <div class="tier"><b>강이 흐르고 버드나무가 서요</b><p class="note">성경을 읽은 만큼 생명의 강이 채워지고, 끝까지 읽을 때마다 강가에 버드나무 한 그루가 서요.</p></div>
