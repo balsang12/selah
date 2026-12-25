@@ -649,6 +649,12 @@ header.top:has(~ #main #v-rest.on){display:none}
 .heart-in textarea{flex:1;min-width:0}
 .heart-in .btn{flex:none;width:auto;padding:0 18px;margin:0}
 .ccard.typing #tellBtn{display:none}
+.ps-card{width:100%;font:inherit;color:var(--ink);text-align:left;cursor:pointer}.ps-card .cbody{display:block;flex:1;min-width:0}.ps-card .ct{display:block}
+.ps-fake{display:flex;gap:8px;align-items:stretch;margin-top:8px}
+.ps-in{flex:1;min-width:0;display:flex;align-items:center;gap:8px;min-height:52px;padding:0 14px;border:1px solid var(--line);border-radius:14px;background:var(--bg,#FBF8F3);color:var(--mute);font-size:15px;line-height:1.35}
+.ps-in svg{width:19px;height:19px;flex:none;fill:none;stroke:var(--sage);stroke-width:2;stroke-linecap:round}
+.ps-go{flex:none;width:auto;margin:0;padding:0 18px;display:flex;align-items:center}
+#btnCard #emo{margin-top:0}
 </style>
 <div class="ov" id="study">
   <div class="bar"><button class="ghost" data-act="studyBack">← 돌아가기</button><b id="sTitle" style="cursor:default"></b></div>
@@ -2163,6 +2169,9 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
 {const h=$('#heart'),c=h&&h.closest('.ccard'),p=c&&c.querySelector('.cbody>p');if(p)p.remove();if(h)h.placeholder='지금 마음을 한 줄 적어 보세요. 예) 오해를 받아 억울하고 화가 나요'}
 {const h=$('#heart');if(h)h.placeholder='예) 오해를 받아 억울하고 화가 나요'}
 {const h=$('#heart');if(h)h.placeholder='예) 오해받아 억울하고 속상해요'}
+/* 제목으로 검색도 다른 두 칸과 같은 크기의 칸으로. 누르면 검색 창이 열린다 */
+{const b=$('#psBar');if(b){b.className='ccard ps-card';b.innerHTML='<span class="cbody"><b class="ct">제목으로 검색</b><span class="ps-fake"><span class="ps-in"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/></svg>곡 제목이나 찬송가 장 번호</span><span class="btn ps-go">검색</span></span></span>'}
+ const p=$('#btnCard .cbody>p');if(p)p.remove()}
 /* ---------- 나의 셀라: 맨 위 계정 줄 ---------- */
 function acctCardHTML(){
   if(typeof sb==='undefined'||!sb)return '';
