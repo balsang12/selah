@@ -745,6 +745,14 @@ header.top:has(~ #main #v-standard.on){display:none}
 .tg-st{display:flex;flex-direction:column;gap:0;border:1px solid var(--line);border-radius:14px;padding:11px 14px;background:#FBF6EE}
 .tg-st>b{font-size:14.5px;margin-bottom:5px}.tg-st p{margin:0;display:grid;grid-template-columns:62px 64px 1fr;gap:8px;align-items:baseline;padding:5px 0;border-top:1px solid var(--line);font-size:13.5px}
 .tg-st span{color:var(--mute)}.tg-st strong{font-size:15px;text-align:right}.tg-st strong i{font-style:normal;font-size:11.5px;font-weight:500;color:var(--mute);margin-left:1px}.tg-st em{font-style:normal;color:var(--sage);font-size:12.5px;line-height:1.4}
+/* 성경 듣기 */
+.tt-fab{right:auto;left:16px;background:var(--card);color:var(--sage);border:1.5px solid var(--sage);padding:10.5px 16px 10.5px 12px}
+#reader.vc-on .tt-fab,#reader.tt-on .rn-fab{display:none}#reader.tt-on .body{padding-bottom:96px}
+.vv.tt-now{background:#FFF3D6;box-shadow:inset 3px 0 0 var(--terra,#C96F4A)}
+.tt-bar{gap:6px;padding:8px 8px 8px 8px}.tt-bar #ttRef{flex:1;min-width:0;font-weight:700;font-size:14.500px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tt-pp{flex:none;width:42px;height:42px;border-radius:50%;border:0;background:var(--sage);display:grid;place-items:center;padding:0}.tt-pp svg{width:20px;height:20px;fill:#fff}
+.tt-s{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;font:inherit;font-size:12.500px;color:var(--ink);padding:7px 10px;white-space:nowrap}
+.tt-s[aria-pressed=true]{background:var(--sage);border-color:var(--sage);color:#fff;font-weight:700}
 </style>
 <div class="ov" id="study">
   <div class="bar"><button class="ghost" data-act="studyBack">← 돌아가기</button><b id="sTitle" style="cursor:default"></b></div>
@@ -2606,6 +2614,40 @@ function tgStart(){const f=faithLog(),met=S.logs.some(l=>l.type==='MET');if(met)
   return `<div class="tier"><b>여정의 출발점</b><p class="note">${f?'예수님을 만난 지 얼마나 됐는지에 따라 길 앞쪽에서 출발해요.':'예수님을 만난 지 얼마나 됐는지 고르면 그만큼 길 앞쪽에서 출발해요. 아직 잘 모르시면 광야에서 시작할 수도 있어요.'}</p><button class="btn line" data-fa="open">${f?'출발점 바꾸기 ›':'출발점 고르기 ›'}</button></div>`}
 document.addEventListener('click',e=>{if(!(e.target.closest&&e.target.closest('[data-tg]')))return;setTimeout(()=>{const s=$('#sheetIn')||$('#sheet .in');if(!s||s.querySelector('.tg-st'))return;const h=s.querySelector('h2');if(h)h.insertAdjacentHTML('afterend',tgStats());
   const tiers=s.querySelectorAll('.tier'),last=tiers[tiers.length-1],st=tgStart();if(last&&st)last.insertAdjacentHTML('afterend',st)},0)});
+/* ---------- 성경 듣기: 휴대폰의 읽어 주기 기능으로 본문을 절마다 읽는다 ---------- */
+var TT={on:false,paused:false,i:0,tok:0,rate:1,auto:false,next:false};
+try{const c=JSON.parse(localStorage.getItem('selah.tts')||'{}');if(c.rate)TT.rate=c.rate;TT.auto=!!c.auto}catch(e){}
+var TT_RATE=[[.8,'느리게'],[1,'보통'],[1.25,'빠르게']];
+function ttOK(){return 'speechSynthesis' in window&&typeof SpeechSynthesisUtterance!=='undefined'}
+function ttVerses(){return [...document.querySelectorAll('#rBody div[data-v]')].map(d=>({n:+d.dataset.v,el:d.querySelector('.vv')})).filter(x=>x.el)}
+function ttSaveCfg(){try{localStorage.setItem('selah.tts',JSON.stringify({rate:TT.rate,auto:TT.auto}))}catch(e){}}
+function ttVoice(){try{const v=speechSynthesis.getVoices().filter(x=>/^ko/i.test(x.lang));return v.find(x=>x.localService)||v[0]||null}catch(e){return null}}
+function ttMark(el){document.querySelectorAll('#rBody .vv.tt-now').forEach(v=>v.classList.remove('tt-now'));if(el){el.classList.add('tt-now');try{el.scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}}}
+function ttDraw(){const r=$('#reader');if(!r)return;let bar=$('#ttBar');if(!TT.on){if(bar)bar.remove();r.classList.remove('tt-on');ttMark(null);return}
+  if(!bar){r.insertAdjacentHTML('beforeend','<div id="ttBar" class="vc-bar tt-bar"><button class="tt-pp" data-tt="toggle"></button><span id="ttRef"></span><button class="tt-s" data-tt="rate"></button><button class="tt-s" data-tt="auto"></button><button class="vc-x" data-tt="stop" aria-label="듣기 끝내기">✕</button></div>');bar=$('#ttBar')}
+  const vs=ttVerses(),v=vs[TT.i];bar.querySelector('[data-tt=toggle]').innerHTML=TT.paused?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.500v14H7zM13.500 5H17v14h-3.500z"/></svg>';bar.querySelector('[data-tt=toggle]').setAttribute('aria-label',TT.paused?'이어서 듣기':'잠깐 멈추기');
+  $('#ttRef').textContent=v?vcRef([v.n]):'';bar.querySelector('[data-tt=rate]').textContent=(TT_RATE.find(x=>x[0]===TT.rate)||TT_RATE[1])[1];const a=bar.querySelector('[data-tt=auto]');a.textContent='다음 장도';a.setAttribute('aria-pressed',TT.auto);r.classList.add('tt-on')}
+function ttSay(i){const vs=ttVerses();if(i>=vs.length){ttEnd();return}TT.on=true;TT.paused=false;TT.i=i;const tok=++TT.tok,v=vs[i];try{speechSynthesis.cancel()}catch(e){}
+  const u=new SpeechSynthesisUtterance(vcText(v.el));u.lang='ko-KR';u.rate=TT.rate;const vo=ttVoice();if(vo)u.voice=vo;
+  u.onend=()=>{if(tok!==TT.tok||!TT.on||TT.paused)return;ttSay(i+1)};
+  u.onerror=ev=>{if(tok!==TT.tok)return;const er=ev&&ev.error;if(er==='interrupted'||er==='canceled')return;ttStop();toast(er==='language-unavailable'||er==='voice-unavailable'?'이 휴대폰에 한국어 음성이 없어요. 휴대폰 설정의 글자 읽어 주기에서 한국어를 받아 주세요':'읽어 주기를 시작하지 못했어요')};
+  ttMark(v.el);ttDraw();try{speechSynthesis.speak(u)}catch(e){ttStop();toast('읽어 주기를 시작하지 못했어요')}}
+function ttEnd(){if(TT.auto&&typeof R!=='undefined'){let b=R.b,c=R.c+1;if(c>CNT[b]){b++;c=1}if(b<KO.length){TT.next=true;TT.tok++;try{speechSynthesis.cancel()}catch(e){}openChapter(b,c);return}}ttStop();toast('이 장을 다 읽었어요')}
+function ttStop(){TT.on=false;TT.paused=false;TT.next=false;TT.tok++;try{speechSynthesis.cancel()}catch(e){}ttDraw()}
+window.addEventListener('load',()=>{const r=$('#reader');if(r&&!$('#ttBtn'))r.insertAdjacentHTML('beforeend','<button id="ttBtn" class="rn-fab tt-fab" data-tt="start" aria-label="이 장 읽어 주기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3.500L12 18V6L7.500 10z"/><path d="M15.500 9a4.200 4.200 0 0 1 0 6"/><path d="M18 6.500a8 8 0 0 1 0 11"/></svg>듣기</button>');
+  const rb=$('#rBody');if(rb)new MutationObserver(()=>{if(TT.next){if(ttVerses().length){TT.next=false;setTimeout(()=>ttSay(0),350)}}else if(TT.on)ttStop()}).observe(rb,{childList:true});
+  if(r)new MutationObserver(()=>{if(!r.classList.contains('on')&&(TT.on||TT.next))ttStop()}).observe(r,{attributes:true,attributeFilter:['class']});
+  try{speechSynthesis.getVoices()}catch(e){}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&TT.on&&!TT.paused){/* 화면을 끄면 휴대폰이 멈출 수 있다. 돌아왔을 때 이어 읽을 수 있게 멈춤 상태로 둔다 */TT.paused=true;TT.tok++;try{speechSynthesis.cancel()}catch(e){}ttDraw()}});
+document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;const b=t.closest('[data-tt]');
+  if(b){e.stopPropagation();const a=b.dataset.tt;
+    if(a==='start'){if(!ttOK()){toast('이 휴대폰에서는 읽어 주기를 쓸 수 없어요');return}const p=(typeof vcPicked==='function')?vcPicked():[],vs=ttVerses();if(!vs.length){toast('본문을 불러온 뒤에 눌러 주세요');return}let i=0;if(p.length){i=Math.max(0,vs.findIndex(x=>x.n===p[0].n));vcClear()}ttSay(i);return}
+    if(a==='stop'){ttStop();return}
+    if(a==='toggle'){if(TT.paused)ttSay(TT.i);else{TT.paused=true;TT.tok++;try{speechSynthesis.cancel()}catch(e){}ttDraw()}return}
+    if(a==='rate'){const k=TT_RATE.findIndex(x=>x[0]===TT.rate);TT.rate=TT_RATE[(k+1)%TT_RATE.length][0];ttSaveCfg();if(TT.paused)ttDraw();else ttSay(TT.i);return}
+    if(a==='auto'){TT.auto=!TT.auto;ttSaveCfg();ttDraw();toast(TT.auto?'이 장이 끝나면 다음 장도 읽어요':'이 장만 읽어요');return}
+    return}
+  if(TT.on){const v=t.closest('#rBody .vv');if(v&&!t.closest('button,a')){e.stopPropagation();e.preventDefault();const vs=ttVerses(),i=vs.findIndex(x=>x.el===v);if(i>=0)ttSay(i)}}},true);
 /* ---------- 공지: 새 공지는 안내 버튼의 점으로, 중요 공지만 한 번 띄운다 ---------- */
 let NOTICES=[];const nGet=k=>{try{return +localStorage.getItem(k)||0}catch(e){return 0}},nSet=(k,v)=>{try{localStorage.setItem(k,String(v))}catch(e){}};
 const nNew=()=>NOTICES.filter(n=>n.id>nGet('selah.nseen')).length;
