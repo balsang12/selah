@@ -2236,7 +2236,7 @@ function openDays(){const s=new Set();try{JSON.parse(localStorage.getItem('selah
 const PALM_CL=30,PALM_PER=180,PALM_POS=[[1122,956],[838,938],[936,852],[688,852],[842,790],[664,772],[972,740],[800,712],[962,680],[700,668],[852,650],[952,600]];
 function palmSVG(x,y,h,dates){const f=v=>v.toFixed(1),w=h*595/854,cy=y-h*.61;
   let o=`<ellipse cx="${f(x+h*.09)}" cy="${f(y)}" rx="${f(h*.2)}" ry="${f(h*.026)}" fill="#000" opacity=".26"/><image href="art/palm.webp" x="${f(x-w*.5)}" y="${f(y-h)}" width="${f(w)}" height="${f(h)}" preserveAspectRatio="none"/>`;
-  const AX=[-.062,.066,-.118,.122,-.022,.03],SL=[.035,.045,.012,.018,.085,.1],ROW=[2,3,4,5,5,4,4,2,1],r=h*.0105;let left=dates;
+  const AX=[-.05,.054,-.098,.102,-.018,.024],SL=[.03,.038,.012,.016,.07,.082],ROW=[2,3,4,5,5,4,4,2,1],r=h*.0058;let left=dates;
   for(let k=0;k<6&&left>0;k++){const ax=x+h*AX[k],sy=cy+h*SL[k];o+=`<path d="M${f(x+h*AX[k]*.25)} ${f(cy-h*.02)}Q${f(ax)} ${f(cy-h*.015)} ${f(ax)} ${f(sy)}" fill="none" stroke="#C08A30" stroke-width="${f(Math.max(.8,h*.006))}"/>`;
     let m=Math.min(PALM_CL,left);left-=m;for(let j=0;j<ROW.length&&m>0;j++)for(let q=0;q<ROW[j]&&m>0;q++,m--){const dx=ax+(q-(ROW[j]-1)/2)*r*1.85,dy=sy+j*r*1.8;o+=`<ellipse cx="${f(dx)}" cy="${f(dy)}" rx="${f(r*.9)}" ry="${f(r*1.15)}" fill="${['#D9862A','#C2691F','#E39B3A'][(j+q+k)%3]}" stroke="#7A3F12" stroke-width="${f(r*.15)}"/>`}}
   return o}
