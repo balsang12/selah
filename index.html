@@ -600,8 +600,13 @@ header.top:has(~ #main #v-rest.on){display:none}
 .ps-bar{display:flex;align-items:center;gap:8px;width:100%;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;padding:12px 14px;text-align:left}
 .ps-bar svg{width:19px;height:19px;flex:none;fill:none;stroke:var(--sage);stroke-width:2;stroke-linecap:round}
 .ps-bar b{font-size:15px;font-weight:700}.ps-bar small{margin-left:auto;font-size:12.5px;color:var(--mute);white-space:nowrap}
-.ps-r{display:flex;flex-direction:column;gap:10px;min-height:120px}
+.ps-r{display:flex;flex-direction:column;gap:10px;min-height:120px;flex:none}
 #psQ{font-size:16px}
+
+.srow.ps-rw{padding:0;gap:0}
+.ps-rw .ps-m{flex:1;min-width:0;display:flex;align-items:center;gap:8px;padding:12px 6px 12px 14px;text-decoration:none;color:var(--ink);min-height:46px}
+.ps-rw .ps-m:active,.ps-rw .ps-sc:active{background:var(--sub)}
+.ps-rw .ps-sc{flex:none;align-self:stretch;display:flex;align-items:center;padding:0 12px;border-left:1px solid var(--line);font-size:12.5px;font-weight:700;color:var(--sage);text-decoration:none;white-space:nowrap}
 </style>
 <div class="ov" id="study">
   <div class="bar"><button class="ghost" data-act="studyBack">← 돌아가기</button><b id="sTitle" style="cursor:default"></b></div>
@@ -2065,17 +2070,19 @@ function psAll(){if(psAll.c)return psAll.c;const m=new Map(),k=t=>t.replace(/\s+
   EMO.forEach(e=>e[1].forEach(x=>{const t=x[4].replace(/ 찬양$/,'');if(!m.has(k(t)))m.set(k(t),[t,2,x[4]])}));
   Object.values(SONGX).forEach(a=>a.forEach(x=>{if(!m.has(k(x[0])))m.set(k(x[0]),[x[0],x[1]])}));
   SONGREST.forEach(x=>{if(!m.has(k(x[0])))m.set(k(x[0]),x)});return psAll.c=[...m.entries()].map(([n,v])=>[n.toLowerCase(),v])}
-function psRow(q,label,tag){return `<a class="srow" href="${esc(yt(q))}" target="_blank" rel="noopener"><span class="st">♪ ${esc(label)}</span>${tag?`<span class="sm">${esc(tag)}</span>`:''}<span class="sgo" aria-hidden="true">↗</span></a>`}
+const psWeb=q=>'https://search.naver.com/search.naver?query='+encodeURIComponent(q);
+/* 한 줄에 둘: 왼쪽은 유튜브에서 듣기, 오른쪽은 악보·가사를 인터넷에서 찾기(앱에 싣지 않고 바깥 검색으로 잇는다) */
+function psRow(q,label,tag,sc){return `<div class="srow ps-rw"><a class="ps-m" href="${esc(yt(q))}" target="_blank" rel="noopener"><span class="st">♪ ${esc(label)}</span>${tag?`<span class="sm">${esc(tag)}</span>`:''}</a>${sc?`<a class="ps-sc" href="${esc(psWeb(sc))}" target="_blank" rel="noopener" aria-label="${esc(label)} 악보와 가사 찾기">악보·가사</a>`:''}</div>`}
 function psDraw(){const box=$('#psR');if(!box)return;const raw=(($('#psQ')||{}).value||'').trim(),q=raw.replace(/\s+/g,'').toLowerCase();
   if(!q){const seen=new Set(),rec=[];for(let i=S.logs.length-1;i>=0&&rec.length<5;i--){const l=S.logs[i];if(l.type!=='PRAISE')continue;const t=l.content.replace(/^찬양: /,'');if(seen.has(t))continue;seen.add(t);rec.push(t)}
-    box.innerHTML=rec.length?`<span class="lbl">최근에 들은 찬양</span><div class="slist">${rec.map(t=>psRow(t,t.replace(/ (찬양|찬송가)$/,''),'')).join('')}</div>`:'<p class="note" style="margin:0">제목의 일부만 적어도 찾아 드려요. 찬송가는 장 번호로도 찾을 수 있어요.</p>';return}
-  let h='';const num=/^(\d{1,3})장?$/.exec(q);if(num&&+num[1]>=1&&+num[1]<=645)h+=`<span class="lbl">장 번호로 찾기</span><div class="slist">${psRow('새찬송가 '+(+num[1])+'장','새찬송가 '+(+num[1])+'장','찬송가')}</div>`;
+    box.innerHTML=rec.length?`<span class="lbl">최근에 들은 찬양</span><div class="slist">${rec.map(t=>psRow(t,t.replace(/ (찬양|찬송가)$/,''),'',t.replace(/ (찬양|찬송가)$/,'')+' 악보 가사')).join('')}</div>`:'<p class="note" style="margin:0">제목의 일부만 적어도 찾아 드려요. 찬송가는 장 번호로도 찾을 수 있어요.</p>';return}
+  let h='';const num=/^(\d{1,3})장?$/.exec(q);if(num&&+num[1]>=1&&+num[1]<=645)h+=`<span class="lbl">장 번호로 찾기</span><div class="slist">${psRow('새찬송가 '+(+num[1])+'장','새찬송가 '+(+num[1])+'장','찬송가','새찬송가 '+(+num[1])+'장 악보 가사')}</div>`;
   const hit=psAll().filter(x=>x[0].includes(q)).sort((a,b)=>(b[0].startsWith(q)-a[0].startsWith(q))||a[0].length-b[0].length),top=hit.slice(0,30);
-  if(top.length)h+=`<span class="lbl">제목으로 찾기 <small style="font-weight:500;color:var(--mute)">${hit.length}곡${hit.length>30?' 가운데 30곡':''}</small></span><div class="slist">${top.map(([,v])=>psRow(v[2]||(v[0]+(v[1]?' 찬양':' 찬송가')),v[0],v[1]===0?'찬송가':v[1]===1?'복음성가':'')).join('')}</div>`;
+  if(top.length)h+=`<span class="lbl">제목으로 찾기 <small style="font-weight:500;color:var(--mute)">${hit.length}곡${hit.length>30?' 가운데 30곡':''}</small></span><div class="slist">${top.map(([,v])=>psRow(v[2]||(v[0]+(v[1]?' 찬양':' 찬송가')),v[0],v[1]===0?'찬송가':v[1]===1?'복음성가':'',(v[1]===0?'찬송가 ':'')+v[0]+' 악보 가사')).join('')}</div>`;
   else if(!num)h+='<p class="note" style="margin:0">셀라의 목록에는 없는 제목이에요. 아래 단추로 유튜브에서 바로 찾아 보세요.</p>';
   else if(!h)h+='<p class="note" style="margin:0">새찬송가는 1장부터 645장까지 있어요.</p>';
   h+=`<a class="btn line" style="text-align:center;text-decoration:none" href="${esc(yt(raw+(/찬송|찬양/.test(raw)?'':' 찬양')))}" target="_blank" rel="noopener">유튜브에서 「${esc(raw)}」 찾기 ↗</a>`;box.innerHTML=h}
-function psOpen(){openSheet(`<h2 class="h">찬송가 · 찬양 검색</h2><div class="sh-form"><input id="psQ" type="search" enterkeyhint="search" autocomplete="off" maxlength="40" placeholder="제목 일부나 장 번호 (예: 나 같은 죄인, 305)" aria-label="찬송가 · 찬양 검색"></div><div id="psR" class="ps-r"></div><button class="btn line" data-act="closeSheet">닫기</button>`);psDraw();const i=$('#psQ');if(i)setTimeout(()=>i.focus(),60)}
+function psOpen(){openSheet(`<h2 class="h">찬송가 · 찬양 검색</h2><div class="sh-form"><input id="psQ" type="search" enterkeyhint="search" autocomplete="off" maxlength="40" placeholder="제목 일부나 장 번호 (예: 나 같은 죄인, 305)" aria-label="찬송가 · 찬양 검색"></div><div id="psR" class="ps-r"></div><p class="note" style="margin:0">곡 이름을 누르면 유튜브에서 듣고, 「악보·가사」를 누르면 인터넷 검색으로 넘어가요. 악보와 가사는 셀라에 싣지 않아요.</p><button class="btn line" data-act="closeSheet">닫기</button>`);psDraw();const i=$('#psQ');if(i)setTimeout(()=>i.focus(),60)}
 function psBar(){const h=$('#v-rest .hero');if(!h||$('#psBar'))return;h.insertAdjacentHTML('afterend','<button class="ps-bar" id="psBar" data-ps="open"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/></svg><b>찬송가 · 찬양 검색</b><small>제목이나 장 번호</small></button>')}
 psBar();window.addEventListener('load',psBar);
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='psQ')psDraw()});
