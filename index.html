@@ -2265,11 +2265,14 @@ function openDays(){const s=new Set();try{JSON.parse(localStorage.getItem('selah
 /* 종려나무(대추야자): 찾은 날마다 열매 한 알. 300알이면 한 송이, 6송이(1,800알)가 차면 길옆에 새 나무. 열두 그루까지 */
 var PALM_CL=300,PALM_PER=1800,PALM_POS=[[1122,956],[838,938],[936,852],[688,852],[842,790],[664,772],[972,740],[800,712],[962,680],[700,668],[852,650],[952,600]];
 var PALM_R1=[2,3,4,5,5,4,4,2,1],PALM_R2=[4,7,9,11,12,13,14,15,15,16,16,16,16,16,15,15,14,13,12,11,10,8,7,5,4,3,3];
+/* 알 수에 맞는 물방울 모양 줄 배열: 적을 때는 작은 송이, 많아질수록 같은 모양으로 커진다 */
+function palmRows(m){const k=Math.sqrt(m/300),R=Math.max(1,Math.round(27*k)),w=[];let sum=0;for(let j=0;j<R;j++){const v=Math.max(1,Math.round(PALM_R2[Math.min(26,Math.floor((j+.5)/R*27))]*k));w.push(v);sum+=v}
+  for(let i=0;sum<m;i++){w[Math.floor(R*.25+(i%Math.max(1,Math.ceil(R*.5))))%R]++;sum++}return w}
 function palmSVG(x,y,h,dates){const f=v=>v.toFixed(1),w=h*595/854,cy=y-h*.61;
   let o=`<ellipse cx="${f(x+h*.09)}" cy="${f(y)}" rx="${f(h*.2)}" ry="${f(h*.026)}" fill="#000" opacity=".26"/><image href="art/palm.webp" x="${f(x-w*.5)}" y="${f(y-h)}" width="${f(w)}" height="${f(h)}" preserveAspectRatio="none"/>`;
-  const AX=[-.05,.054,-.098,.102,-.018,.024],SL=[.03,.038,.012,.016,.07,.082],C=['#D9862A','#C2691F','#E39B3A'];let left=dates;
+  const AX=[-.072,.076,-.118,.122,-.03,.036],SL=[.03,.038,.012,.016,.07,.082],C=['#D9862A','#C2691F','#E39B3A'];let left=dates;
   for(let k=0;k<6&&left>0;k++){const ax=x+h*AX[k],sy=cy+h*SL[k];o+=`<path d="M${f(x+h*AX[k]*.25)} ${f(cy-h*.02)}Q${f(ax)} ${f(cy-h*.015)} ${f(ax)} ${f(sy)}" fill="none" stroke="#C08A30" stroke-width="${f(Math.max(.8,h*.006))}"/>`;
-    let m=Math.min(PALM_CL,left);left-=m;const ROW=m<=30?PALM_R1:PALM_R2,r=h*Math.max(.0023,.0058*Math.min(1,Math.sqrt(30/m))),big=r>h*.004,D=[[],[],[]];
+    let m=Math.min(PALM_CL,left);left-=m;const ROW=palmRows(m),r=h*Math.max(.0023,.022*Math.pow(m,-.38)),big=r>h*.004,D=[[],[],[]];
     for(let j=0;j<ROW.length&&m>0;j++)for(let q=0;q<ROW[j]&&m>0;q++,m--){const dx=ax+(q-(ROW[j]-1)/2)*r*1.85,dy=sy+j*r*1.8;
       if(big)o+=`<ellipse cx="${f(dx)}" cy="${f(dy)}" rx="${f(r*.9)}" ry="${f(r*1.15)}" fill="${C[(j+q+k)%3]}" stroke="#7A3F12" stroke-width="${f(r*.15)}"/>`;else D[(j+q+k)%3].push(`M${f(dx-r)} ${f(dy)}a${f(r)} ${f(r*1.15)} 0 1 0 ${f(r*2)} 0a${f(r)} ${f(r*1.15)} 0 1 0 ${f(-r*2)} 0`)}
     if(!big)o+=D.map((d,i)=>d.length?`<path d="${d.join('')}" fill="${C[i]}"/>`:'').join('')}
