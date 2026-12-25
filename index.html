@@ -723,6 +723,7 @@ header.top:has(~ #main #v-standard.on){display:none}
 .heart-in input{flex:1;min-width:0;min-height:52px}#refRes:empty{display:none}#refRes .note{margin:8px 0 0}
 #v-standard .ccard{padding:12px 14px}#kwCard #qres:empty{display:none}#kwCard #qres{margin-top:8px}
 #v-standard>#stdBody{display:none!important}
+.pill.nr{background:#E6EEE8;color:var(--sage);font-weight:700}
 </style>
 <div class="ov" id="study">
   <div class="bar"><button class="ghost" data-act="studyBack">← 돌아가기</button><b id="sTitle" style="cursor:default"></b></div>
@@ -1934,14 +1935,16 @@ function shPrayed(id){return !!((S.prayed&&S.prayed[id])||SHPR.has(id))}
 function shFree(){return !!(isAdmin||(prof&&['steward','church'].includes(prof.role)))}
 function shOpenReq(){return SHP.filter(p=>me&&p.user_id===me.id&&p.kind==='REQUEST'&&(p.status==='pending'||(p.status==='open'&&!shOld(p.fresh_at)))).length}
 function shLocal(){return shMine().map(x=>Object.assign({mine:1,local:1},x))}
+/* 내 지역 글 먼저: 0 같은 시·군, 1 같은 시·도, 2 그 밖 */
+function shNear(x){try{if(!prof||!prof.region||x.region!==prof.region)return 2;const a=(prof.sigungu||'').trim().split(/\s+/)[0],b=(x.sgg||'').trim().split(/\s+/)[0];return a&&b&&a===b?0:1}catch(e){return 2}}
 shPool=function(){const s=shS(),bl=shBlocked(),all=SHP.map(shMap1).filter(x=>x.mine||!bl.includes(x.uid));
   if(s.tab==='mine')return all.filter(x=>x.mine).concat(shLocal());
   if(s.tab==='review')return all.filter(x=>x.pending||x.hidden);
-  if(s.tab==='find')return all.filter(x=>!x.hidden&&!x.done&&(!x.pending||x.mine));
+  if(s.tab==='find'){const f=all.filter(x=>!x.hidden&&!x.done&&(!x.pending||x.mine));return s.region?f:f.map((x,i)=>[shNear(x),i,x]).sort((p,q)=>p[0]-q[0]||p[1]-q[1]).map(z=>z[2])}
   return all.filter(x=>!x.pending&&!x.hidden)};
 shGet=function(id){return SHP.map(shMap1).find(x=>x.id===id)||shLocal().find(x=>x.id===id)};
 shItem=function(x){const k=SHK[x.kind]||SHK.OFFER,c=shCat(x.cat),img=x.local?(x.ph&&shPh(x.id)):x.phu;
-  return `<button class="sh-item${x.done?' done':''}" data-sa="view" data-id="${x.id}">${img?`<img class="sh-th" src="${img}" alt="" loading="lazy">`:`<span class="sh-th k-${k[1]}" aria-hidden="true"><svg viewBox="0 0 24 24">${SHI[{o:'gift',r:'hand',t:'tool'}[k[1]]]}</svg></span>`}<span class="sh-rb"><b>${esc(x.title)}</b><span class="sh-meta">${x.region?esc(x.region)+' · ':''}${c[1]}${x.nick?' · '+shAv(x)+esc(x.nick):''}</span><span class="sh-tags"><span class="pill ${k[1]}">${k[0]}</span>${SH_ROLE[x.role]?`<span class="pill pt">${SH_ROLE[x.role]}</span>`:''}${x.local?'<span class="pill ex">이 기기에만</span>':x.pending?'<span class="pill ex">확인 중</span>':x.hidden?'<span class="pill ex">가려짐</span>':x.done?`<span class="pill ex">${x.kind==='REQUEST'?'해결됨':'나눔 완료'}</span>`:x.expired?'<span class="pill ex">기간 지남</span>':x.mine?'<span class="pill ex">내 글</span>':''}${x.prays?`<span class="pill pr">기도 ${x.prays}</span>`:''}${x.yt?'<span class="pill ex">영상</span>':''}${x.chain>1?`<span class="pill ch">${x.chain}번째 이어짐</span>`:''}${x.srv&&shThx(x.id).length?`<span class="pill th">감사 ${shThx(x.id).length}</span>`:''}</span></span></button>`};
+  return `<button class="sh-item${x.done?' done':''}" data-sa="view" data-id="${x.id}">${img?`<img class="sh-th" src="${img}" alt="" loading="lazy">`:`<span class="sh-th k-${k[1]}" aria-hidden="true"><svg viewBox="0 0 24 24">${SHI[{o:'gift',r:'hand',t:'tool'}[k[1]]]}</svg></span>`}<span class="sh-rb"><b>${esc(x.title)}</b><span class="sh-meta">${x.region?esc(x.region)+(x.sgg?' '+esc(x.sgg):'')+' · ':''}${c[1]}${x.nick?' · '+shAv(x)+esc(x.nick):''}</span><span class="sh-tags"><span class="pill ${k[1]}">${k[0]}</span>${x.srv&&!x.mine&&shNear(x)<2?`<span class="pill nr">${shNear(x)?'우리 지역':'우리 동네'}</span>`:''}${SH_ROLE[x.role]?`<span class="pill pt">${SH_ROLE[x.role]}</span>`:''}${x.local?'<span class="pill ex">이 기기에만</span>':x.pending?'<span class="pill ex">확인 중</span>':x.hidden?'<span class="pill ex">가려짐</span>':x.done?`<span class="pill ex">${x.kind==='REQUEST'?'해결됨':'나눔 완료'}</span>`:x.expired?'<span class="pill ex">기간 지남</span>':x.mine?'<span class="pill ex">내 글</span>':''}${x.prays?`<span class="pill pr">기도 ${x.prays}</span>`:''}${x.yt?'<span class="pill ex">영상</span>':''}${x.chain>1?`<span class="pill ch">${x.chain}번째 이어짐</span>`:''}${x.srv&&shThx(x.id).length?`<span class="pill th">감사 ${shThx(x.id).length}</span>`:''}</span></span></button>`};
 shView=function(id){const x=shGet(id);if(!x)return;const k=SHK[x.kind]||SHK.OFFER,c=shCat(x.cat),img=x.local?(x.ph&&shPh(x.id)):x.phu;let acts='',note='';
   if(x.local){acts=`<button class="btn line" data-sa="del" data-id="${x.id}">지우기</button>`;note='예전에 이 기기에만 저장한 글이에요. 이웃에게 보이려면 「글쓰기」로 새로 올려 주세요.'}
   else{
