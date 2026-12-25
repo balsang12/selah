@@ -2533,6 +2533,19 @@ function sggSwap(inp,reg){if(!inp||!reg||inp.tagName!=='INPUT')return;const sel=
   inp.replaceWith(sel);reg.addEventListener('change',()=>{sel.dataset.v='';fill()});sel.addEventListener('change',()=>{sel.dataset.v=sel.value});fill()}
 function sggScan(){sggSwap($('#acSgg'),$('#acRegion'));sggSwap($('#shpSgg'),$('#shpRegion'))}
 window.addEventListener('load',()=>{const s=$('#sheet');if(s)new MutationObserver(()=>{try{sggScan()}catch(e){}}).observe(s,{childList:true,subtree:true});const v=$('#v-note');if(v)new MutationObserver(()=>{try{sggScan()}catch(e){}}).observe(v,{childList:true,subtree:true})});
+/* ---------- 오늘 실천 과제를 열매마다 여섯 가지로 늘린다(모두 54가지). 최근에 한 것은 뒤로 미룬다 ---------- */
+try{const ADD={사랑:['가족 한 사람에게 "사랑해요" 말이나 글로 전하기','오랫동안 연락 못 한 사람에게 안부 묻기','가까운 사람의 좋은 점 한 가지를 직접 말해 주기','오늘 만나는 사람의 이름을 불러 인사하기','한 사람을 정해 이름을 부르며 1분 기도하기'],
+ 희락:['오늘 좋았던 순간 하나를 누군가에게 이야기하기','좋아하는 찬양 한 곡을 소리 내어 부르기','하늘을 1분 올려다보며 지으신 분께 감사하기','잘 풀린 일 하나를 적고 "주님 덕분입니다" 고백하기','누군가의 좋은 소식에 진심으로 축하 전하기'],
+ 화평:['인사하기 어려운 사람에게 먼저 인사하기','다툰 사람에게 "미안해요" 먼저 말하기','말이 거칠어질 때 목소리를 한 톤 낮추기','편이 갈린 자리에서 양쪽 말을 다 들어 주기','속상하게 한 사람을 떠올리며 "주님, 복 주세요" 기도하기'],
+ 오래참음:['줄이 길 때 휴대폰 대신 앞사람을 위해 기도하기','느린 사람을 재촉하지 않고 기다려 주기','화가 날 때 열까지 세고 말하기','답이 늦는 사람을 재촉하지 않고 하루 더 기다리기','오래 기도해 온 제목을 오늘 한 번 더 기도하기'],
+ 자비:['힘들어 보이는 사람에게 "요즘 어때요?" 묻기','누군가의 부탁을 싫은 내색 없이 들어주기','아픈 사람에게 안부 메시지 보내기','남의 잘못을 다른 사람에게 옮기지 않기','지친 가족의 일을 하나 대신 해 주기'],
+ 양선:['길에 떨어진 쓰레기 하나 줍기','뒤에 오는 사람을 위해 문 잡아 주기','수고하는 분께 "고맙습니다" 말하기','쓰지 않는 물건 하나를 나눔에 올리기','아무도 모르게 작은 선행 하나 하기'],
+ 충성:['맡은 일 하나를 미루지 않고 지금 끝내기','약속 시간보다 5분 먼저 가 있기','성경 한 장을 끝까지 읽기','하기 싫은 작은 일부터 먼저 해치우기','하겠다고 한 연락을 오늘 하기'],
+ 온유:['지적하고 싶을 때 좋은 점 먼저 말하기','내 생각과 다른 의견에 "그럴 수 있겠네요" 말하기','부드러운 말투로 부탁하기','틀렸을 때 바로 "제가 잘못 알았네요" 인정하기','어린 사람의 말을 끝까지 들어 주기'],
+ 절제:['한 끼를 천천히 감사하며 먹기','잠들기 30분 전에 화면 끄기','사고 싶은 것 하나를 하루 미루기','하고 싶은 말 한마디를 삼키고 기도로 바꾸기','영상 보던 시간 10분을 떼어 말씀 읽기']};
+ let n=MIS.length;if(n<20)for(let r=0;r<5;r++)Object.keys(ADD).forEach(f=>{MIS.push(['m'+(++n),ADD[f][r],f])})}catch(e){}
+msPick=function(){const c={},last={};S.logs.forEach(l=>{if(l.fruit)c[l.fruit]=(c[l.fruit]||0)+1;if(l.mid)last[l.mid]=Math.max(last[l.mid]||0,l.ts)});const d=Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5),N=MIS.length;
+  const o=MIS.map((m,i)=>[last[m[0]]?1:0,c[m[2]]||0,last[m[0]]||0,(i*7+d*13)%N,m]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]||a[2]-b[2]||a[3]-b[3]).map(x=>x[4]);return o[(S.msSkip||0)%o.length]};
 /* ---------- 공지: 새 공지는 안내 버튼의 점으로, 중요 공지만 한 번 띄운다 ---------- */
 let NOTICES=[];const nGet=k=>{try{return +localStorage.getItem(k)||0}catch(e){return 0}},nSet=(k,v)=>{try{localStorage.setItem(k,String(v))}catch(e){}};
 const nNew=()=>NOTICES.filter(n=>n.id>nGet('selah.nseen')).length;
