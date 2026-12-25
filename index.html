@@ -656,6 +656,9 @@ header.top:has(~ #main #v-rest.on){display:none}
 .ps-go{flex:none;width:auto;margin:0;padding:0 18px;display:flex;align-items:center}
 #btnCard #emo{margin-top:0}
 #tellBtn{display:none!important}
+/* 성경 읽기: 글을 고를 때 뒤에 가려진 화면이나 단추까지 잡히지 않게, 본문만 고를 수 있게 한다 */
+body:has(#reader.on) :not(input):not(textarea){-webkit-user-select:none!important;user-select:none!important}
+body:has(#reader.on) #rBody div[data-v],body:has(#reader.on) #rBody div[data-v] :not(button):not(input):not(textarea){-webkit-user-select:text!important;user-select:text!important}
 </style>
 <div class="ov" id="study">
   <div class="bar"><button class="ghost" data-act="studyBack">← 돌아가기</button><b id="sTitle" style="cursor:default"></b></div>
