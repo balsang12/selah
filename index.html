@@ -2516,6 +2516,23 @@ try{[['화날 때',['되갚고 싶음','v8','주님, 똑같이 돌려주고 싶�
  ['지칠 때',['포기하고 싶음','v14','주님, 다 내려놓고 싶어요. 낙심하지 않고 오늘 한 걸음만 가게 해 주세요.','오늘 몫의 가장 작은 한 가지만 끝내기','낙심하지 말고 찬양','충성']]
 ].forEach(([g,t])=>{const e=EMO.find(x=>x[0]===g);if(e&&!e[1].some(x=>x[0]===t[0])){e[1].push(t);TAGMAP[t[0]]=t}});
  KW.unshift(['되갚고 싶음',/되갚|복수|갚아 ?주|앙갚|똑같이 (해|돌려)/],['용서가 안 됨',/용서가 안|용서 ?못|용서하기|용서할 수 없|용서가 어|용서가 힘/],['험담하고 싶음',/험담하고|험담에|뒷담화|흉보|뒷말|욕하고 싶/],['포기하고 싶음',/포기|그만두고|때려치|손을? 놓고/])}catch(e){}
+/* ---------- 시·군·구를 손으로 적지 않고 목록에서 고른다 (특별·광역시는 구·군, 도는 시·군 단위. 2026년 7월 인천 개편 반영) ---------- */
+var SGG={서울:'종로구 중구 용산구 성동구 광진구 동대문구 중랑구 성북구 강북구 도봉구 노원구 은평구 서대문구 마포구 양천구 강서구 구로구 금천구 영등포구 동작구 관악구 서초구 강남구 송파구 강동구',
+부산:'중구 서구 동구 영도구 부산진구 동래구 남구 북구 해운대구 사하구 금정구 강서구 연제구 수영구 사상구 기장군',대구:'중구 동구 서구 남구 북구 수성구 달서구 달성군 군위군',
+인천:'제물포구 영종구 미추홀구 연수구 남동구 부평구 계양구 서해구 검단구 강화군 옹진군',광주:'동구 서구 남구 북구 광산구',대전:'동구 중구 서구 유성구 대덕구',울산:'중구 남구 동구 북구 울주군',세종:'세종시',
+경기:'수원시 성남시 의정부시 안양시 부천시 광명시 평택시 동두천시 안산시 고양시 과천시 구리시 남양주시 오산시 시흥시 군포시 의왕시 하남시 용인시 파주시 이천시 안성시 김포시 화성시 광주시 양주시 포천시 여주시 연천군 가평군 양평군',
+강원:'춘천시 원주시 강릉시 동해시 태백시 속초시 삼척시 홍천군 횡성군 영월군 평창군 정선군 철원군 화천군 양구군 인제군 고성군 양양군',충북:'청주시 충주시 제천시 보은군 옥천군 영동군 증평군 진천군 괴산군 음성군 단양군',
+충남:'천안시 공주시 보령시 아산시 서산시 논산시 계룡시 당진시 금산군 부여군 서천군 청양군 홍성군 예산군 태안군',전북:'전주시 군산시 익산시 정읍시 남원시 김제시 완주군 진안군 무주군 장수군 임실군 순창군 고창군 부안군',
+전남:'목포시 여수시 순천시 나주시 광양시 담양군 곡성군 구례군 고흥군 보성군 화순군 장흥군 강진군 해남군 영암군 무안군 함평군 영광군 장성군 완도군 진도군 신안군',
+경북:'포항시 경주시 김천시 안동시 구미시 영주시 영천시 상주시 문경시 경산시 의성군 청송군 영양군 영덕군 청도군 고령군 성주군 칠곡군 예천군 봉화군 울진군 울릉군',
+경남:'창원시 진주시 통영시 사천시 김해시 밀양시 거제시 양산시 의령군 함안군 창녕군 고성군 남해군 하동군 산청군 함양군 거창군 합천군',제주:'제주시 서귀포시'};
+Object.keys(SGG).forEach(k=>{SGG[k]=SGG[k].split(' ').sort((a,b)=>a.localeCompare(b,'ko'))});
+function sggFix(v,reg){const L=SGG[reg]||[];v=(v||'').trim();if(!v||L.includes(v))return v;const f=v.split(/\s+/)[0];return L.includes(f)?f:(L.find(x=>x.startsWith(f))||v)}
+function sggSwap(inp,reg){if(!inp||!reg||inp.tagName!=='INPUT')return;const sel=document.createElement('select');sel.id=inp.id;sel.className=inp.className;sel.dataset.v=inp.value;
+  const fill=()=>{const L=SGG[reg.value]||[],cur=sggFix(sel.dataset.v,reg.value);sel.innerHTML=`<option value="">${L.length?'고르지 않음':reg.value==='해외'?'해외는 고르지 않아요':'먼저 시 · 도를 골라 주세요'}</option>`+L.concat(cur&&!L.includes(cur)?[cur]:[]).map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('');sel.value=cur;sel.disabled=!L.length};
+  inp.replaceWith(sel);reg.addEventListener('change',()=>{sel.dataset.v='';fill()});sel.addEventListener('change',()=>{sel.dataset.v=sel.value});fill()}
+function sggScan(){sggSwap($('#acSgg'),$('#acRegion'));sggSwap($('#shpSgg'),$('#shpRegion'))}
+window.addEventListener('load',()=>{const s=$('#sheet');if(s)new MutationObserver(()=>{try{sggScan()}catch(e){}}).observe(s,{childList:true,subtree:true});const v=$('#v-note');if(v)new MutationObserver(()=>{try{sggScan()}catch(e){}}).observe(v,{childList:true,subtree:true})});
 /* ---------- 공지: 새 공지는 안내 버튼의 점으로, 중요 공지만 한 번 띄운다 ---------- */
 let NOTICES=[];const nGet=k=>{try{return +localStorage.getItem(k)||0}catch(e){return 0}},nSet=(k,v)=>{try{localStorage.setItem(k,String(v))}catch(e){}};
 const nNew=()=>NOTICES.filter(n=>n.id>nGet('selah.nseen')).length;
