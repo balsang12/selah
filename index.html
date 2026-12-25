@@ -70,7 +70,7 @@ main{flex:1;overflow-y:auto;min-height:0}
 </style>
 <div class="app" id="app">
 <header class="top">
-  <span class="brand"><small class="pre">내 마음의</small>셀라<i>,</i><small>시험 운영</small></span>
+  <span class="brand"><small class="pre">내 마음의</small>셀라<i>,</i></span>
   <span class="sp"></span>
   <button class="ghost" data-act="member">안내</button>
 </header>
@@ -1565,7 +1565,7 @@ function openOutside(){const u=location.href.split('#')[0];
 if(IN_KAKAO){let tried=false;try{tried=sessionStorage.getItem('selah.out')==='1';sessionStorage.setItem('selah.out','1')}catch(e){}if(!tried)setTimeout(openOutside,300)}
 function member(){openSheet(`<h2 class="h">셀라 안내</h2>
 ${noticeTier()}
-<div class="tier"><b>셀라는</b><p class="note">내 생각대로가 아니라 성령을 따라 하나님의 나라를 살고 싶은 분을 위한 찬양 · 말씀 · 실천 앱이에요. 행동하기 전에 1분 멈추어 마음을 주님께 두도록 도와요. 지금은 시험 운영 중이라 부족한 곳이 있어요.</p></div>
+<div class="tier"><b>셀라는</b><p class="note">내 생각대로가 아니라 성령을 따라 하나님의 나라를 살고 싶은 분을 위한 찬양 · 말씀 · 실천 앱이에요. 행동하기 전에 1분 멈추어 마음을 주님께 두도록 도와요.</p></div>
 <div class="tier"><b>네 가지 메뉴</b>
 <p class="note"><b class="mk">찬양</b> 지금 마음을 고르거나 한 줄 적으면 맞는 찬양과 말씀, 1분 실천을 골라 드려요.</p>
 <p class="note"><b class="mk">성경</b> 66권을 개역한글로 읽고, 영어 네 가지 번역과 원어 낱말 풀이, 주석을 함께 볼 수 있어요. 통독 계획도 여기에 있어요.</p>
@@ -1584,7 +1584,7 @@ const FB_URL='https://zuvyeojsbpoueinzkukb.supabase.co/rest/v1/feedback',FB_KEY=
 let fbArea='기타',fbBusy=false;
 function feedback(){
   const h=location.hash.slice(1);fbArea={rest:'찬양',standard:'성경',action:'나눔',note:'여정'}[h]||'기타';let d='';try{d=sessionStorage.getItem('selah.fb')||''}catch(e){}
-  openSheet(`<h2 class="h">의견 보내기</h2><p class="note">시험 운영 중인 셀라를 써 보신 느낌을 적어 주세요. 좋았던 점, 불편한 점, 틀린 곳 모두 좋습니다.</p>
+  openSheet(`<h2 class="h">의견 보내기</h2><p class="note">셀라를 써 보신 느낌을 적어 주세요. 좋았던 점, 불편한 점, 틀린 곳 모두 좋습니다.</p>
 <span class="lbl">어느 화면 이야기인가요?</span><div class="row" id="fbAreas" style="flex-wrap:wrap">${FB_AREAS.map(a=>`<button class="chip${a===fbArea?' on':''}" data-act="fbArea" data-v="${a}">${a==='여정'?'나의 셀라':a}</button>`).join('')}</div>
 <textarea id="fbBody" rows="6" maxlength="2000" placeholder="예) 성경에서 글씨가 작아요. 찬양을 고른 뒤 뒤로 가기가 헷갈려요."></textarea>
 <input class="inp" id="fbContact" maxlength="100" placeholder="이름이나 연락처 (안 쓰셔도 됩니다)">
@@ -1773,7 +1773,7 @@ acSave=async function(){if(acBusy||!me)return;const v=joinVals();if(!v)return;co
 /* 이용약관 */
 function terms(){openSheet(`<h2 class="h">이용약관</h2>
 <div class="tier"><b>1. 이 약관은</b><p class="note">「내 마음의 셀라」(이하 셀라)를 쓰는 분과 운영자 사이의 약속입니다. 가입할 때 동의하면 적용됩니다.</p></div>
-<div class="tier"><b>2. 서비스</b><p class="note">셀라는 찬양, 성경 읽기, 나눔, 신앙 기록을 돕는 무료 서비스입니다. 지금은 시험 운영 중이어서 기능이 바뀌거나 잠시 멈출 수 있습니다.</p></div>
+<div class="tier"><b>2. 서비스</b><p class="note">셀라는 찬양, 성경 읽기, 나눔, 신앙 기록을 돕는 무료 서비스입니다. 기능은 바뀌거나 잠시 멈출 수 있습니다.</p></div>
 <div class="tier"><b>3. 가입과 탈퇴</b><p class="note">만 14세 이상이면 가입할 수 있습니다. 가입하지 않아도 찬양, 성경, 나의 셀라를 쓸 수 있습니다. 탈퇴는 나의 셀라 → 내 정보에서 언제든 할 수 있고, 탈퇴하면 계정과 서버의 기록을 바로 지웁니다.</p></div>
 <div class="tier"><b>4. 회원이 지킬 것</b><p class="note">다른 사람의 이름이나 정보를 도용하지 않습니다. 거짓 사연, 광고와 홍보, 혐오와 비방, 음란하거나 불법인 내용을 올리지 않습니다. 가입할 때 약속한 「나눔 약속」을 지킵니다.</p></div>
 <div class="tier"><b>5. 나눔에서</b><p class="note">셀라의 나눔은 모두 무료이며, 돈이나 대가를 조건으로 할 수 없습니다. 셀라는 이웃을 이어 주는 자리만 마련합니다. 나눔은 회원 사이에서 직접 이루어지며, 셀라는 돈이나 물건을 맡거나 전달하지 않고 그 내용을 보증하지 않습니다. 만나거나 보내기 전에 스스로 확인해 주세요.</p></div>
@@ -2380,7 +2380,7 @@ function firstRun(){
   if(seen||S.logs.length)return;try{localStorage.setItem('selah.seen','1')}catch(e){}
   openSheet(`<h2 class="h">이렇게 시작해 보세요</h2>
 <ol><li><b>찬양</b> 탭에서 지금 마음을 고르거나 한 줄 적어 보세요.</li><li>그 마음에 맞는 <b>찬양과 말씀, 1분 실천</b>을 받아요.</li><li>실천하고 기록할 때마다 <b>나의 셀라</b>의 그림이 조금씩 자랍니다. 처음에는 비바람 치는 광야에서 시작해요.</li></ol>
-<p class="note">시험 운영 중이라 부족한 곳이 있어요. 기록은 이 기기에만 저장됩니다.${IN_KAKAO?' 지금은 카카오톡 안에서 열려 있어요. 다른 브라우저로 열면 홈 화면에 추가할 수 있어요.':''}</p>
+<p class="note">기록은 이 기기에만 저장됩니다.${IN_KAKAO?' 지금은 카카오톡 안에서 열려 있어요. 다른 브라우저로 열면 홈 화면에 추가할 수 있어요.':''}</p>
 <div class="row">${STANDALONE?'':IN_KAKAO?'<button class="btn" data-act="outside">다른 브라우저로 열기</button>':`<span id="instSlot">${installEvt?'<button class="btn" data-act="install">셀라 앱 설치하기</button>':''}</span>`}<button class="btn sage" data-act="closeSheet">시작하기</button>${STANDALONE?'':'<button class="btn line" data-act="a2hs">홈 화면에 추가하는 법</button>'}</div>`)}
 function exportData(){
   const extra={};['selah.stk','selah.en','selah.last'].forEach(k=>{try{const v=localStorage.getItem(k);if(v!=null)extra[k]=v}catch(e){}});
