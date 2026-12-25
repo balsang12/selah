@@ -2272,7 +2272,7 @@ function palmSVG(x,y,h,dates){const f=v=>v.toFixed(1),w=h*595/854,cy=y-h*.61;
   let o=`<ellipse cx="${f(x+h*.09)}" cy="${f(y)}" rx="${f(h*.2)}" ry="${f(h*.026)}" fill="#000" opacity=".26"/><image href="art/palm.webp" x="${f(x-w*.5)}" y="${f(y-h)}" width="${f(w)}" height="${f(h)}" preserveAspectRatio="none"/>`;
   const AX=[-.072,.076,-.118,.122,-.03,.036],SL=[.03,.038,.012,.016,.07,.082],C=['#D9862A','#C2691F','#E39B3A'];let left=dates;
   for(let k=0;k<6&&left>0;k++){const ax=x+h*AX[k],sy=cy+h*SL[k];o+=`<path d="M${f(x+h*AX[k]*.25)} ${f(cy-h*.02)}Q${f(ax)} ${f(cy-h*.015)} ${f(ax)} ${f(sy)}" fill="none" stroke="#C08A30" stroke-width="${f(Math.max(.8,h*.006))}"/>`;
-    let m=Math.min(PALM_CL,left);left-=m;const ROW=palmRows(m),r=h*Math.max(.0023,.022*Math.pow(m,-.38)),big=r>h*.004,D=[[],[],[]];
+    let m=Math.min(PALM_CL,left);left-=m;const ROW=palmRows(m),r=h*Math.max(.0023,.015*Math.pow(m,-.33)),big=r>h*.004,D=[[],[],[]];
     for(let j=0;j<ROW.length&&m>0;j++)for(let q=0;q<ROW[j]&&m>0;q++,m--){const dx=ax+(q-(ROW[j]-1)/2)*r*1.85,dy=sy+j*r*1.8;
       if(big)o+=`<ellipse cx="${f(dx)}" cy="${f(dy)}" rx="${f(r*.9)}" ry="${f(r*1.15)}" fill="${C[(j+q+k)%3]}" stroke="#7A3F12" stroke-width="${f(r*.15)}"/>`;else D[(j+q+k)%3].push(`M${f(dx-r)} ${f(dy)}a${f(r)} ${f(r*1.15)} 0 1 0 ${f(r*2)} 0a${f(r)} ${f(r*1.15)} 0 1 0 ${f(-r*2)} 0`)}
     if(!big)o+=D.map((d,i)=>d.length?`<path d="${d.join('')}" fill="${C[i]}"/>`:'').join('')}
