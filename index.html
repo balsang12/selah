@@ -673,6 +673,13 @@ body:has(#reader.on) #rBody div[data-v],body:has(#reader.on) #rBody div[data-v] 
 #sub .chip{min-height:0!important;padding:6px 12px!important;font-size:13.5px!important}
 #btnCard #sub{padding:10px 12px!important;margin-top:8px!important}
 #v-rest .ccard{padding:12px 14px}
+.rn-top .ps-hd{gap:8px}.rn-top .h{flex:1;margin:0}
+.rn-save{flex:none;width:auto;margin:0;padding:9px 16px;font-size:15px}
+.sheet.pstop .in:has(.rn-form){display:flex;flex-direction:column}
+.rn-form{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.rn-form #rnText{flex:1;min-height:80px;resize:none}
+.rn-form .rn-v{flex:none}
+.rn-form #rnText{max-height:none!important;height:auto!important}
 </style>
 <div class="ov" id="study">
   <div class="bar"><button class="ghost" data-act="studyBack">← 돌아가기</button><b id="sTitle" style="cursor:default"></b></div>
@@ -2217,6 +2224,10 @@ window.addEventListener('load',()=>{const rb=$('#rBody');if(rb)new MutationObser
 {const h=$('#heart');if(h){h.rows=1;const fit=()=>{h.style.height='52px';if(h.value)h.style.height=Math.min(96,Math.max(52,h.scrollHeight+2))+'px'};h.addEventListener('input',fit);fit()}}
 /* 마음 단추를 누르면 아래 가까운 마음 단추가 화면에 다 보이게 올려 준다 */
 document.addEventListener('click',e=>{if(!(e.target.closest&&e.target.closest('#emo [data-act=emo]')))return;setTimeout(()=>{const s=$('#sub'),m=$('#main');if(!s||!s.offsetParent)return;const nav=document.querySelector('nav.tabs,.tabbar,nav');const lim=(nav&&nav.getBoundingClientRect().top)||innerHeight;const over=s.getBoundingClientRect().bottom+10-lim;if(over>0)(m&&m.scrollHeight>m.clientHeight?m:document.scrollingElement).scrollBy({top:over,behavior:'smooth'})},60)});
+/* 읽다가 적는 신앙 노트: 자판이 올라와도 「기록하기」가 보이게 창을 위에 붙이고 단추를 맨 위 줄에 둔다 */
+rnOpen=function(){const d=rnDraft[rnKey()]||{t:'',v:''};
+  openSheet(`<div class="ps-top rn-top"><div class="ps-hd"><h2 class="h">신앙 노트</h2><button class="btn sage rn-save" data-rn="save">기록하기</button><button class="ps-x" data-act="closeSheet" aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>닫기</button></div></div><div class="sh-form rn-form"><textarea class="inp" id="rnText" maxlength="460" placeholder="${esc(chName(R.b,R.c))}을 읽다가 떠오른 깨달음, 은혜, 계획을 적어 두세요">${esc(d.t)}</textarea><label class="rn-v">몇 절인지 (선택)<input id="rnVerse" inputmode="numeric" maxlength="7" placeholder="예: 20 또는 14-19" value="${esc(d.v)}"></label></div>`);
+  $('#sheet').classList.add('pstop');psFit();const t=$('#rnText');if(t){t.focus();t.setSelectionRange(t.value.length,t.value.length)}};
 /* ---------- 나의 셀라: 맨 위 계정 줄 ---------- */
 function acctCardHTML(){
   if(typeof sb==='undefined'||!sb)return '';
