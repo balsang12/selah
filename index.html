@@ -711,6 +711,12 @@ body:has(#reader.on) #rBody div[data-v],body:has(#reader.on) #rBody div[data-v] 
 .pl-tr{display:grid;grid-template-columns:64px 1fr 1fr;gap:6px;padding:10px 12px;text-align:left;font:inherit;font-size:13px;color:var(--ink);background:var(--card);border:0;border-top:1px solid var(--line);line-height:1.45}.pl-tr.hd{border-top:0;background:var(--sub,#F1ECE4);font-weight:700;font-size:12.5px;color:var(--mute)}.pl-tr b{font-size:15px}
 .pl-bar{width:100%;align-self:stretch;flex:none}.pl-card .cbody{align-items:stretch}
 .cap2 .c-g.c9 b i{font-style:normal;font-size:11px;font-weight:500;color:var(--mute);margin-left:1px}.cap2 .c-g.c9{gap:5px 4px}
+.ms-card .cbody,.ms-done .cbody{display:flex;flex-direction:column;gap:10px;align-items:stretch}
+.ms-card .fr{font-size:13px;color:var(--mute);display:flex;align-items:center;gap:6px}.ms-t{font-size:18px;line-height:1.5;font-weight:700}
+.ms-card .link,.ms-done .link{align-self:center;font-size:13.500px}.ms-n{text-align:center;margin:0}
+.ms-l{margin:0;display:flex;gap:8px;align-items:flex-start;font-size:14.500px;line-height:1.5}.ms-l span{min-width:0;overflow-wrap:anywhere}
+.ms-q{margin:0;display:flex;gap:8px;align-items:flex-start;font-size:15px;line-height:1.5;flex:none}
+.pl-form #msText{flex:1;min-height:70px;resize:none;max-height:none!important;height:auto!important}
 </style>
 <div class="ov" id="study">
   <div class="bar"><button class="ghost" data-act="studyBack">← 돌아가기</button><b id="sTitle" style="cursor:default"></b></div>
@@ -934,7 +940,7 @@ function addLog(type,content,fruit,extra){
   const l=Object.assign({id:'l'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),type,content:String(content).slice(0,400),fruit:fruit||null,ts:Date.now(),day:today()},extra||{});
   S.logs.push(l);lsSave();
   if(store){try{store.db.doc(store.base+'/'+l.id).set(l).catch(()=>{})}catch(e){}}
-  if(fruit)toast(S.logs.filter(x=>x.fruit===fruit).length>1?`${fruit}의 열매가 조금 더 굵어졌어요`:`${fruit}의 열매가 맺혔어요`);
+  if(fruit)toast(S.logs.filter(x=>x.fruit===fruit).length>1?`${fruit}의 빛이 조금 더 밝아졌어요`:`${fruit}의 빛이 켜졌어요`);
   renderNote();return l;
 }
 function delLog(id){S.logs=S.logs.filter(l=>l.id!==id);lsSave();if(store){try{store.db.doc(store.base+'/'+id).delete().catch(()=>{})}catch(e){}}renderNote()}
@@ -2460,6 +2466,24 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
     if(!F.id){closeSheet();addLog(F.k,tx,null,{yr:plYr(),cat:F.cat||'',st:'on',res:''});toast(F.k==='PRAYT'?'기도 제목을 적었어요':'계획을 적었어요');return}
     const l=S.logs.find(x=>x.id===F.id);if(!l){closeSheet();return}const was=l.st||'on';l.content=tx;l.cat=F.cat||'';l.st=F.st||'on';l.res=(($('#plRes')||{}).value||'').trim().slice(0,300);
     if(l.st==='on')delete l.dts;else if(was!==l.st||!l.dts)l.dts=Date.now();plSave(l);closeSheet();renderNote();toast(l.st==='done'?(l.type==='PRAYT'?'응답을 기록했어요':'이룬 것으로 기록했어요'):'고쳤어요')}});
+/* ---------- 오늘 실천: 하루에 하나만 권하고, 하고 나서 한 줄을 적어야 기록된다 ---------- */
+function msPick(){const c={};S.logs.forEach(l=>{if(l.fruit)c[l.fruit]=(c[l.fruit]||0)+1});const d=Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
+  const o=MIS.map((m,i)=>[c[m[2]]||0,(i-d%9+9)%9,m]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).map(x=>x[2]);return o[(S.msSkip||0)%o.length]}
+MISBODY=function(done){const td=S.logs.filter(l=>l.day===today()&&l.type==='ACTION').sort((a,b)=>a.ts-b.ts),m=msPick(),show=!td.length||S.msMore;
+  return `<div class="banner"><div><h2 class="h">오늘의 실천<br>하나</h2><p class="note" style="margin-top:6px">하나만 해도 충분해요.<br>놓쳐도 그림은 시들지 않습니다.</p></div><div class="bart" style="align-items:center"><b style="font-family:var(--display);font-size:30px;color:var(--terra);line-height:1">${td.length}</b><span class="note">오늘 실천</span></div></div>`
+  +(td.length?`<div class="ccard ms-done"><div class="cbody"><b class="ct">오늘 실천했어요</b>${td.map(l=>`<p class="ms-l">${l.fruit?fdot(l.fruit):''}<span>${esc(l.content)}</span></p>`).join('')}${show?'':'<button class="link" data-ms="more">하나 더 해 보기</button>'}</div></div>`:'')
+  +(show?`<div class="ccard ms-card"><div class="cbody"><span class="fr">${fdot(m[2])}${m[2]}</span><b class="ms-t">${m[1]}</b><button class="btn sage" data-act="mis" data-id="${m[0]}">했어요 · 한 줄 남기기</button><button class="link" data-ms="skip">다른 실천 보기</button></div></div><p class="note ms-n">먼저 해 보고, 하고 나서 한 줄을 남기면 기록돼요.</p>`:'')};
+function msSheet(a){S.msA=a;openSheet(`<div class="ps-top rn-top"><div class="ps-hd"><h2 class="h">실천 기록</h2><button class="btn sage rn-save" data-ms="save">기록하기</button><button class="ps-x" data-act="closeSheet" aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>닫기</button></div></div><div class="sh-form rn-form pl-form"><p class="ms-q">${a.f?fdot(a.f):''}<b>${esc(a.c)}</b></p><textarea class="inp" id="msText" maxlength="200" placeholder="누구에게, 어떻게 했는지, 해 보니 어땠는지 한 줄 적어 주세요"></textarea></div>`);
+  $('#sheet').classList.add('pstop');psFit();const t=$('#msText');if(t)t.focus()}
+document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
+  const b=t.closest('[data-act=mis],[data-act=didAction]');
+  if(b&&!b.disabled){e.stopPropagation();e.preventDefault();if(b.dataset.act==='mis'){const m=MIS.find(x=>x[0]===b.dataset.id);if(m)msSheet({c:m[1],f:m[2],mid:m[0]})}else{S.msBtn=b;msSheet({c:b.dataset.c,f:b.dataset.f,btn:1})}return}
+  const s=t.closest('[data-ms]');if(!s)return;const a=s.dataset.ms;
+  if(a==='skip'){S.msSkip=(S.msSkip||0)+1;renderNote();return}
+  if(a==='more'){S.msMore=true;S.msSkip=0;renderNote();return}
+  if(a==='save'){const A=S.msA||{},tx=(($('#msText')||{}).value||'').trim();if(tx.length<2){toast('해 보니 어땠는지 한 줄 적어 주세요');const x=$('#msText');if(x)x.focus();return}
+    closeSheet();S.msMore=false;S.msSkip=0;addLog('ACTION',A.c+' — '+tx,A.f,A.mid?{mid:A.mid,memo:tx}:{memo:tx});
+    if(A.btn&&S.msBtn){S.msBtn.disabled=true;S.msBtn.textContent='실천 완료'}}},true);
 /* ---------- 공지: 새 공지는 안내 버튼의 점으로, 중요 공지만 한 번 띄운다 ---------- */
 let NOTICES=[];const nGet=k=>{try{return +localStorage.getItem(k)||0}catch(e){return 0}},nSet=(k,v)=>{try{localStorage.setItem(k,String(v))}catch(e){}};
 const nNew=()=>NOTICES.filter(n=>n.id>nGet('selah.nseen')).length;
