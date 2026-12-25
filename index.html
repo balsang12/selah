@@ -2505,6 +2505,13 @@ function refGo(){const i=$('#refQ'),o=$('#refRes'),q=(i.value||'').trim();if(!q)
   kc.insertAdjacentHTML('beforebegin','<div class="ccard" id="refCard"><div class="cbody"><b class="ct">성경 검색</b><div class="heart-in"><input class="inp" id="refQ" type="search" enterkeyhint="search" placeholder="요한복음 3:16, 시편 23" autocomplete="off" aria-label="책 이름과 장, 절"><button class="btn" id="refGo">검색</button></div><div id="refRes"></div></div></div>');
   $('#refGo').addEventListener('click',refGo);$('#refQ').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();refGo()}});
   $('#qGo').addEventListener('click',()=>{if(!q.value.trim()){toast('찾을 낱말을 적어 주세요');q.focus();return}q.blur();search()})}}
+/* ---------- 성경 탭에서 뺀 셀라 타임 상황 가운데, 마음 단추에 없던 네 가지를 세부 마음으로 옮긴다 ---------- */
+try{[['화날 때',['되갚고 싶음','v8','주님, 똑같이 돌려주고 싶어요. 갚는 일은 주님께 맡기고 선으로 이기게 해 주세요.','되갚을 말 대신 작은 친절 하나로 답하기','선으로 악을 이기라 찬양','화평']],
+ ['화날 때',['용서가 안 됨','v19','주님, 용서가 안 돼요. 용서하고 싶은 마음부터 주세요.','그 사람의 이름을 부르며 한 문장 축복기도 하기','용서 찬양','자비']],
+ ['흔들릴 때',['험담하고 싶음','v22','주님, 제 입술을 지켜 주세요. 덕을 세우는 말만 하게 해 주세요.','그 사람의 좋은 점 하나를 말하거나 화제를 바꾸기','나의 입술의 모든 말과 찬양','절제']],
+ ['지칠 때',['포기하고 싶음','v14','주님, 다 내려놓고 싶어요. 낙심하지 않고 오늘 한 걸음만 가게 해 주세요.','오늘 몫의 가장 작은 한 가지만 끝내기','낙심하지 말고 찬양','충성']]
+].forEach(([g,t])=>{const e=EMO.find(x=>x[0]===g);if(e&&!e[1].some(x=>x[0]===t[0])){e[1].push(t);TAGMAP[t[0]]=t}});
+ KW.unshift(['되갚고 싶음',/되갚|복수|갚아 ?주|앙갚|똑같이 (해|돌려)/],['용서가 안 됨',/용서가 안|용서 ?못|용서하기|용서할 수 없|용서가 어|용서가 힘/],['험담하고 싶음',/험담하고|험담에|뒷담화|흉보|뒷말|욕하고 싶/],['포기하고 싶음',/포기|그만두고|때려치|손을? 놓고/])}catch(e){}
 /* ---------- 공지: 새 공지는 안내 버튼의 점으로, 중요 공지만 한 번 띄운다 ---------- */
 let NOTICES=[];const nGet=k=>{try{return +localStorage.getItem(k)||0}catch(e){return 0}},nSet=(k,v)=>{try{localStorage.setItem(k,String(v))}catch(e){}};
 const nNew=()=>NOTICES.filter(n=>n.id>nGet('selah.nseen')).length;
