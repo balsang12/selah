@@ -718,6 +718,10 @@ body:has(#reader.on) #rBody div[data-v],body:has(#reader.on) #rBody div[data-v] 
 .ms-q{margin:0;display:flex;gap:8px;align-items:flex-start;font-size:15px;line-height:1.5;flex:none}
 .pl-form #msText{flex:1;min-height:70px;resize:none;max-height:none!important;height:auto!important}
 header.top:has(~ #main #v-standard.on){display:none}
+/* 성경 탭 순서: 펴기 → 성경 검색 → 키워드 검색 → 셀라 타임 → 통독 */
+#v-standard>#stdTop{order:1}#v-standard>#refCard{order:2}#v-standard>#kwCard{order:3}#v-standard>#stdBody{order:4}#v-standard>#planCard{order:5}
+.heart-in input{flex:1;min-width:0;min-height:52px}#refRes:empty{display:none}#refRes .note{margin:8px 0 0}
+#v-standard .ccard{padding:12px 14px}#kwCard #qres:empty{display:none}#kwCard #qres{margin-top:8px}
 </style>
 <div class="ov" id="study">
   <div class="bar"><button class="ghost" data-act="studyBack">← 돌아가기</button><b id="sTitle" style="cursor:default"></b></div>
@@ -2485,6 +2489,21 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
   if(a==='save'){const A=S.msA||{},tx=(($('#msText')||{}).value||'').trim();if(tx.length<2){toast('해 보니 어땠는지 한 줄 적어 주세요');const x=$('#msText');if(x)x.focus();return}
     closeSheet();S.msMore=false;S.msSkip=0;addLog('ACTION',A.c+' — '+tx,A.f,A.mid?{mid:A.mid,memo:tx}:{memo:tx});
     if(A.btn&&S.msBtn){S.msBtn.disabled=true;S.msBtn.textContent='실천 완료'}}},true);
+/* ---------- 성경 탭: 성경 펴기 → 성경 검색(책·장·절) → 키워드 검색 → 셀라 타임 → 통독 ---------- */
+var REF_AB='창 출 레 민 신 수 삿 룻 삼상 삼하 왕상 왕하 대상 대하 스 느 에 욥 시 잠 전 아 사 렘 애 겔 단 호 욜 암 옵 욘 미 나 합 습 학 슥 말 마 막 눅 요 행 롬 고전 고후 갈 엡 빌 골 살전 살후 딤전 딤후 딛 몬 히 약 벧전 벧후 요일 요이 요삼 유 계'.split(' ');
+function refEun(w){const c=w.charCodeAt(w.length-1)-0xAC00;return c>=0&&c<11172&&c%28?'은':'는'}
+function refFind(q){q=q.trim().replace(/\s+/g,' ');const m=q.match(/^(.+?)\s*(?:(\d+)\s*[장편]?\s*(?:[:\s]\s*(\d+)\s*(?:[-~]\s*(\d+))?\s*절?)?)?$/);if(!m)return null;
+  const nm=m[1].replace(/\s+/g,''),K=KO.map(n=>n.replace(/\s+/g,''));let b=K.indexOf(nm);if(b<0)b=REF_AB.indexOf(nm);if(b<0)b=K.findIndex(n=>n.startsWith(nm));if(b<0)return {err:'book'};
+  const c=m[2]?+m[2]:1;if(c<1||c>CNT[b])return {err:'chap',b};const v=+m[3]||0,e=+m[4]||v;return {b,c,v,e}}
+function refGo(){const i=$('#refQ'),o=$('#refRes'),q=(i.value||'').trim();if(!q){o.innerHTML='<p class="note">책 이름과 장, 절을 적어 주세요. 예) 요한복음 3:16</p>';i.focus();return}
+  const r=refFind(q);if(!r||r.err==='book'){o.innerHTML=`<p class="note">'${esc(q)}'에서 책 이름을 찾지 못했어요. 예) 요한복음 3:16, 시편 23, 창 1</p>`;return}
+  if(r.err==='chap'){o.innerHTML=`<p class="note">${KO[r.b]}${refEun(KO[r.b])} ${CNT[r.b]}${r.b===18?'편':'장'}까지 있어요.</p>`;return}
+  o.innerHTML='';i.blur();openChapter(r.b,r.c,r.v,r.e)}
+{const q=$('#q'),kc=q&&q.closest('.ccard');if(kc&&!$('#refCard')){kc.id='kwCard';const ct=kc.querySelector('.ct');if(ct)ct.textContent='키워드 검색';kc.querySelectorAll('.cbody>p,.cbadge').forEach(e=>e.remove());
+  q.placeholder='평강, 사랑, 두려워 말라';q.setAttribute('enterkeyhint','search');const w=document.createElement('div');w.className='heart-in';q.parentNode.insertBefore(w,q);w.appendChild(q);w.insertAdjacentHTML('beforeend','<button class="btn" id="qGo">검색</button>');q.style.alignSelf='';
+  kc.insertAdjacentHTML('beforebegin','<div class="ccard" id="refCard"><div class="cbody"><b class="ct">성경 검색</b><div class="heart-in"><input class="inp" id="refQ" type="search" enterkeyhint="search" placeholder="요한복음 3:16, 시편 23" autocomplete="off" aria-label="책 이름과 장, 절"><button class="btn" id="refGo">검색</button></div><div id="refRes"></div></div></div>');
+  $('#refGo').addEventListener('click',refGo);$('#refQ').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();refGo()}});
+  $('#qGo').addEventListener('click',()=>{if(!q.value.trim()){toast('찾을 낱말을 적어 주세요');q.focus();return}q.blur();search()})}}
 /* ---------- 공지: 새 공지는 안내 버튼의 점으로, 중요 공지만 한 번 띄운다 ---------- */
 let NOTICES=[];const nGet=k=>{try{return +localStorage.getItem(k)||0}catch(e){return 0}},nSet=(k,v)=>{try{localStorage.setItem(k,String(v))}catch(e){}};
 const nNew=()=>NOTICES.filter(n=>n.id>nGet('selah.nseen')).length;
