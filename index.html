@@ -827,6 +827,9 @@ button,[role=button],label.sw,select{cursor:pointer}
 .pt-adm span{flex:1;min-width:120px}
 .pt-ck{display:flex;align-items:center;gap:8px;font-size:14px;margin:2px 0}
 .pt-ck input{width:18px;height:18px;accent-color:var(--sage)}
+.am-list{display:flex;flex-direction:column}
+.am-row{padding:10px 2px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:3px}
+.am-row:last-child{border-bottom:0}
 </style>
 <div class="ov" id="study">
   <div class="bar"><button class="ghost" data-act="studyBack">← 돌아가기</button><b id="sTitle" style="cursor:default"></b></div>
@@ -2781,6 +2784,21 @@ document.addEventListener('change',e=>{if(e.target&&e.target.id==='ptReg'){PTR=e
 try{const _r=renderAction;renderAction=function(){_r.apply(this,arguments);try{ptLink();ptLoad()}catch(e){}}}catch(e){}
 try{const _m=shMenu;shMenu=function(){_m.apply(this,arguments);const p=$('#sheet [data-sa=places]'),n=ptShown().length;if(p&&(n||isAdmin))p.insertAdjacentHTML('afterend',`<button data-pt="open">함께하는 이웃${n?`<span>${n}곳</span>`:''}</button>`)}}catch(e){}
 try{const _s=sggScan;sggScan=function(){_s();sggSwap($('#ptSgg'),$('#ptRegion'))}}catch(e){}
+
+/* ---------- 운영자: 가입 회원 명단(별명·지역·가입한 날. 이메일과 기록 내용은 받지 않는다) ---------- */
+var AMB=[],AMQ='';
+function amDay(t){if(!t)return'';const d=new Date(t);return isNaN(d)?'':`${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}`}
+function amRow(m){const ROLE={neighbor:'이웃',partner:'파트너',church:'협력교회',steward:'섬김이'},st=!m.nick?'가입 진행 중':!m.agreed?'약관 동의 전':'';
+  return `<div class="am-row"><div class="pt-h"><b>${esc(m.nick||'(별명 없음)')}</b>${m.admin?'<span class="pill pt">운영자</span>':''}${m.role&&m.role!=='neighbor'?`<span class="pill nr">${ROLE[m.role]||esc(m.role)}</span>`:''}${st?`<span class="pill ex">${st}</span>`:''}</div><p class="pt-meta">${esc([[m.region,m.sigungu].filter(Boolean).join(' ')||'지역 고르지 않음',m.via==='kakao'?'카카오':'이메일',amDay(m.joined)+' 가입',m.seen?amDay(m.seen)+' 마지막 로그인':'',m.posts?`나눔 글 ${m.posts}개`:'',m.pledged?'나눔 약속 동의':'',m.news?'소식 받기':''].filter(Boolean).join(' · '))}</p></div>`}
+function amDraw(){const q=AMQ.trim(),a=AMB.filter(m=>!q||String(m.nick||'').includes(q)||String(m.region||'').includes(q)||String(m.sigungu||'').includes(q)),box=$('#amList');if(!box)return;
+  box.innerHTML=a.length?a.map(amRow).join(''):'<div class="sh-empty">찾는 회원이 없어요.</div>';const c=$('#amCnt');if(c)c.textContent=q?`${a.length}명 (모두 ${AMB.length}명)`:`모두 ${AMB.length}명`}
+async function adminMembers(){if(!isAdmin||!sb)return;AMQ='';openSheet('<h2 class="h">가입 회원 명단</h2><p class="note">불러오고 있어요…</p>');
+  let r;try{r=await sb.rpc('admin_members')}catch(e){r={error:e}}
+  if(r.error||!Array.isArray(r.data)){openSheet('<h2 class="h">가입 회원 명단</h2><p class="note">불러오지 못했어요. 운영자 계정으로 로그인했는지 확인해 주세요.</p><button class="btn line" data-adm="open">돌아가기</button>');return}
+  AMB=r.data;openSheet(`<h2 class="h">가입 회원 명단</h2><p class="note">최근에 가입한 순서예요. 별명과 지역, 가입한 날만 보여요. 이메일 주소와 신앙 기록 내용은 여기에 나오지 않아요.</p><div class="sh-form"><label>찾기<input id="amQ" maxlength="20" placeholder="별명이나 지역"></label></div><p class="pt-meta" id="amCnt"></p><div id="amList" class="am-list"></div><button class="btn line" data-adm="open">돌아가기</button><button class="btn line" data-act="closeSheet">닫기</button>`);amDraw()}
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='amQ'){AMQ=e.target.value;amDraw()}});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-adm=members]');if(!b)return;e.stopPropagation();adminMembers()},true);
+try{const _a=adminSheet;adminSheet=function(){_a.apply(this,arguments);const b=$('#sheet [data-act=admin]');if(b)b.insertAdjacentHTML('afterend','<button class="btn line" data-adm="members">가입 회원 명단</button><button class="btn line" data-pt="open">함께하는 이웃</button>')}}catch(e){}
 /* ---------- 공지: 새 공지는 안내 버튼의 점으로, 중요 공지만 한 번 띄운다 ---------- */
 let NOTICES=[];const nGet=k=>{try{return +localStorage.getItem(k)||0}catch(e){return 0}},nSet=(k,v)=>{try{localStorage.setItem(k,String(v))}catch(e){}};
 const nNew=()=>NOTICES.filter(n=>n.id>nGet('selah.nseen')).length;
