@@ -830,6 +830,8 @@ button,[role=button],label.sw,select{cursor:pointer}
 .am-list{display:flex;flex-direction:column}
 .am-row{padding:10px 2px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:3px}
 .am-row:last-child{border-bottom:0}
+
+.ms-go{align-self:flex-start;margin:-2px 0 2px}
 </style>
 <div class="ov" id="study">
   <div class="bar"><button class="ghost" data-act="studyBack">← 돌아가기</button><b id="sTitle" style="cursor:default"></b></div>
@@ -978,7 +980,7 @@ const EMO=[
 ['감사할 때',[
  ['평안','v31','주님, 세상이 줄 수 없는 평안을 주셔서 감사합니다.','이 평안을 한 문장으로 나의 셀라에 남기기','내 평생에 가는 길 찬양','화평'],
  ['새 힘','v14','주님, 다시 일어날 힘을 주셔서 감사해요. 선한 일에 쓰겠습니다.','미뤄 둔 선한 일 하나를 지금 시작하기','일어나 걸어라 찬양','충성'],
- ['나누고 싶음','v25','주님, 받은 것을 흘려보내고 싶어요. 필요한 곳을 보여 주세요.','함께 나누기에서 도울 수 있는 글 하나 찾아보기','축복의 통로 찬양','양선'],
+ ['나누고 싶음','v25','주님, 받은 것을 흘려보내고 싶어요. 필요한 곳을 보여 주세요.','나눔에서 도울 수 있는 글 하나 찾아보기','축복의 통로 찬양','양선'],
  ['응답받음','v27','주님, 제 기도를 들으셨군요. 선하신 주님께 감사합니다.','응답받은 기도 하나를 나의 셀라에 한 줄로 남기기','지금까지 지내온 것 찬양','희락'],
  ['용서받음','v5','주님, 용서받은 것이 믿기지 않을 만큼 감사해요. 정죄함이 없다는 말씀이 기쁩니다.','내가 놓아 주어야 할 한 사람을 떠올리며 마음으로 용서하기','주 달려 죽은 십자가 찬양','자비']]]
 ];
@@ -1493,7 +1495,7 @@ function renderAction(){
   }else{
     const c=CATS.find(x=>x[0]===S.cat);
     const posts=POSTS.map((p,i)=>[p,i]).filter(([p])=>p[0]===S.cat&&(!S.ftag||p[1]===S.ftag));
-    body=`<button class="link" data-act="shareHome" style="align-self:flex-start;text-decoration:none">‹ 함께 나누기 처음으로</button>
+    body=`<button class="link" data-act="shareHome" style="align-self:flex-start;text-decoration:none">‹ 나눔 처음으로</button>
     <div class="row">${CATS.map(x=>`<button class="chip" data-act="cat" data-c="${x[0]}" aria-pressed="${S.cat===x[0]}">${x[1]}</button>`).join('')}</div>
     <p class="note">${c[2]}</p>
     <div class="row">${c[3].map(t=>`<button class="chip t" data-act="ftag" data-t="${t}" aria-pressed="${S.ftag===t}">#${t}</button>`).join('')}</div>
@@ -2593,13 +2595,13 @@ function msSheet(a){S.msA=a;openSheet(`<div class="ps-top rn-top"><div class="ps
   $('#sheet').classList.add('pstop');psFit();const t=$('#msText');if(t)t.focus()}
 document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
   const b=t.closest('[data-act=mis],[data-act=didAction]');
-  if(b&&!b.disabled){e.stopPropagation();e.preventDefault();if(b.dataset.act==='mis'){const m=MIS.find(x=>x[0]===b.dataset.id);if(m)msSheet({c:m[1],f:m[2],mid:m[0]})}else{S.msBtn=b;msSheet({c:b.dataset.c,f:b.dataset.f,btn:1})}return}
+  if(b&&!b.disabled){e.stopPropagation();e.preventDefault();if(b.dataset.act==='mis'){const m=MIS.find(x=>x[0]===b.dataset.id);if(m)msSheet({c:m[1],f:m[2],mid:m[0]})}else{if(msHas(b.dataset.c)){msMark();toast('오늘 이미 기록한 실천이에요');return}S.msBtn=b;msSheet({c:b.dataset.c,f:b.dataset.f,btn:1})}return}
   const s=t.closest('[data-ms]');if(!s)return;const a=s.dataset.ms;
   if(a==='skip'){S.msSkip=(S.msSkip||0)+1;renderNote();return}
   if(a==='more'){S.msMore=true;S.msSkip=0;renderNote();return}
   if(a==='save'){const A=S.msA||{},tx=(($('#msText')||{}).value||'').trim();if(tx.length<2){toast('해 보니 어땠는지 한 줄 적어 주세요');const x=$('#msText');if(x)x.focus();return}
     closeSheet();S.msMore=false;S.msSkip=0;addLog('ACTION',A.c+' — '+tx,A.f,A.mid?{mid:A.mid,memo:tx}:{memo:tx});
-    if(A.btn&&S.msBtn){S.msBtn.disabled=true;S.msBtn.textContent='실천 완료'}}},true);
+    if(A.btn){msMark();toast('기록했어요. 나의 셀라 「오늘 실천」에 남았어요')}}},true);
 /* ---------- 성경 탭: 성경 펴기 → 성경 검색(책·장·절) → 키워드 검색 → 셀라 타임 → 통독 ---------- */
 var REF_AB='창 출 레 민 신 수 삿 룻 삼상 삼하 왕상 왕하 대상 대하 스 느 에 욥 시 잠 전 아 사 렘 애 겔 단 호 욜 암 옵 욘 미 나 합 습 학 슥 말 마 막 눅 요 행 롬 고전 고후 갈 엡 빌 골 살전 살후 딤전 딤후 딛 몬 히 약 벧전 벧후 요일 요이 요삼 유 계'.split(' ');
 function refEun(w){const c=w.charCodeAt(w.length-1)-0xAC00;return c>=0&&c<11172&&c%28?'은':'는'}
@@ -2799,6 +2801,13 @@ async function adminMembers(){if(!isAdmin||!sb)return;AMQ='';openSheet('<h2 clas
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='amQ'){AMQ=e.target.value;amDraw()}});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-adm=members]');if(!b)return;e.stopPropagation();adminMembers()},true);
 try{const _a=adminSheet;adminSheet=function(){_a.apply(this,arguments);const b=$('#sheet [data-act=admin]');if(b)b.insertAdjacentHTML('afterend','<button class="btn line" data-adm="members">가입 회원 명단</button><button class="btn line" data-pt="open">함께하는 이웃</button>')}}catch(e){}
+
+/* ---------- 찬양 결과의 「1분 실천」: 오늘 이미 기록한 실천은 다시 찾아도 기록한 것으로 보이고, 나눔 실천에는 나눔으로 가는 길을 붙인다 ---------- */
+function msHas(c){const t=today();return !!c&&S.logs.some(l=>l.type==='ACTION'&&l.day===t&&String(l.content||'').indexOf(c)===0)}
+function msMark(){document.querySelectorAll('[data-act=didAction]').forEach(b=>{const on=msHas(b.dataset.c);if(on&&!b.disabled){b.disabled=true;b.textContent='오늘 기록했어요 ✓'}
+  if(/나눔에서/.test(b.dataset.c||'')&&!(b.previousElementSibling&&b.previousElementSibling.classList.contains('ms-go')))b.insertAdjacentHTML('beforebegin','<button class="link ms-go" data-ms="share">나눔 글 보러 가기 ›</button>')})}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-ms=share]');if(!b)return;e.stopPropagation();go('action')},true);
+window.addEventListener('load',()=>{const v=$('#v-rest');if(v)new MutationObserver(()=>{try{msMark()}catch(e){}}).observe(v,{childList:true,subtree:true});try{msMark()}catch(e){}});
 /* ---------- 공지: 새 공지는 안내 버튼의 점으로, 중요 공지만 한 번 띄운다 ---------- */
 let NOTICES=[];const nGet=k=>{try{return +localStorage.getItem(k)||0}catch(e){return 0}},nSet=(k,v)=>{try{localStorage.setItem(k,String(v))}catch(e){}};
 const nNew=()=>NOTICES.filter(n=>n.id>nGet('selah.nseen')).length;
