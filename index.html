@@ -811,6 +811,22 @@ button,[role=button],label.sw,select{cursor:pointer}
 #v-note.on:has(>#myGrid)>.tree{grid-column:1;grid-row:1/span 6}
 .app>header.top:has(~ #main #v-note.on>#myGrid){padding-left:max(28px,calc((100% - 1040px)/2 + 28px));padding-right:max(28px,calc((100% - 1040px)/2 + 28px))}
 }
+
+/* 함께하는 이웃 */
+.pt-link{align-self:flex-start;border:0;background:none;padding:2px;margin:-6px 0 0 2px;font:inherit;font-size:13px;font-weight:600;color:var(--mute);cursor:pointer}
+.pt-link b{color:var(--terra,#C96F4A);font-weight:700}
+.pt-card{display:flex;flex-direction:column;gap:6px}
+.pt-card.off{opacity:.6}
+.pt-h{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.pt-h b{font-size:15.5px;letter-spacing:-.02em}
+.pt-card .note{margin:0}
+.pt-meta{margin:0;font-size:12.5px;color:var(--mute)}
+.pt-go{display:flex;gap:8px;flex-wrap:wrap;margin-top:2px}
+.pt-go a{display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-size:13.5px;font-weight:600;text-decoration:none}
+.pt-adm{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border-top:1px dashed var(--line);padding-top:8px;margin-top:2px;font-size:12.5px;color:var(--mute)}
+.pt-adm span{flex:1;min-width:120px}
+.pt-ck{display:flex;align-items:center;gap:8px;font-size:14px;margin:2px 0}
+.pt-ck input{width:18px;height:18px;accent-color:var(--sage)}
 </style>
 <div class="ov" id="study">
   <div class="bar"><button class="ghost" data-act="studyBack">← 돌아가기</button><b id="sTitle" style="cursor:default"></b></div>
@@ -2731,6 +2747,40 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 /* 목소리 창 맨 위에 언제나 「지금 목소리 미리 듣기」: 휴대폰 설정에서 음성을 바꾼 뒤 바로 확인할 수 있게 */
 {const vs2=ttVoiceSheet;ttVoiceSheet=function(){vs2();const h=$('#sheet h2');if(h&&!$('#sheet [data-tt=pv]'))h.insertAdjacentHTML('afterend','<button class="btn sage" data-tt="pv">▶ 지금 목소리 미리 듣기</button>')}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-tt=pv]');if(!b)return;e.stopPropagation();ttPreview()},true);
+
+/* ---------- 함께하는 이웃(파트너 소개): 나눔에 함께하는 가게·기업 목록. 올리고 내리는 것은 운영자만 ---------- */
+var PTN=[],ptAt=0,PTR='',ptBusy=false;
+async function ptLoad(force){if(typeof sb==='undefined'||!sb||ptBusy)return;if(!force&&Date.now()-ptAt<120000)return;ptBusy=true;
+  try{const r=await sb.rpc('partners_list');if(!r.error&&Array.isArray(r.data)){PTN=r.data;ptAt=Date.now();ptLink()}}catch(e){}ptBusy=false}
+function ptShown(){return PTN.filter(p=>p.active!==false)}
+function ptNear(p){const r=(prof&&prof.region)||'',g=((prof&&prof.sigungu)||'').split(' ')[0];if(!r)return 2;if(p.region===r&&g&&(p.sigungu||'').split(' ')[0]===g)return 0;return p.region===r?1:2}
+function ptLink(){const say=$('#v-action .sh-say');if(!say)return;let b=$('#ptLink');const n=ptShown().length;
+  if(!n&&!isAdmin){if(b)b.remove();return}
+  if(!b){say.insertAdjacentHTML('afterend','<button id="ptLink" class="pt-link" data-pt="open"></button>');b=$('#ptLink')}
+  b.innerHTML=n?`함께하는 이웃 <b>${n}곳</b> ›`:'함께하는 이웃 더하기 ›'}
+function ptCard(p){const nr=ptNear(p),meta=[[p.region,p.sigungu].filter(Boolean).join(' '),p.linked&&p.gives?`나눔 ${p.gives}번`:'',p.linked&&p.thanks?`받은 감사 ${p.thanks}번`:''].filter(Boolean).join(' · ');
+  return `<div class="tier pt-card${p.active===false?' off':''}"><div class="pt-h"><b>${esc(p.name)}</b>${p.cat?`<span class="pill">${esc(p.cat)}</span>`:''}${nr<2?`<span class="pill nr">${nr?'우리 지역':'우리 동네'}</span>`:''}${p.sponsor?'<span class="pill pt">후원</span>':''}${p.active===false?'<span class="pill ex">숨김</span>':''}</div>${p.line?`<p class="note">${esc(p.line)}</p>`:''}${meta?`<p class="pt-meta">${esc(meta)}</p>`:''}${p.link||p.tel?`<div class="pt-go">${p.link&&/^https?:\/\//.test(p.link)?`<a href="${esc(p.link)}" target="_blank" rel="noopener noreferrer">누리집 열기</a>`:''}${p.tel?`<a href="tel:${esc(String(p.tel).replace(/[^0-9+]/g,''))}">전화 ${esc(p.tel)}</a>`:''}</div>`:''}${isAdmin?`<div class="pt-adm">${p.nick?`<span>연결된 회원: ${esc(p.nick)}</span>`:'<span>연결된 회원 없음</span>'}<button class="link" data-pt="edit" data-id="${p.id}">고치기</button><button class="link" data-pt="del" data-id="${p.id}">내리기</button></div>`:''}</div>`}
+function ptSheet(){const a=PTN.filter(p=>(isAdmin||p.active!==false)&&(!PTR||p.region===PTR)).sort((x,y)=>ptNear(x)-ptNear(y)||String(x.name).localeCompare(String(y.name),'ko'));
+  openSheet(`<h2 class="h">함께하는 이웃</h2><p class="note">셀라의 무료 나눔에 함께하는 가게와 기업이에요. 이름을 올리는 데 돈을 받지 않아요. 셀라 운영을 후원한 곳은 「후원」으로 표시해요.</p><div class="sh-form"><label>지역<select id="ptReg">${shOpts(REGIONS,PTR,'전체')}</select></label></div>${a.length?a.map(ptCard).join(''):`<div class="sh-empty">${PTR?'이 지역에는 ':''}아직 함께하는 곳이 없어요.</div>`}<p class="note">나눔에 함께하고 싶은 가게나 기업은 「의견 보내기」로 알려 주세요.</p>${isAdmin?'<button class="btn sage" data-pt="new">함께하는 곳 더하기</button>':''}<button class="btn line" data-act="feedback">의견 보내기</button><button class="btn line" data-act="closeSheet">닫기</button>`)}
+function ptForm(id){if(!isAdmin)return;const p=PTN.find(x=>x.id===id)||{},v=k=>esc(p[k]||'');
+  openSheet(`<h2 class="h">${id?'함께하는 곳 고치기':'함께하는 곳 더하기'}</h2><p class="note">그곳의 허락을 받은 내용만 올려 주세요. 여기 적은 것은 누구나 볼 수 있어요.</p><div class="sh-form"><label>이름<input id="ptName" maxlength="30" value="${v('name')}" placeholder="예: ○○빵집"></label><label>하는 일 (선택)<input id="ptCat" maxlength="12" value="${v('cat')}" placeholder="예: 빵집, 인쇄, 세무"></label><label>한 줄 소개 (선택)<input id="ptLine" maxlength="80" value="${v('line')}" placeholder="예: 그날 남은 빵을 이웃과 나눠요"></label><label>지역<select id="ptRegion">${shOpts(REGIONS,p.region||'','골라 주세요')}</select></label><label>시·군·구 (선택)<input id="ptSgg" maxlength="20" value="${v('sigungu')}"></label><label>누리집 주소 (선택)<input id="ptUrl" maxlength="200" inputmode="url" value="${v('link')}" placeholder="예: https://…"></label><label>전화 (선택)<input id="ptTel" maxlength="20" inputmode="tel" value="${v('tel')}" placeholder="예: 054-000-0000"></label><label>셀라 회원 별명 (선택)<input id="ptNick" maxlength="20" value="${v('nick')}" placeholder="그곳이 셀라에서 쓰는 별명"></label></div><p class="note">별명을 적으면 그 회원의 나눔 글에 「파트너 나눔」 표시가 붙고, 여기에 나눔 횟수와 받은 감사 수가 함께 보여요.</p><label class="pt-ck"><input type="checkbox" id="ptSp"${p.sponsor?' checked':''}> 셀라 운영을 후원한 곳 (「후원」 표시)</label><label class="pt-ck"><input type="checkbox" id="ptAct"${p.active===false?'':' checked'}> 목록에 보이기</label><button class="btn" data-pt="save" data-id="${id||''}">${id?'고친 대로 저장':'올리기'}</button><button class="btn line" data-pt="open">돌아가기</button>`)}
+async function ptSave(b){if(!isAdmin||!sb)return;const g=i=>{const e=$('#'+i);return e?String(e.value||'').trim():''},name=g('ptName');let url=g('ptUrl');const tel=g('ptTel');
+  if(!name){toast('이름을 적어 주세요');return}if(!g('ptRegion')){toast('지역을 골라 주세요');return}
+  if(url&&!/^https?:\/\//i.test(url))url='https://'+url;if(url&&!/^https?:\/\/[^\s.]+\.[^\s]+$/i.test(url)){toast('누리집 주소를 다시 확인해 주세요');return}
+  if(tel&&!/^[0-9+ -]{7,20}$/.test(tel)){toast('전화번호는 숫자와 - 만 적어 주세요');return}
+  b.disabled=true;let r;try{r=await sb.rpc('partner_save',{p_id:b.dataset.id||null,p_name:name,p_line:g('ptLine'),p_cat:g('ptCat'),p_region:g('ptRegion'),p_sigungu:g('ptSgg'),p_link:url,p_tel:tel,p_sponsor:!!$('#ptSp').checked,p_active:!!$('#ptAct').checked,p_nick:g('ptNick')})}catch(e){r={error:e}}
+  if(r.error||!r.data){b.disabled=false;toast('저장하지 못했어요. 운영자 계정인지 확인해 주세요');return}
+  if(!r.data.ok){b.disabled=false;toast(r.data.err==='nonick'?'그 별명을 쓰는 회원을 찾지 못했어요':r.data.err==='manynick'?'같은 별명을 쓰는 회원이 여럿이에요. 별명 칸을 비우고 저장해 주세요':'이미 내려간 곳이에요');return}
+  await ptLoad(true);ptSheet();toast(b.dataset.id?'고쳤어요':'올렸어요')}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-pt]');if(!b)return;e.stopPropagation();const d=b.dataset;
+  if(d.pt==='open'){ptSheet();ptLoad().then(()=>{if($('#ptReg'))ptSheet()})}
+  else if(d.pt==='new')ptForm('');else if(d.pt==='edit')ptForm(d.id);else if(d.pt==='save')ptSave(b);
+  else if(d.pt==='del'){if(!isAdmin)return;const p=PTN.find(x=>x.id===d.id)||{};openSheet(`<h2 class="h">「${esc(p.name||'')}」을 내릴까요?</h2><p class="note">목록에서 완전히 지워져요. 잠시만 감추려면 「고치기」에서 「목록에 보이기」를 꺼 주세요. 그 회원의 「파트너 나눔」 표시는 그대로 남아요.</p><button class="btn" data-pt="delDo" data-id="${d.id}">내리기</button><button class="btn line" data-pt="open">그만두기</button>`)}
+  else if(d.pt==='delDo'){if(!isAdmin||!sb)return;b.disabled=true;sb.rpc('partner_remove',{p_id:d.id}).then(async r=>{if(r.error){b.disabled=false;toast('내리지 못했어요');return}await ptLoad(true);ptSheet();toast('내렸어요')})}},true);
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='ptReg'){PTR=e.target.value;ptSheet()}});
+try{const _r=renderAction;renderAction=function(){_r.apply(this,arguments);try{ptLink();ptLoad()}catch(e){}}}catch(e){}
+try{const _m=shMenu;shMenu=function(){_m.apply(this,arguments);const p=$('#sheet [data-sa=places]'),n=ptShown().length;if(p&&(n||isAdmin))p.insertAdjacentHTML('afterend',`<button data-pt="open">함께하는 이웃${n?`<span>${n}곳</span>`:''}</button>`)}}catch(e){}
+try{const _s=sggScan;sggScan=function(){_s();sggSwap($('#ptSgg'),$('#ptRegion'))}}catch(e){}
 /* ---------- 공지: 새 공지는 안내 버튼의 점으로, 중요 공지만 한 번 띄운다 ---------- */
 let NOTICES=[];const nGet=k=>{try{return +localStorage.getItem(k)||0}catch(e){return 0}},nSet=(k,v)=>{try{localStorage.setItem(k,String(v))}catch(e){}};
 const nNew=()=>NOTICES.filter(n=>n.id>nGet('selah.nseen')).length;
