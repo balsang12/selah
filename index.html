@@ -840,6 +840,8 @@ button,[role=button],label.sw,select{cursor:pointer}
 
 .ezg .ezo{margin:12px 0 0;padding-top:10px;border-top:1px dashed var(--line)}
 .ezg .ezo summary,.ezg.old>summary{font-weight:600;color:var(--mute);font-size:13px}
+
+.rx-sd{display:inline-flex;gap:14px;flex:none;align-items:center}
 </style>
 <div class="ov" id="study">
   <div class="bar"><button class="ghost" data-act="studyBack">← 돌아가기</button><b id="sTitle" style="cursor:default"></b></div>
@@ -1115,8 +1117,8 @@ function rxHTML(r){
   return `
   <div class="step t"><span class="n">1 · 지금 내 마음</span><div>${r.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div><p>${esc(r.empathy)}</p></div>
   <div class="step t"><span class="n">2 · 이 마음에 고른 찬양</span>
-    ${r.yts.map(q=>`<div class="row" style="justify-content:space-between"><a class="link" href="${esc(yt(q))}" target="_blank" rel="noopener">♪ ${esc(q.replace(/ 찬양$/,''))} ↗</a><button class="link" data-act="scrapSong" data-q="${esc(q)}">스크랩</button></div>`).join('')}
-    <p class="note">누르면 유튜브 검색 결과가 열려요.</p></div>
+    ${r.yts.map(q=>`<div class="row" style="justify-content:space-between"><a class="link" href="${esc(yt(q))}" target="_blank" rel="noopener">♪ ${esc(q.replace(/ 찬양$/,''))} ↗</a><span class="rx-sd"><a class="link" href="${esc(rxSheet(q))}" target="_blank" rel="noopener" aria-label="${esc(q.replace(/ 찬양$/,''))} 악보 보기">악보</a><button class="link" data-act="scrapSong" data-q="${esc(q)}">스크랩</button></span></div>`).join('')}
+    <p class="note">제목을 누르면 유튜브 검색 결과가 열려요. 「악보」를 누르면 소리 없이 악보 그림만 찾아 보여 줘요.</p></div>
   <div class="step"><span class="n">3 · 말씀과 10초 화살기도</span><p class="verse">${esc(vtxt(r.vid))}</p><span class="ref">${esc(vref(r.vid))} · 개역한글</span>
     <p class="pray">${esc(r.prayer)}</p>${read}</div>
   <div class="step"><span class="n">4 · 1분 실천</span>
@@ -2819,6 +2821,12 @@ function msMark(){document.querySelectorAll('[data-act=didAction]').forEach(b=>{
   if(/나눔에서/.test(b.dataset.c||'')&&!(b.previousElementSibling&&b.previousElementSibling.classList.contains('ms-go')))b.insertAdjacentHTML('beforebegin','<button class="link ms-go" data-ms="share">나눔 글 보러 가기 ›</button>')})}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-ms=share]');if(!b)return;e.stopPropagation();go('action')},true);
 window.addEventListener('load',()=>{const v=$('#v-rest');if(v)new MutationObserver(()=>{try{msMark()}catch(e){}}).observe(v,{childList:true,subtree:true});try{msMark()}catch(e){}});
+
+/* ---------- 찬양 결과의 「악보」: 소리 없이 악보 그림 검색 결과만 연다(악보를 앱에 싣지는 않는다) ---------- */
+var RX_HY=null;
+function rxSheet(q){const t=String(q||'').replace(/ 찬양$/,'').trim();
+  if(!RX_HY){RX_HY={};try{Object.keys(SONGX).forEach(k=>SONGX[k].forEach(x=>{if(!x[1])RX_HY[x[0]]=1}));SONGREST.forEach(x=>{if(!x[1])RX_HY[x[0]]=1})}catch(e){}}
+  return 'https://search.naver.com/search.naver?where=image&query='+encodeURIComponent((RX_HY[t]?'새찬송가 ':'')+t+' 악보')}
 /* ---------- 공지: 새 공지는 안내 버튼의 점으로, 중요 공지만 한 번 띄운다 ---------- */
 let NOTICES=[];const nGet=k=>{try{return +localStorage.getItem(k)||0}catch(e){return 0}},nSet=(k,v)=>{try{localStorage.setItem(k,String(v))}catch(e){}};
 const nNew=()=>NOTICES.filter(n=>n.id>nGet('selah.nseen')).length;
