@@ -837,6 +837,9 @@ button,[role=button],label.sw,select{cursor:pointer}
 .ms-do small{font-size:12px;font-weight:700;color:var(--sage)}
 .ms-do b{font-size:17px;line-height:1.5;letter-spacing:-.02em;color:var(--ink);font-weight:700}
 .step .ms-n{margin:0;text-align:center}
+
+.ezg .ezo{margin:12px 0 0;padding-top:10px;border-top:1px dashed var(--line)}
+.ezg .ezo summary,.ezg.old>summary{font-weight:600;color:var(--mute);font-size:13px}
 </style>
 <div class="ov" id="study">
   <div class="bar"><button class="ghost" data-act="studyBack">← 돌아가기</button><b id="sTitle" style="cursor:default"></b></div>
@@ -1314,7 +1317,8 @@ async function fillEasy(my){
   const g=body.querySelector('#ezg');if(!g||g.dataset.done)return;g.dataset.done='1';
   try{if(!EZG)EZG=await getJSON('easy/gloss.json')}catch(e){return}
   if(my!==rq)return;const t=ch.join('\n'),hit=EZG.filter(x=>{try{return new RegExp(x[1]).test(t)}catch(e){return false}});
-  if(!hit.length)return;g.hidden=false;g.innerHTML=`<summary>이 장의 낱말 풀이 (${hit.length})</summary>`+hit.map(x=>`<p><b>${esc(x[0])}</b>: ${esc(x[2])}</p>`).join('');
+  if(!hit.length)return;const pv=EZ[b].slice(0,c-1).map(a=>(a||[]).join('\n')).join('\n'),was=x=>{try{return !!pv&&new RegExp(x[1]).test(pv)}catch(e){return false}},nw=hit.filter(x=>!was(x)),od=hit.filter(was),row=x=>`<p><b>${esc(x[0])}</b>: ${esc(x[2])}</p>`;
+  g.hidden=false;g.innerHTML=nw.length?`<summary>이 장에 처음 나오는 낱말 풀이 (${nw.length})</summary>`+nw.map(row).join('')+(od.length?`<details class="ezo"><summary>앞 장에서 풀이한 낱말 다시 보기 (${od.length})</summary>${od.map(row).join('')}</details>`:''):`<summary>앞 장에서 풀이한 낱말 다시 보기 (${od.length})</summary>`+od.map(row).join('');g.classList.toggle('old',!nw.length);
 }
 const ENPATH={bsb:'bsb/',web:'web/',asv:'asv/',kjv:'en/'};
 function enVer(){let v='bsb';try{v=localStorage.getItem('selah.en')||'bsb'}catch(e){}return ENPATH[v]?v:'bsb'}
