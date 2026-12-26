@@ -832,6 +832,11 @@ button,[role=button],label.sw,select{cursor:pointer}
 .am-row:last-child{border-bottom:0}
 
 .ms-go{align-self:flex-start;margin:-2px 0 2px}
+
+.ms-do{margin:2px 0 4px;padding:14px 16px;border-radius:14px;background:#EEF2EC;border:1px solid #D5DFD3;display:flex;flex-direction:column;gap:4px}
+.ms-do small{font-size:12px;font-weight:700;color:var(--sage)}
+.ms-do b{font-size:17px;line-height:1.5;letter-spacing:-.02em;color:var(--ink);font-weight:700}
+.step .ms-n{margin:0;text-align:center}
 </style>
 <div class="ov" id="study">
   <div class="bar"><button class="ghost" data-act="studyBack">← 돌아가기</button><b id="sTitle" style="cursor:default"></b></div>
@@ -1112,8 +1117,10 @@ function rxHTML(r){
   <div class="step"><span class="n">3 · 말씀과 10초 화살기도</span><p class="verse">${esc(vtxt(r.vid))}</p><span class="ref">${esc(vref(r.vid))} · 개역한글</span>
     <p class="pray">${esc(r.prayer)}</p>${read}</div>
   <div class="step"><span class="n">4 · 1분 실천</span>
-    <p><span class="fr">${fdot(r.fruit)}${esc(r.fruit)}의 열매</span><br>${esc(r.action)}</p>
-    <button class="btn sage" data-act="didAction" data-f="${esc(r.fruit)}" data-c="${esc(r.action)}">1분 실천했어요</button></div>
+    <span class="fr">${fdot(r.fruit)}${esc(r.fruit)}의 열매</span>
+    <p class="ms-do"><small>지금 해 볼 일</small><b>${esc(r.action)}</b></p>
+    <button class="btn sage" data-act="didAction" data-f="${esc(r.fruit)}" data-c="${esc(r.action)}">했어요 · 한 줄 남기기</button>
+    <p class="note ms-n">먼저 해 보고, 하고 나서 누르면 한 줄을 적는 칸이 나와요.</p></div>
   ${r.note?`<p class="note">${esc(r.note)}</p>`:''}${r.more||''}`;
 }
 function fromTag(name,empathy,note){const t=TAGMAP[name];const gi=EMO.findIndex(e=>e[1].includes(t));return {tags:['#'+t[0]],empathy:empathy||(EMP[gi]&&EMP[gi][0])||'그 마음, 숨기지 않아도 괜찮아요. 주님은 지금 그대로의 당신을 받으세요.',vid:t[1],prayer:t[2],action:t[3],yts:[t[4]],fruit:t[5],note}}
