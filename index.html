@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>내 마음의 셀라</title>
 <meta name="description" content="셀라(Selah). 지금 마음에서 시작해 찬양과 말씀, 1분 실천으로 이어지고, 삶의 기록으로 여정 그림이 자라는 신앙 루틴.">
-<meta name="theme-color" content="#FBF8F3">
+<meta name="theme-color" content="#F6F7F8">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -842,6 +842,25 @@ button,[role=button],label.sw,select{cursor:pointer}
 .ezg .ezo summary,.ezg.old>summary{font-weight:600;color:var(--mute);font-size:13px}
 
 .rx-sd{display:inline-flex;gap:14px;flex:none;align-items:center}
+
+/* ── 색 새로 잡기: 갈색 기운을 걷어 내고(바탕·선·회색 글씨를 중립색으로), 밑줄 연결을 없앰 ── */
+:root{--bg:#F6F7F8;--sub:#F1F3F5;--ink:#1F2328;--mute:#69707A;--line:#E3E6EA}
+.tg,.sit button,.chip,.tree .cap,.cap2,.tg-st{background:#F4F6F7}
+.pmin{background:#ECEFF2}
+.pl-bar .r,.st-drop .pl-dot{background:#B9C0C8;border-color:#B9C0C8}
+.tabs button:hover{background:#EEF0F2}
+mark,.vv.hl{background:#FFF1C9}
+.link{text-decoration:none}
+.link:active{opacity:.6}
+/* 눈에 띄어야 하는 연결은 둥근 단추로 */
+.link[data-act=read],.ms-go,.tl-more,.pt-link{display:inline-flex;align-items:center;min-height:34px;padding:0 14px;border-radius:999px;background:#E8EFE9;color:#476453;font-size:13.5px;font-weight:700}
+.link[data-act=read]{align-self:center}
+.pt-link{margin:-4px 0 0;color:#476453}.pt-link b{color:var(--terra)}
+/* 찬양 결과의 노래 줄 */
+#rx .step .row>a.link{color:var(--ink);font-size:15.5px;font-weight:600;padding:5px 0;min-width:0}
+.rx-sd{gap:6px}
+.rx-sd .link,#rx .step .row>button.link{display:inline-flex;align-items:center;min-height:30px;padding:0 11px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--mute);font-size:12.5px;font-weight:600}
+.ez{background:#F1F3F5}
 </style>
 <div class="ov" id="study">
   <div class="bar"><button class="ghost" data-act="studyBack">← 돌아가기</button><b id="sTitle" style="cursor:default"></b></div>
