@@ -901,28 +901,23 @@ mark,.vv.hl{background:#FFF1C9}
 .emx-c{display:flex;flex-wrap:wrap;gap:6px}
 .emx-c .chip{padding:7px 12px;font-size:13.5px}
 
-/* 성경 탭 아래 그림 */
-#v-standard.on{min-height:100%;box-sizing:border-box}
-#v-standard>.std-art{order:9}
-.std-art{flex:1 0 196px;max-height:270px;margin-top:auto;container-type:size}
-.sa-in{height:100%;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:0 2px 0 10px;box-sizing:border-box}
-.sa-t{border:0;background:none;padding:0 0 14px;margin:0;text-align:left;font:inherit;color:inherit;display:flex;flex-direction:column;gap:8px;min-width:0;cursor:pointer}
-.sa-t b{font-family:var(--verse);font-weight:500;font-size:16.5px;line-height:1.75;color:var(--ink);letter-spacing:-.01em}
-.sa-t b i{font-style:normal}
-.sa-t small{font-size:12.5px;font-weight:600;color:var(--sage)}
-.sa-p{position:relative;height:100%;max-height:250px;aspect-ratio:3/5;flex:none;border:0;padding:0;background:var(--sub);border-radius:16px;overflow:hidden;cursor:pointer;box-shadow:0 6px 16px rgba(31,35,40,.12)}
-.sa-p img{width:100%;height:100%;object-fit:cover;display:block}
-.sa-p em{position:absolute;right:6px;bottom:6px;font-style:normal;font-size:11px;font-weight:700;color:#fff;background:rgba(31,35,40,.55);border-radius:999px;padding:3px 8px}
-@container (max-height:150px){.sa-t b{font-size:14.5px;line-height:1.6}.sa-t b br{display:none}}
-@container (max-height:122px){.sa-in{align-items:center;padding-left:6px}.sa-t{padding-bottom:0;gap:3px}.sa-t b{font-size:13.5px;line-height:1.5}.sa-t b i{display:none}.sa-t small{font-size:11.5px}.sa-p{border-radius:12px}.sa-p em{display:none}}
-@media (max-height:720px){#v-standard.on{gap:12px;padding-top:12px;padding-bottom:14px}}
-@media (min-width:1000px){#v-standard.on{align-content:start}#v-standard.on>.std-art{flex:none;height:250px;max-height:none;margin-top:8px}.sa-in{justify-content:center;gap:44px}.sa-t b{font-size:19px}}
+/* 성경 펴기 카드 안의 묵상하는 사람 */
+.banner.med{align-items:stretch;flex-wrap:wrap;row-gap:10px;padding:16px 12px 12px 16px}
+.banner.med>div:first-child{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;flex:1;min-width:0}
+.banner.med>div:first-child .btn{margin-top:14px}
+.banner.med .bart{align-items:center;gap:0;justify-content:center}
+.sa-p{display:block;width:94px;aspect-ratio:3/5;border:0;padding:0;background:none;cursor:pointer}
+.sa-p img{width:100%;height:100%;object-fit:contain;display:block}
+.sa-ch{border:0;background:none;padding:2px 6px;font:inherit;font-size:11.5px;font-weight:600;color:var(--mute);cursor:pointer}
+.sa-v{flex:1 0 100%;border:0;border-top:1px solid var(--line);background:none;padding:10px 0 0;margin:0;text-align:left;font:inherit;color:inherit;display:flex;flex-direction:column;gap:3px;cursor:pointer}
+.sa-v b{font-family:var(--verse);font-weight:500;font-size:14.5px;line-height:1.65;color:var(--ink);word-break:keep-all}
+.sa-v small{font-size:12px;font-weight:600;color:var(--sage)}
+@media (min-width:860px){.sa-p{width:132px}.sa-v b{font-size:16px}}
 .med-g{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
 .med-c{border:0;padding:0;background:var(--sub);border-radius:12px;overflow:hidden;aspect-ratio:3/5;cursor:pointer;outline:3px solid transparent;outline-offset:-3px}
 .med-c img{width:100%;height:100%;object-fit:cover;display:block}
 .med-c.on{outline-color:var(--terra)}
-.sa-t b,.ra-in b{word-break:keep-all}
-@media (max-width:480px){.sa-t b{font-size:15.5px}}
+.ra-in b{word-break:keep-all}
 </style>
 <div class="ov" id="study">
   <div class="bar"><button class="ghost" data-act="studyBack">← 돌아가기</button><b id="sTitle" style="cursor:default"></b></div>
@@ -2931,15 +2926,18 @@ try{const _e=renderEmo;renderEmo=function(){_e.apply(this,arguments);const m=$('
 /* ---------- 성경 탭 아래: 시냇가에서 말씀을 묵상하는 사람(열 가지 가운데 골라 둘 수 있다) ---------- */
 var MED_N=10,MED_L=['청년','청년','아버지','어린이','할머니','청년','청년','직장인','어린이','청년'];
 function medNow(){let k=1;try{k=+localStorage.getItem('selah.med')||1}catch(e){}return k>=1&&k<=MED_N?k:1}
-function medDraw(){const v=$('#v-standard');if(!v)return;let a=$('#stdArt');
-  if(!a){v.insertAdjacentHTML('beforeend','<div id="stdArt" class="std-art"><div class="sa-in"><button class="sa-t" data-med="read" aria-label="시편 1편 읽기"><b>오직 여호와의 율법을 즐거워하여<i><br>그 율법을 주야로 묵상하는 자로다</i></b><small>시편 1:2 · 개역한글</small></button><button class="sa-p" data-med="pick" aria-label="묵상하는 사람 바꾸기"><img id="medImg" alt="" decoding="async"><em>바꾸기</em></button></div></div>');a=$('#stdArt')}
-  const i=$('#medImg'),s='art/med'+medNow()+'.webp';if(i&&i.getAttribute('src')!==s)i.setAttribute('src',s)}
+function medDraw(){const bn=$('#stdTop .banner');if(!bn)return;const old=$('#stdArt');if(old)old.remove();
+  if(!bn.querySelector('.sa-p')){bn.classList.add('med');const art=bn.querySelector('.bart'),left=bn.firstElementChild,go=art&&art.querySelector('[data-act=books]');
+    if(!art||!left)return;if(go)left.appendChild(go);
+    art.innerHTML='<button class="sa-p" data-med="pick" aria-label="묵상하는 사람 바꾸기"><img id="medImg" alt="" decoding="async"></button><button class="sa-ch" data-med="pick">그림 바꾸기</button>';
+    bn.insertAdjacentHTML('beforeend','<button class="sa-v" data-med="read" aria-label="시편 1편 읽기"><b>오직 여호와의 율법을 즐거워하여 그 율법을 주야로 묵상하는 자로다</b><small>시편 1:2</small></button>')}
+  const i=$('#medImg'),u='art/med'+medNow()+'.webp';if(i&&i.getAttribute('src')!==u)i.setAttribute('src',u)}
 function medSheet(){const k=medNow();openSheet(`<h2 class="h">묵상하는 사람 고르기</h2><p class="note">성경 탭 아래에 보일 모습을 골라 주세요. 이 기기에 기억해 둬요.</p><div class="med-g">${Array.from({length:MED_N},(_,j)=>`<button class="med-c${j+1===k?' on':''}" data-med="set" data-k="${j+1}" aria-label="${MED_L[j]} ${j+1}" aria-pressed="${j+1===k}"><img src="art/med${j+1}.webp" alt="" loading="lazy" decoding="async"></button>`).join('')}</div><button class="btn line" data-act="closeSheet">닫기</button>`)}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-med]');if(!b)return;e.stopPropagation();const m=b.dataset.med;
   if(m==='read'){try{openChapter(...parseRef('시편 1:2'))}catch(x){}}
   else if(m==='pick')medSheet();
   else if(m==='set'){try{localStorage.setItem('selah.med',b.dataset.k)}catch(x){}medDraw();closeSheet();toast('바꿨어요')}},true);
-window.addEventListener('load',()=>{try{medDraw();const v=$('#v-standard');if(v)new MutationObserver(()=>{if(!$('#stdArt'))medDraw()}).observe(v,{childList:true})}catch(e){}});
+window.addEventListener('load',()=>{try{medDraw();const v=$('#stdTop');if(v)new MutationObserver(()=>{if(!$('#stdTop .sa-p'))medDraw()}).observe(v,{childList:true})}catch(e){}});
 /* ---------- 공지: 새 공지는 안내 버튼의 점으로, 중요 공지만 한 번 띄운다 ---------- */
 let NOTICES=[];const nGet=k=>{try{return +localStorage.getItem(k)||0}catch(e){return 0}},nSet=(k,v)=>{try{localStorage.setItem(k,String(v))}catch(e){}};
 const nNew=()=>NOTICES.filter(n=>n.id>nGet('selah.nseen')).length;
