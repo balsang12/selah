@@ -951,6 +951,9 @@ mark,.vv.hl{background:#FFF1C9}
 .sh-ic.al-bell svg{stroke-linejoin:round}
 .sh-ic.al-bell[aria-pressed=true]{background:none;color:var(--sage);position:relative}
 .sh-ic.al-bell[aria-pressed=true]::after{content:"";position:absolute;top:8px;right:8px;width:7px;height:7px;border-radius:50%;background:var(--sage)}
+
+.al-row .al-f.al-top{align-items:flex-start}.al-row .al-f.al-top>span{padding-top:9px}
+.al-seg[data-g=sc] button{font-size:13.5px;padding:7px 11px}
 </style>
 <div class="ov" id="study">
   <div class="bar"><button class="ghost" data-act="studyBack">← 돌아가기</button><b id="sTitle" style="cursor:default"></b></div>
@@ -2973,7 +2976,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 window.addEventListener('load',()=>{try{medDraw();const v=$('#stdTop');if(v)new MutationObserver(()=>{if(!$('#stdTop .sa-p'))medDraw()}).observe(v,{childList:true})}catch(e){}});
 
 /* ---------- 알림: 나눔 알림 옵션(내 글 소식·기도 소식·새 글 소식·확인할 글) + 나눔 탭 종 단추 ---------- */
-Object.assign(AL_DEF,{mOn:false,nOn:false,sm:false,sp:false,sa:false,sn:'',sk:['OFFER','REQUEST','TALENT'],sw:'day',st:'19:00'});
+Object.assign(AL_DEF,{mOn:false,nOn:false,sm:false,sp:false,sa:false,sn:'',sk:['OFFER','REQUEST','TALENT'],sc:[],sw:'day',st:'19:00'});
 function alShOn(a){return !!(a.sm||a.sp||a.sa||a.sn)}
 function alLabel(){const a=alGet();if(!a.on)return '꺼짐';return [alShOn(a)?'나눔':'',a.mOn?alFmt(a.m):'',a.nOn?alFmt(a.n):''].filter(Boolean).join(' · ')||'켜짐'}
 const AL_BELL='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.500 2H4.500z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>';
@@ -2985,7 +2988,7 @@ function alSheet(){const a=alGet(),can=alCan(),den=can&&Notification.permission=
   const reg=(li&&typeof prof!=='undefined'&&prof&&prof.region)||'',sgg=(li&&prof&&(prof.sigungu||'').trim().split(/\s+/)[0])||'';
   const sm=li&&(first?true:!!a.sm),sp=li&&!!a.sp,sa=adm&&(first?true:!!a.sa);let sn=li?a.sn:'';
   let scope=sn||(sgg?'sgg':reg?'reg':'all');if(scope==='sgg'&&!sgg)scope=reg?'reg':'all';if(scope==='reg'&&!reg)scope='all';
-  const K=[['OFFER','나눌게요','o'],['REQUEST','필요해요','r'],['TALENT','도울게요','t']];
+  const sc=(a.sc||[]).filter(x=>SHC.some(c=>c[0]===x)),K=[['OFFER','나눌게요','o'],['REQUEST','필요해요','r'],['TALENT','도울게요','t']];
   const share=li?`<div class="al-rows">
   <label class="al-row"><input type="checkbox" id="alSm" ${sm?'checked':''}><span><b>내 글 소식</b><small>감사 인사가 오거나, 올린 글이 게시됐을 때</small></span></label>
   <label class="al-row"><input type="checkbox" id="alSp" ${sp?'checked':''}><span><b>기도 소식</b><small>누군가 내 글을 위해 기도했을 때</small></span></label>
@@ -2994,6 +2997,7 @@ function alSheet(){const a=alGet(),can=alCan(),den=can&&Notification.permission=
       <div class="al-f"><span>어디</span>${alSeg('sn',[['sgg',sgg||'우리 동네',!sgg],['reg',reg||'우리 지역',!reg],['all','전국']],scope)}</div>
       ${reg?'':'<p class="al-hint">「나의 셀라」에서 지역을 정하면 우리 지역 글만 받을 수 있어요.</p>'}
       <div class="al-f"><span>어떤 글</span><div class="al-seg al-multi" role="group" data-g="sk">${K.map(k=>`<button type="button" data-alx="kind" data-v="${k[0]}" aria-pressed="${a.sk.indexOf(k[0])>=0}"><i class="kd k-${k[2]}"></i>${k[1]}</button>`).join('')}</div></div>
+      <div class="al-f al-top"><span>분야</span><div class="al-seg al-multi" role="group" data-g="sc"><button type="button" data-alx="call" data-v="" aria-pressed="${!sc.length}">모든 분야</button>${SHC.map(c=>`<button type="button" data-alx="cat" data-v="${c[0]}" aria-pressed="${sc.indexOf(c[0])>=0}">${c[1]}</button>`).join('')}</div></div>
       <div class="al-f"><span>언제</span>${alSeg('sw',[['day','하루 한 번'],['now','올라올 때마다']],a.sw)}</div>
       <div class="al-f" id="alStRow" ${a.sw==='day'?'':'hidden'}><span>시간</span><select id="alSt" aria-label="새 글 소식을 받을 시간">${alOpts(480,1230,a.st)}</select></div>
     </div></div>
@@ -3011,16 +3015,19 @@ function alSheet(){const a=alGet(),can=alCan(),den=can&&Notification.permission=
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-alx]');if(!b)return;const k=b.dataset.alx;
   if(k==='new'){const x=$('#alSnBox');if(x)x.hidden=!b.checked;return}
   if(k==='kind'){b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');return}
+  if(k==='call'){b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));return}
+  if(k==='cat'){b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');const g=b.parentNode,any=!!g.querySelector('[data-alx="cat"][aria-pressed="true"]'),all=!g.querySelector('[data-alx="cat"][aria-pressed="false"]');
+    if(all)g.querySelectorAll('[data-alx="cat"]').forEach(x=>x.setAttribute('aria-pressed',false));g.querySelector('[data-alx="call"]').setAttribute('aria-pressed',!any||all);return}
   if(k==='seg'){const g=b.parentNode;g.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));if(g.dataset.g==='sw'){const r=$('#alStRow');if(r)r.hidden=b.dataset.v!=='day'}}});
 async function alOn(btn){const was=alGet().on,ck=id=>{const x=$(id);return !!(x&&x.checked)},pv=g=>{const x=$('#sheetIn .al-seg[data-g="'+g+'"] button[aria-pressed="true"]');return x?x.dataset.v:''};
   const mOn=ck('#alMOn'),nOn=ck('#alNOn'),m=$('#alM').value,n=$('#alN').value,sm=ck('#alSm'),sp=ck('#alSp'),sa=ck('#alSa'),snOn=ck('#alSn');
-  const sk=snOn?[...document.querySelectorAll('#sheetIn .al-seg[data-g="sk"] button[aria-pressed="true"]')].map(x=>x.dataset.v):alGet().sk,sn=snOn?(pv('sn')||'all'):'',sw=snOn?(pv('sw')||'day'):alGet().sw,st=($('#alSt')||{}).value||alGet().st;
+  const sk=snOn?[...document.querySelectorAll('#sheetIn .al-seg[data-g="sk"] button[aria-pressed="true"]')].map(x=>x.dataset.v):alGet().sk,sc=snOn?[...document.querySelectorAll('#sheetIn .al-seg[data-g="sc"] [data-alx="cat"][aria-pressed="true"]')].map(x=>x.dataset.v):(alGet().sc||[]),sn=snOn?(pv('sn')||'all'):'',sw=snOn?(pv('sw')||'day'):alGet().sw,st=($('#alSt')||{}).value||alGet().st;
   if(!mOn&&!nOn&&!sm&&!sp&&!sa&&!snOn){toast('받을 알림을 하나 이상 골라 주세요');return}
   if(snOn&&!sk.length){toast('새 글 소식에서 어떤 글을 받을지 골라 주세요');return}
   btn.disabled=true;try{const p=await Notification.requestPermission();if(p!=='granted'){btn.disabled=false;toast('알림을 허용해야 켤 수 있어요');if(p==='denied')alSheet();return}
     const s=await alSub(),j=s.toJSON();let tz='Asia/Seoul';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||tz}catch(e){}
-    await alRpc('push_set',{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_morning:mOn?m:'',p_night:nOn?n:'',p_tz:tz,p_mine:sm,p_pray:sp,p_new:sn,p_kinds:sn?sk:[],p_when:sw,p_at:st,p_adm:sa});
-    alSet({on:true,mOn,m,nOn,n,sm,sp,sa,sn,sk,sw,st});alSheet();alDraw();toast(was?'알림 설정을 저장했어요':'알림을 켰어요')}
+    await alRpc('push_set',{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_morning:mOn?m:'',p_night:nOn?n:'',p_tz:tz,p_mine:sm,p_pray:sp,p_new:sn,p_kinds:sn?sk:[],p_when:sw,p_at:st,p_adm:sa,p_cats:sn?sc:[]});
+    alSet({on:true,mOn,m,nOn,n,sm,sp,sa,sn,sk,sc,sw,st});alSheet();alDraw();toast(was?'알림 설정을 저장했어요':'알림을 켰어요')}
   catch(e){btn.disabled=false;toast(e&&e.message==='sw'?'앱을 한 번 닫았다 연 뒤 다시 눌러 주세요':'알림을 켜지 못했어요. 잠시 뒤 다시 해 주세요')}}
 /* 나눔 탭 위쪽의 종 단추와 「더 보기」의 알림 줄 */
 function alDraw(){const a=alGet(),mm=$('#myMore [data-al] span');if(mm)mm.textContent=alLabel();
