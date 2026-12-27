@@ -869,11 +869,21 @@ mark,.vv.hl{background:#FFF1C9}
 .ra-in span{display:flex;flex-direction:column;gap:8px;padding-bottom:14px;min-width:0}
 .ra-in b{font-family:var(--verse);font-weight:500;font-size:16.5px;line-height:1.75;color:var(--ink);letter-spacing:-.01em}
 .ra-in small{font-size:12.5px;font-weight:600;color:var(--sage)}
-.ra-in img{height:100%;max-height:250px;width:auto;flex:none;display:block;filter:drop-shadow(0 6px 10px rgba(31,35,40,.10))}
+.ra-tree{height:100%;max-height:250px;aspect-ratio:595/876;flex:none;display:block}
+.ra-tree svg,.ra-tree img{height:100%;width:100%;display:block;overflow:visible}
+.ra-n{font-style:normal;font-size:12.5px;font-weight:600;color:var(--terra)}
+.ra-new .ra-tree{animation:raPop .9s ease-out .3s both}
+.ra-new .ra-n{animation:raIn .8s ease-out .9s both}
+@keyframes raPop{0%{transform:scale(.96)}45%{transform:scale(1.035)}100%{transform:scale(1)}}
+@keyframes raIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.ra-new .ra-tree,.ra-new .ra-n{animation:none}}
+@container (max-height:150px){.ra-n{font-size:12px}}
 @container (max-height:150px){.ra-in b{font-size:14.5px;line-height:1.6}.ra-in b br{display:none}}
 @container (max-height:104px){.ra-in{display:none}}
 #v-rest:has(#rx:not(:empty)) .rest-art{display:none}
 @media (min-width:1000px){#v-rest.on{align-content:start}#v-rest.on>.rest-art{grid-column:1/-1;flex:none;height:250px;max-height:none;margin-top:8px}.ra-in{justify-content:center;gap:44px}.ra-in b{font-size:19px}}
+
+.ra-tree svg>ellipse:first-child{opacity:.07}
 </style>
 <div class="ov" id="study">
   <div class="bar"><button class="ghost" data-act="studyBack">← 돌아가기</button><b id="sTitle" style="cursor:default"></b></div>
@@ -2862,7 +2872,13 @@ function rxSheet(q){const t=String(q||'').replace(/ 찬양$/,'').trim();
 
 /* ---------- 찬양 첫 화면 아래 빈자리: 종려나무와 말씀 한 줄(검색 결과가 뜨면 감춘다) ---------- */
 window.addEventListener('load',()=>{try{const v=$('#v-rest'),rx=$('#rx');if(!v||!rx||$('#restArt'))return;
-  rx.insertAdjacentHTML('afterend','<button id="restArt" class="rest-art" data-ra="1" aria-label="시편 92편 읽기"><div class="ra-in"><span><b>의인은 종려나무 같이 번성하며<br>레바논의 백향목 같이 발육하리로다</b><small>시편 92:12 · 개역한글</small></span><img src="art/palm.webp" alt="" decoding="async"></div></button>')}catch(e){}});
+  rx.insertAdjacentHTML('afterend','<button id="restArt" class="rest-art" data-ra="1" aria-label="시편 92편 읽기"><div class="ra-in"><span><b>의인은 종려나무 같이 번성하며<br>레바논의 백향목 같이 발육하리로다</b><small>시편 92:12 · 개역한글</small><em class="ra-n" id="raN"></em></span><span class="ra-tree" id="raTree"></span></div></button>');raDraw()}catch(e){}});
+/* 종려나무에는 여정 그림과 같은 수의 열매가 달린다(셀라를 찾은 날마다 한 알). 그날 처음 볼 때 한 알이 맺혔다고 알려 준다. */
+function raDraw(){const t=$('#raTree'),n=$('#raN');if(!t)return;let od=1;try{od=openDays()}catch(e){}
+  let fresh=false;try{const k=jDay(Date.now());fresh=localStorage.getItem('selah.palmSeen')!==k;if(fresh)localStorage.setItem('selah.palmSeen',k)}catch(e){}
+  try{t.innerHTML=`<svg viewBox="0 0 595 876" aria-hidden="true">${palmSVG(297.5,854,854,Math.min(PALM_PER,od))}</svg>`}catch(e){t.innerHTML='<img src="art/palm.webp" alt="">'}
+  if(n)n.innerHTML=`종려 열매 ${od.toLocaleString()}개`+(fresh?'<br>오늘 한 알이 맺혔어요':'');
+  const a=$('#restArt');if(a)a.classList.toggle('ra-new',fresh)}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-ra]');if(!b)return;e.stopPropagation();try{openChapter(...parseRef('시편 92:12'))}catch(x){}},true);
 /* ---------- 공지: 새 공지는 안내 버튼의 점으로, 중요 공지만 한 번 띄운다 ---------- */
 let NOTICES=[];const nGet=k=>{try{return +localStorage.getItem(k)||0}catch(e){return 0}},nSet=(k,v)=>{try{localStorage.setItem(k,String(v))}catch(e){}};
