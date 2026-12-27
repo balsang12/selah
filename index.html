@@ -893,6 +893,13 @@ mark,.vv.hl{background:#FFF1C9}
 
 .ra-n u{display:none;text-decoration:none}
 #heart::placeholder{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* 버튼으로 검색의 더 보기 */
+#emo .chip.emx{background:var(--sub);border-style:dashed;color:var(--mute);font-weight:600}
+.emx-g{display:flex;flex-direction:column;gap:7px;padding:10px 0;border-top:1px solid var(--line)}
+.emx-g b{font-size:14px}
+.emx-c{display:flex;flex-wrap:wrap;gap:6px}
+.emx-c .chip{padding:7px 12px;font-size:13.5px}
 </style>
 <div class="ov" id="study">
   <div class="bar"><button class="ghost" data-act="studyBack">← 돌아가기</button><b id="sTitle" style="cursor:default"></b></div>
@@ -2889,6 +2896,14 @@ function raDraw(){const t=$('#raTree'),n=$('#raN');if(!t)return;let od=1;try{od=
   if(n)n.innerHTML=`종려 열매 ${od.toLocaleString()}개`+(fresh?'<u> · </u><br>오늘 한 알이 맺혔어요':'');
   const a=$('#restArt');if(a)a.classList.toggle('ra-new',fresh)}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-ra]');if(!b)return;e.stopPropagation();try{openChapter(...parseRef('시편 92:12'))}catch(x){}},true);
+
+/* ---------- 버튼으로 검색의 「더 보기」: 열네 가지 마음과 그 아래 마음을 한 번에 펼쳐 보고 고른다 ---------- */
+function emxSheet(){openSheet(`<h2 class="h">마음 모두 보기</h2><p class="note">지금 마음에 가장 가까운 것을 눌러 주세요. 찬양과 말씀, 기도, 실천을 바로 찾아 드려요.</p>`+EMO.map((g,i)=>`<div class="emx-g"><b>${esc(g[0])}</b><div class="emx-c">${g[1].map(t=>`<button class="chip t" data-emx="pick" data-g="${i}" data-t="${esc(t[0])}">${esc(t[0])}</button>`).join('')}</div></div>`).join('')+'<button class="btn line" data-act="closeSheet">닫기</button>')}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-emx]');if(!b)return;e.stopPropagation();
+  if(b.dataset.emx==='all'){emxSheet();return}
+  const g=+b.dataset.g,t=b.dataset.t;closeSheet();S.emo=g;S.tag=null;renderEmo();
+  const x=[...document.querySelectorAll('#sub [data-act=tag]')].find(c=>c.dataset.t===t);if(x)x.click()},true);
+try{const _e=renderEmo;renderEmo=function(){_e.apply(this,arguments);const m=$('#emo');if(m&&!m.querySelector('[data-emx]'))m.insertAdjacentHTML('beforeend','<button class="chip emx" data-emx="all" aria-label="마음 모두 보기">더 보기</button>')};renderEmo()}catch(e){}
 /* ---------- 공지: 새 공지는 안내 버튼의 점으로, 중요 공지만 한 번 띄운다 ---------- */
 let NOTICES=[];const nGet=k=>{try{return +localStorage.getItem(k)||0}catch(e){return 0}},nSet=(k,v)=>{try{localStorage.setItem(k,String(v))}catch(e){}};
 const nNew=()=>NOTICES.filter(n=>n.id>nGet('selah.nseen')).length;
