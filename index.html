@@ -864,7 +864,7 @@ mark,.vv.hl{background:#FFF1C9}
 
 /* 찬양 첫 화면 아래 그림: 남는 자리만큼만 차지하고, 자리가 모자라면 스스로 숨는다 */
 #v-rest.on{min-height:100%;box-sizing:border-box}
-.rest-art{flex:1 1 0;min-height:0;max-height:270px;margin-top:auto;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit;container-type:size;display:block;cursor:pointer}
+.rest-art{flex:1 1 0;min-height:96px;max-height:270px;margin-top:auto;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit;container-type:size;display:block;cursor:pointer}
 .ra-in{height:100%;display:flex;align-items:flex-end;justify-content:space-between;gap:10px;padding:0 6px 0 10px;box-sizing:border-box}
 .ra-in span{display:flex;flex-direction:column;gap:8px;padding-bottom:14px;min-width:0}
 .ra-in b{font-family:var(--verse);font-weight:500;font-size:16.5px;line-height:1.75;color:var(--ink);letter-spacing:-.01em}
@@ -879,11 +879,20 @@ mark,.vv.hl{background:#FFF1C9}
 @media (prefers-reduced-motion:reduce){.ra-new .ra-tree,.ra-new .ra-n{animation:none}}
 @container (max-height:150px){.ra-n{font-size:12px}}
 @container (max-height:150px){.ra-in b{font-size:14.5px;line-height:1.6}.ra-in b br{display:none}}
-@container (max-height:104px){.ra-in{display:none}}
+/* 자리가 좁으면 한 줄짜리 작은 모습으로(그래도 그림은 보이게) */
+@container (max-height:118px){.ra-in{align-items:center;padding:0 2px 0 6px}.ra-in span{padding-bottom:0;gap:3px}.ra-in b{font-size:13.5px;line-height:1.5}.ra-in b i{display:none}.ra-in small,.ra-n{font-size:11.5px}.ra-n br{display:none}.ra-n u{display:inline}}
 #v-rest:has(#rx:not(:empty)) .rest-art{display:none}
 @media (min-width:1000px){#v-rest.on{align-content:start}#v-rest.on>.rest-art{grid-column:1/-1;flex:none;height:250px;max-height:none;margin-top:8px}.ra-in{justify-content:center;gap:44px}.ra-in b{font-size:19px}}
 
 .ra-tree svg>ellipse:first-child{opacity:.07}
+
+.ra-in b i{font-style:normal}
+/* 검색 칸 안내 글이 두 줄로 넘어가 칸이 커지지 않게 */
+#heart::placeholder{font-size:14.5px;letter-spacing:-.03em}
+@media (max-height:720px){#v-rest.on{gap:12px;padding-top:12px;padding-bottom:14px}}
+
+.ra-n u{display:none;text-decoration:none}
+#heart::placeholder{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style>
 <div class="ov" id="study">
   <div class="bar"><button class="ghost" data-act="studyBack">← 돌아가기</button><b id="sTitle" style="cursor:default"></b></div>
@@ -2872,12 +2881,12 @@ function rxSheet(q){const t=String(q||'').replace(/ 찬양$/,'').trim();
 
 /* ---------- 찬양 첫 화면 아래 빈자리: 종려나무와 말씀 한 줄(검색 결과가 뜨면 감춘다) ---------- */
 window.addEventListener('load',()=>{try{const v=$('#v-rest'),rx=$('#rx');if(!v||!rx||$('#restArt'))return;
-  rx.insertAdjacentHTML('afterend','<button id="restArt" class="rest-art" data-ra="1" aria-label="시편 92편 읽기"><div class="ra-in"><span><b>의인은 종려나무 같이 번성하며<br>레바논의 백향목 같이 발육하리로다</b><small>시편 92:12 · 개역한글</small><em class="ra-n" id="raN"></em></span><span class="ra-tree" id="raTree"></span></div></button>');raDraw()}catch(e){}});
+  rx.insertAdjacentHTML('afterend','<button id="restArt" class="rest-art" data-ra="1" aria-label="시편 92편 읽기"><div class="ra-in"><span><b>의인은 종려나무 같이 번성하며<i><br>레바논의 백향목 같이 발육하리로다</i></b><small>시편 92:12 · 개역한글</small><em class="ra-n" id="raN"></em></span><span class="ra-tree" id="raTree"></span></div></button>');raDraw()}catch(e){}});
 /* 종려나무에는 여정 그림과 같은 수의 열매가 달린다(셀라를 찾은 날마다 한 알). 그날 처음 볼 때 한 알이 맺혔다고 알려 준다. */
 function raDraw(){const t=$('#raTree'),n=$('#raN');if(!t)return;let od=1;try{od=openDays()}catch(e){}
   let fresh=false;try{const k=jDay(Date.now());fresh=localStorage.getItem('selah.palmSeen')!==k;if(fresh)localStorage.setItem('selah.palmSeen',k)}catch(e){}
   try{t.innerHTML=`<svg viewBox="0 0 595 876" aria-hidden="true">${palmSVG(297.5,854,854,Math.min(PALM_PER,od))}</svg>`}catch(e){t.innerHTML='<img src="art/palm.webp" alt="">'}
-  if(n)n.innerHTML=`종려 열매 ${od.toLocaleString()}개`+(fresh?'<br>오늘 한 알이 맺혔어요':'');
+  if(n)n.innerHTML=`종려 열매 ${od.toLocaleString()}개`+(fresh?'<u> · </u><br>오늘 한 알이 맺혔어요':'');
   const a=$('#restArt');if(a)a.classList.toggle('ra-new',fresh)}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-ra]');if(!b)return;e.stopPropagation();try{openChapter(...parseRef('시편 92:12'))}catch(x){}},true);
 /* ---------- 공지: 새 공지는 안내 버튼의 점으로, 중요 공지만 한 번 띄운다 ---------- */
