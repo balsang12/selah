@@ -954,6 +954,12 @@ mark,.vv.hl{background:#FFF1C9}
 
 .al-row .al-f.al-top{align-items:flex-start}.al-row .al-f.al-top>span{padding-top:9px}
 .al-seg[data-g=sc] button{font-size:13.5px;padding:7px 11px}
+
+/* 성경 탭 묵상 그림: 글자 단추 대신 모서리의 작은 바꾸기 표시 */
+.sa-p{position:relative}
+.sa-sw{position:absolute;right:6px;bottom:8px;width:26px;height:26px;border-radius:50%;background:#fff;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(31,35,40,.08)}
+.sa-sw svg{width:14px;height:14px;fill:none;stroke:var(--mute);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media (min-width:860px){.sa-sw{width:30px;height:30px;right:10px;bottom:12px}.sa-sw svg{width:16px;height:16px}}
 </style>
 <div class="ov" id="study">
   <div class="bar"><button class="ghost" data-act="studyBack">← 돌아가기</button><b id="sTitle" style="cursor:default"></b></div>
@@ -2965,10 +2971,10 @@ function medNow(){let k=1;try{k=+localStorage.getItem('selah.med')||1}catch(e){}
 function medDraw(){const bn=$('#stdTop .banner');if(!bn)return;const old=$('#stdArt');if(old)old.remove();
   if(!bn.querySelector('.sa-p')){bn.classList.add('med');const art=bn.querySelector('.bart'),left=bn.firstElementChild,go=art&&art.querySelector('[data-act=books]');
     if(!art||!left)return;if(go)left.appendChild(go);
-    art.innerHTML='<button class="sa-p" data-med="pick" aria-label="묵상하는 사람 바꾸기"><img id="medImg" alt="" decoding="async"></button><button class="sa-ch" data-med="pick">그림 바꾸기</button>';
+    art.innerHTML='<button class="sa-p" data-med="pick" aria-label="묵상하는 사람 바꾸기"><img id="medImg" alt="" decoding="async"><i class="sa-sw" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 9a8 8 0 0 1 14-3l2 2"/><path d="M20 4v4h-4"/><path d="M20 15a8 8 0 0 1-14 3l-2-2"/><path d="M4 20v-4h4"/></svg></i></button>';
     bn.insertAdjacentHTML('beforeend','<button class="sa-v" data-med="read" aria-label="시편 1편 읽기"><b>오직 여호와의 율법을 즐거워하여 그 율법을 주야로 묵상하는 자로다</b><small>시편 1:2</small></button>')}
   const i=$('#medImg'),u='art/med'+medNow()+'.webp';if(i&&i.getAttribute('src')!==u)i.setAttribute('src',u)}
-function medSheet(){const k=medNow();openSheet(`<h2 class="h">묵상하는 사람 고르기</h2><p class="note">성경 탭 아래에 보일 모습을 골라 주세요. 이 기기에 기억해 둬요.</p><div class="med-g">${Array.from({length:MED_N},(_,j)=>`<button class="med-c${j+1===k?' on':''}" data-med="set" data-k="${j+1}" aria-label="${MED_L[j]}" aria-pressed="${j+1===k}"><img src="art/med${j+1}.webp" alt="" loading="lazy" decoding="async"><span>${MED_L[j]}</span></button>`).join('')}</div><button class="btn line" data-act="closeSheet">닫기</button>`)}
+function medSheet(){const k=medNow();openSheet(`<h2 class="h">묵상하는 사람 고르기</h2><p class="note">성경 탭에 보일 모습을 골라 주세요. 이 기기에 기억해 둬요.</p><div class="med-g">${Array.from({length:MED_N},(_,j)=>`<button class="med-c${j+1===k?' on':''}" data-med="set" data-k="${j+1}" aria-label="${MED_L[j]}" aria-pressed="${j+1===k}"><img src="art/med${j+1}.webp" alt="" loading="lazy" decoding="async"><span>${MED_L[j]}</span></button>`).join('')}</div><button class="btn line" data-act="closeSheet">닫기</button>`)}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-med]');if(!b)return;e.stopPropagation();const m=b.dataset.med;
   if(m==='read'){try{openChapter(...parseRef('시편 1:2'))}catch(x){}}
   else if(m==='pick')medSheet();
@@ -3042,6 +3048,9 @@ async function alShareOff(){try{const a=alGet();if(!a.on||!alShOn(a))return;Obje
   const reg=await alReg(),s=await reg.pushManager.getSubscription();if(!s)return;const j=s.toJSON();
   await alRpc('push_set',{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_morning:a.mOn?a.m:'',p_night:a.nOn?a.n:'',p_tz:'Asia/Seoul',p_mine:false,p_pray:false,p_new:'',p_kinds:[],p_when:a.sw,p_at:a.st,p_adm:false})}catch(e){}}
 try{const _o=acDoOut;acDoOut=async function(){const r=await _o.apply(this,arguments);alShareOff();return r}}catch(e){}
+
+/* 「더 보기」에 묵상 그림 바꾸기 줄 */
+try{const _mm=myMoreHTML;myMoreHTML=function(){const h=_mm.apply(this,arguments),k='<button data-act="feedback">';return h.indexOf(k)<0?h:h.replace(k,'<button data-med="pick">묵상 그림 바꾸기<span>'+MED_L[medNow()-1]+'</span></button>'+k)}}catch(e){}
 /* ---------- 공지: 새 공지는 안내 버튼의 점으로, 중요 공지만 한 번 띄운다 ---------- */
 let NOTICES=[];const nGet=k=>{try{return +localStorage.getItem(k)||0}catch(e){return 0}},nSet=(k,v)=>{try{localStorage.setItem(k,String(v))}catch(e){}};
 const nNew=()=>NOTICES.filter(n=>n.id>nGet('selah.nseen')).length;
