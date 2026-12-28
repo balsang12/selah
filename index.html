@@ -3213,7 +3213,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
 try{const _mi=myMoreHTML;myMoreHTML=function(){const h=_mi.apply(this,arguments),k='<button data-fs="open">';return h.indexOf(k)<0?h:h.replace(k,'<button data-inv="open">함께 걷자고 보내기<span>'+(INV.ok?'이웃 '+INV.n+'명':'')+'</span></button>'+k)}}catch(e){}
 try{let invT=0;const tick=()=>{if(invJoined()){invUse();if(!INV.ok)invLoad()}};addEventListener('load',()=>{setTimeout(tick,4000);invT=setInterval(tick,20000)})}catch(e){}
 
-/* ---------- 마음 전하기(아직 믿지 않는 분께 찬양 한 곡과 말씀 한 절을 건넨다). 앱을 권하지 않고, 받는 쪽에는 가입 안내도 띄우지 않는다 ----------
+/* ---------- 마음 전하기(아직 하나님을 알지 못하는 분께 찬양 한 곡과 말씀 한 절을 건넨다). 앱을 권하지 않고, 받는 쪽에는 가입 안내도 띄우지 않는다 ----------
    주소에는 셀라 안에 있는 찬양·말씀의 번호만 싣는다(남이 지어낸 글이 셀라 이름으로 보이지 않게). */
 function gvCode(r){try{for(let i=0;i<EMO.length;i++){const j=EMO[i][1].findIndex(t=>t[1]===r.vid&&t[4]===(r.yts&&r.yts[0]));if(j>=0)return 'e'+i+'-'+j}}catch(e){}return r&&r.vid&&V[r.vid]?r.vid:''}
 function gvRead(c){try{let m=/^e(\d{1,2})-(\d{1,2})$/.exec(c||'');if(m){const t=EMO[+m[1]]&&EMO[+m[1]][1][+m[2]];if(t&&V[t[1]])return {v:t[1],s:t[4],n:String(t[4]).replace(/\s*찬양$/,'')}}if(/^v\d{1,3}$/.test(c||'')&&V[c])return {v:c,s:''}}catch(e){}return null}
@@ -3225,9 +3225,9 @@ function gvShow(){if(!GV||$('#gvView'))return;const sp=$('#splash');if(sp)sp.rem
   ${GV.s?`<div class="gv-s"><span>♪ ${esc(GV.n||GV.s)}</span><a class="btn" href="${yt(GV.s)}" target="_blank" rel="noopener">찬양 듣기</a></div>`:''}
   <button class="btn line" data-gv="more">더 알고 싶다면</button><button class="link gv-x" data-gv="close">닫기</button><p class="gv-f">내 마음의 셀라 · 잠깐 멈추어 쉬는 곳</p></div>`;document.body.appendChild(d)}
 try{gvShow();if(GV){addEventListener('load',()=>{try{const sp=$('#splash');if(sp&&$('#gvView'))sp.remove()}catch(e){}});addEventListener('pageshow',()=>{try{if(GV&&!$('#gvView'))gvShow()}catch(e){}})}}catch(e){}
-{const _rxh=rxHTML;rxHTML=function(r){let h=_rxh.apply(this,arguments);try{if(r&&r.vid&&V[r.vid]){window.__rx=r;h+='<div class="gv-go"><button class="btn line" data-gv="open">이 찬양과 말씀으로 마음 전하기</button><p class="note">아직 믿지 않는 분께 조용히 건네는 편지예요.</p></div>'}}catch(e){}return h}}
+{const _rxh=rxHTML;rxHTML=function(r){let h=_rxh.apply(this,arguments);try{if(r&&r.vid&&V[r.vid]){window.__rx=r;h+='<div class="gv-go"><button class="btn line" data-gv="open">이 찬양과 말씀으로 마음 전하기</button><p class="note">아직 하나님을 알지 못하는 분께 조용히 건네는 편지예요.</p></div>'}}catch(e){}return h}}
 function gvSheet(){const r=window.__rx;if(!r)return;const c=gvCode(r),g=gvRead(c);if(!g)return;const url='https://myselah.kr/?g='+c,tx='오늘 이 찬양을 듣다가 생각나서 보내요.\n\n'+(g.s?'♪ '+(g.n||g.s)+'\n':'')+vref(g.v)+'\n\n'+url;
-  openSheet(`<h2 class="h">마음 전하기</h2><p class="note jn-p">아직 믿지 않는 분께 찬양 한 곡과 말씀 한 절을 건네요. 셀라를 권하는 글이 아니에요. 받는 분께는 이 찬양과 말씀만 조용히 열려요.</p>
+  openSheet(`<h2 class="h">마음 전하기</h2><p class="note jn-p">아직 하나님을 알지 못하는 분께 찬양 한 곡과 말씀 한 절을 건네요. 셀라를 권하는 글이 아니에요. 받는 분께는 이 찬양과 말씀만 조용히 열려요.</p>
   <div class="box gv-pv"><p class="verse">${esc(vtxt(g.v))}</p><span class="ref">${esc(vref(g.v))} · 개역한글</span>${g.s?`<p class="gv-ps">♪ ${esc(g.n||g.s)}</p>`:''}</div>
   <textarea id="gvTx" class="inv-tx" rows="6" aria-label="보낼 글">${esc(tx)}</textarea>
   <button class="btn" data-gv="send">카카오톡 등으로 보내기</button><button class="btn line" data-gv="copy">글 복사하기</button><button class="btn line" data-act="closeSheet">닫기</button>`)}
@@ -3244,7 +3244,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
 
 /* ---------- 마음 전하기를 「더 보기」에서도: 그분의 마음을 고르면 거기에 맞는 찬양과 말씀을 건넨다 ---------- */
 var GVP={i:-1,j:0},GVL=['불안','걱정','답답','지침','바쁨','아픔','화남','슬픔','외로움','흔들림','메마름','시작','기쁨','감사'];
-function gvPick(){openSheet(`<h2 class="h">마음 전하기</h2><p class="note jn-p">아직 믿지 않는 분께 찬양 한 곡과 말씀 한 절을 건네요. 그분은 요즘 어떤 마음일까요?</p>
+function gvPick(){openSheet(`<h2 class="h">마음 전하기</h2><p class="note jn-p">아직 하나님을 알지 못하는 분께 찬양 한 곡과 말씀 한 절을 건네요. 그분은 요즘 어떤 마음일까요?</p>
   <div class="gvp-g">${EMO.map((g,i)=>`<button type="button" data-gv="grp" data-i="${i}">${esc(GVL[i]||g[0])}</button>`).join('')}</div>
   <p class="note" style="margin:12px 0 0">셀라를 권하는 글이 아니에요. 받는 분께는 찬양과 말씀만 조용히 열려요.</p><button class="btn line" data-act="closeSheet">닫기</button>`)}
 function gvSet(i,j){const g=EMO[i];if(!g)return false;const n=g[1].length;j=((j%n)+n)%n;const t=g[1][j];if(!t||!V[t[1]])return false;GVP={i,j};window.__rx={vid:t[1],yts:[t[4]]};return true}
@@ -3252,12 +3252,13 @@ function gvSet(i,j){const g=EMO[i];if(!g)return false;const n=g[1].length;j=((j%
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-gv]');if(!b)return;const k=b.dataset.gv;
   if(k==='pick'){GVP={i:-1,j:0};gvPick()}else if(k==='grp'){if(gvSet(+b.dataset.i,0))gvSheet()}else if(k==='next'){if(gvSet(GVP.i,GVP.j+1))gvSheet()}else if(k==='open'){GVP={i:-1,j:0}}},true);
 try{const _mg=myMoreHTML;myMoreHTML=function(){const h=_mg.apply(this,arguments),k='<button data-inv="open">';return h.indexOf(k)<0?h:h.replace(k,'<button data-gv="pick">마음 전하기<span>전도</span></button>'+k)}}catch(e){}
-{const _is=invSheet;invSheet=function(){_is.apply(this,arguments);try{const x=$('#sheetIn [data-act="closeSheet"]');if(x)x.insertAdjacentHTML('beforebegin','<button class="btn line" data-gv="pick">아직 믿지 않는 분께는 「마음 전하기」</button>')}catch(e){}}}
+{const _is=invSheet;invSheet=function(){_is.apply(this,arguments);try{const x=$('#sheetIn [data-act="closeSheet"]');if(x)x.insertAdjacentHTML('beforebegin','<button class="btn line" data-gv="pick">아직 하나님을 알지 못하는 분께는 「마음 전하기」</button>')}catch(e){}}}
 
 /* 보낼 글 상자는 글이 다 보이는 높이로 맞춘다(주소가 든 마지막 줄이 가려지지 않게) */
 function txFit(t){try{if(!t)return;t.style.height='auto';t.style.height=(t.scrollHeight+4)+'px'}catch(e){}}
 function txFitAll(){document.querySelectorAll('#sheetIn textarea.inv-tx').forEach(txFit)}
-{const _os=openSheet;openSheet=function(){_os.apply(this,arguments);try{txFitAll();setTimeout(txFitAll,60);setTimeout(txFitAll,400)}catch(e){}}}
+{const _os=openSheet;openSheet=function(){_os.apply(this,arguments);try{const si=$('#sheetIn'),sh=$('#sheet'),top=()=>{if(shTouched)return;if(si)si.scrollTop=0;if(sh)sh.scrollTop=0};shTouched=false;top();txFitAll();[60,400,900].forEach(ms=>setTimeout(()=>{txFitAll();top()},ms))}catch(e){}}}
+var shTouched=false;try{['touchstart','wheel','keydown','mousedown'].forEach(ev=>document.addEventListener(ev,e=>{if(e.target&&e.target.closest&&e.target.closest('#sheet'))shTouched=true},{passive:true,capture:true}))}catch(e){}
 document.addEventListener('input',e=>{const t=e.target;if(t&&t.classList&&t.classList.contains('inv-tx'))txFit(t)});
 try{const _il=invLoad;invLoad=async function(){const r=await _il.apply(this,arguments);setTimeout(txFitAll,30);return r}}catch(e){}
 /* ---------- 공지: 새 공지는 안내 버튼의 점으로, 중요 공지만 한 번 띄운다 ---------- */
