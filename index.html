@@ -1509,7 +1509,7 @@ async function openChapter(b,c,hs,he,vid){
   body.innerHTML=nav+`<div class="row enpick"><span class="lbl">영어 번역</span><button class="chip" data-act="enVer" data-v="bsb" aria-pressed="false">현대 영어 BSB</button><button class="chip" data-act="enVer" data-v="web" aria-pressed="false">현대 영어 WEB</button><button class="chip" data-act="enVer" data-v="asv" aria-pressed="false">옛 영어 ASV</button><button class="chip" data-act="enVer" data-v="kjv" aria-pressed="false">옛 영어 KJV</button></div>`+vs.map((ko,i)=>{const n=i+1,x=om[n];let t=esc(ko);
     if(x)x[3].forEach(([w,sid])=>{t=t.replace(esc(w),`<button class="w" data-act="word" data-s="${sid}">${esc(w)}</button>`)});
     return `<div data-v="${n}"><p class="vv${hs&&n>=hs&&n<=he?' hl':''}"><sup>${n}</sup>${t}</p><p class="ez" data-n="${n}"></p><p class="en" lang="en" data-n="${n}"></p><p class="orig" lang="${b<39?'he':'el'}" data-n="${n}"></p></div>`}).join('')
-    +`<details class="ezg" id="ezg" hidden></details><p class="note">쉬운 말을 켜면 절마다 개역한글을 쉬운 말로 푼 글이 함께 나와요. 셀라가 쓴 풀이예요. 영어를 켜면 절마다 영어 본문이 함께 나오고, 현대 영어(BSB, WEB)와 옛 영어(ASV, KJV) 가운데 고를 수 있어요. 원어를 켜면 ${b<39?'히브리어':'헬라어'} 낱말마다 한글 발음과 짧은 뜻이 붙고, 낱말을 누르면 한국어 뜻과 스트롱 사전이 열려요. 한글 발음은 규칙으로 옮긴 근사값입니다. 주석을 켜면 단락마다 매튜 헨리 간추린 주석이 나옵니다. <button class="link" data-act="sources">자료 출처</button></p>`+`<button class="btn sage" data-act="readDone" data-b="${b}" data-c="${c}" ${readToday(b,c)?'disabled':''}>${readToday(b,c)?'오늘 읽었어요 · 기록됨':`${chName(b,c)}을 읽었어요`}</button>`+nav;
+    +`<details class="ezg" id="ezg" hidden></details><p class="note">${typeof EASY_OFF!=='undefined'&&EASY_OFF?'':'쉬운 말을 켜면 절마다 개역한글을 쉬운 말로 푼 글이 함께 나와요. 셀라가 쓴 풀이예요. '}영어를 켜면 절마다 영어 본문이 함께 나오고, 현대 영어(BSB, WEB)와 옛 영어(ASV, KJV) 가운데 고를 수 있어요. 원어를 켜면 ${b<39?'히브리어':'헬라어'} 낱말마다 한글 발음과 짧은 뜻이 붙고, 낱말을 누르면 한국어 뜻과 스트롱 사전이 열려요. 한글 발음은 규칙으로 옮긴 근사값입니다. 주석을 켜면 단락마다 매튜 헨리 간추린 주석이 나옵니다. <button class="link" data-act="sources">자료 출처</button></p>`+`<button class="btn sage" data-act="readDone" data-b="${b}" data-c="${c}" ${readToday(b,c)?'disabled':''}>${readToday(b,c)?'오늘 읽었어요 · 기록됨':`${chName(b,c)}을 읽었어요`}</button>`+nav;
   R.b=b;R.c=c;try{localStorage.setItem('selah.last',JSON.stringify({b,c}))}catch(e){}
   await fillEasy(my);if(my!==rq)return;await fillEn(my);if(my!==rq)return;await fillOrig(my);if(my!==rq)return;await fillComm(my);if(my!==rq)return;
   const h=body.querySelector('.hl');if(h)h.scrollIntoView({block:'center'});else body.scrollTop=0;
@@ -3086,6 +3086,12 @@ function fsSet(k){const v=FS_L[k][0];try{k===0?localStorage.removeItem('selah.fs
 function fsSheet(){const k=fsNow();openSheet(`<h2 class="h">글자 크기</h2><p class="note">셀라의 글자를 보기 편한 크기로 골라 주세요. 이 기기에 기억해 둬요.</p><div class="fs-g">${FS_L.map((f,i)=>`<button class="fs-c${i===k?' on':''}" data-fs="${i}" aria-pressed="${i===k}"><b style="font-size:${Math.round(17*f[0]/1.1)}px">가</b><span>${f[1]}</span></button>`).join('')}</div><div class="box fs-ex"><b>여호와는 나의 목자시니</b><p>내가 부족함이 없으리로다 · 시편 23:1</p></div><button class="btn line" data-act="closeSheet">닫기</button>`)}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-fs]');if(!b)return;if(b.dataset.fs==='open'){fsSheet();return}fsSet(+b.dataset.fs);fsSheet();try{myMoreDraw()}catch(x){}});
 try{const _mf=myMoreHTML;myMoreHTML=function(){const h=_mf.apply(this,arguments),k='<button data-med="pick">';return h.indexOf(k)<0?h:h.replace(k,'<button data-fs="open">글자 크기<span>'+FS_L[fsNow()][1]+'</span></button>'+k)}}catch(e){}
+
+/* ---------- 쉬운 말 풀이: 잠시 내려 둔다(성경 저작권 사용 허락 신청 동안). 다시 올리려면 EASY_OFF 를 false 로 ---------- */
+var EASY_OFF=true;
+if(EASY_OFF){try{const i=KOVERS.findIndex(x=>x.id==='easy');if(i>=0)KOVERS.splice(i,1);
+  try{localStorage.setItem('selah.easy','0');if(localStorage.getItem('selah.ko')==='easy')localStorage.removeItem('selah.ko')}catch(e){}
+  const e=$('#easyT');if(e){e.checked=false;const l=e.closest('label');if(l)l.style.display='none'}}catch(e){}}
 /* ---------- 공지: 새 공지는 안내 버튼의 점으로, 중요 공지만 한 번 띄운다 ---------- */
 let NOTICES=[];const nGet=k=>{try{return +localStorage.getItem(k)||0}catch(e){return 0}},nSet=(k,v)=>{try{localStorage.setItem(k,String(v))}catch(e){}};
 const nNew=()=>NOTICES.filter(n=>n.id>nGet('selah.nseen')).length;
