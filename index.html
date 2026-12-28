@@ -1045,6 +1045,10 @@ input::placeholder,textarea::placeholder{text-overflow:ellipsis}
 .gvp-g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .gvp-g button{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 4px;font:inherit;font-size:calc(14.5px*var(--fs));font-weight:600;color:var(--ink);word-break:keep-all}
 .gvp-n{margin:0 0 10px}
+
+/* 창 안의 칸이 눌려 찌그러지지 않게(글 상자가 한 줄로 줄어들던 문제) */
+#sheetIn>*{flex-shrink:0}
+.inv-tx{min-height:7.5em}
 </style>
 <div class="ov" id="study">
   <div class="bar"><button class="ghost" data-act="studyBack">← 돌아가기</button><b id="sTitle" style="cursor:default"></b></div>
