@@ -1014,6 +1014,13 @@ input::placeholder,textarea::placeholder{text-overflow:ellipsis}
   .tabs .ti,.tabs button.mid .ti,.tabs button.mid[aria-current=page] .ti{height:23px}
   .tabs svg{width:21px;height:21px}
 }
+
+/* 가입 권하기 창 */
+.jn-p{margin:0 0 12px;font-size:calc(14.5px*var(--fs));line-height:1.7;color:var(--ink);word-break:keep-all}
+.jn-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:8px;margin:0 0 12px}
+.jn-g div{background:var(--sub);border-radius:12px;padding:10px 4px;text-align:center;display:flex;flex-direction:column;gap:2px}
+.jn-g b{font-size:calc(19px*var(--fs));font-weight:700;color:var(--ink)}.jn-g b i{font-style:normal;font-size:calc(12px*var(--fs));font-weight:600;margin-left:1px}
+.jn-g span{font-size:calc(12px*var(--fs));color:var(--mute)}
 </style>
 <div class="ov" id="study">
   <div class="bar"><button class="ghost" data-act="studyBack">← 돌아가기</button><b id="sTitle" style="cursor:default"></b></div>
@@ -3135,6 +3142,25 @@ function trCrop(){const tr=$('#v-note>.tree');if(!tr)return;const s=tr.querySele
   if(rv){const d=low?Math.min(0,(y0+H-34)-828):0;rv.style.transform=d?'translate(0,'+d+'px)':''}}
 {const rn2=renderNote;renderNote=function(){rn2.apply(this,arguments);try{trCrop()}catch(e){}}}
 try{let trT=0;const again=()=>{clearTimeout(trT);trT=setTimeout(()=>{try{trCrop()}catch(e){}},120)};addEventListener('resize',again);addEventListener('hashchange',again);addEventListener('load',()=>setTimeout(again,500));if(document.fonts&&document.fonts.ready)document.fonts.ready.then(again);if(window.ResizeObserver){const v=$('#v-note');if(v)new ResizeObserver(again).observe(v)}trCrop()}catch(e){}
+
+/* ---------- 가입 권하기: 기록이 쌓인 순간에 한 번씩, 비회원에게만. 하루에 한 번을 넘지 않고, 같은 까닭으로는 다시 묻지 않는다 ---------- */
+function jnState(){try{return JSON.parse(localStorage.getItem('selah.jn')||'{}')||{}}catch(e){return {}}}
+function jnHave(){const c=t=>S.logs.filter(l=>l&&l.type===t).length;let rd=0;try{rd=readSet().size}catch(e){}return {d:openDays(),note:c('NOTE'),act:S.logs.filter(l=>l&&l.fruit).length,read:rd}}
+function jnGuest(){try{if(typeof me!=='undefined'&&me)return false;for(let i=0;i<localStorage.length;i++){if(/^sb-.*-auth-token$/.test(localStorage.key(i)))return false}}catch(e){}return true}
+function jnDue(){if(!jnGuest())return null;const st=jnState(),h=jnHave();if(st.last===jDay(Date.now()))return null;
+  const ks=[];[30,14,7,3].forEach(n=>{if(h.d>=n)ks.push('d'+n)});if(h.note>=1)ks.push('note');if(h.read>=5)ks.push('read');if(h.act>=3)ks.push('act');
+  const k=ks.find(x=>!st[x]);return k?{k,h}:null}
+function jnSheet(k,h){const T={note:'처음 적은 신앙 노트가 생겼어요',read:'성경을 '+h.read+'장 읽으셨어요',act:'실천을 '+h.act+'번 하셨어요'},t=k[0]==='d'&&k!=='d'?'셀라와 함께한 지 '+h.d+'일이 됐어요':T[k];
+  const L=[['찾은 날',h.d,'일'],['신앙 노트',h.note,'편'],['성경 읽기',h.read,'장'],['실천',h.act,'번']].filter(x=>x[1]>0);
+  openSheet(`<h2 class="h">${t}</h2><p class="note jn-p">지금까지의 기록은 <b>이 휴대폰에만</b> 있어요. 휴대폰을 바꾸거나 인터넷 기록을 지우면 함께 사라져요.</p>
+  <div class="jn-g">${L.map(x=>`<div><b>${x[1]}<i>${x[2]}</i></b><span>${x[0]}</span></div>`).join('')}</div>
+  <p class="note jn-p">가입하면 이 기록이 그대로 보관되고, 휴대폰을 바꿔도 이어져요.</p>
+  <button class="btn" data-act="acUp">가입하고 기록 지키기</button><button class="btn line" data-act="closeSheet">다음에 할게요</button>
+  <p class="note" style="text-align:center;margin:10px 0 0">가입은 무료예요. 하지 않아도 지금처럼 쓸 수 있어요.</p>`)}
+function jnCheck(){try{if($('#splash')||$('#sheet').classList.contains('on'))return;const r=$('#reader');if(r&&r.classList.contains('on'))return;const ae=document.activeElement;if(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))return;const d=jnDue();if(!d)return;
+  const st=jnState();st[d.k]=1;if(d.k[0]==='d')[3,7,14,30].forEach(n=>{if(n<=+d.k.slice(1))st['d'+n]=1});st.last=jDay(Date.now());try{localStorage.setItem('selah.jn',JSON.stringify(st))}catch(e){}
+  jnSheet(d.k,d.h)}catch(e){}}
+try{let jnT=0;const later=ms=>{clearTimeout(jnT);jnT=setTimeout(jnCheck,ms)};addEventListener('load',()=>later(3500));addEventListener('hashchange',()=>later(1400))}catch(e){}
 /* ---------- 공지: 새 공지는 안내 버튼의 점으로, 중요 공지만 한 번 띄운다 ---------- */
 let NOTICES=[];const nGet=k=>{try{return +localStorage.getItem(k)||0}catch(e){return 0}},nSet=(k,v)=>{try{localStorage.setItem(k,String(v))}catch(e){}};
 const nNew=()=>NOTICES.filter(n=>n.id>nGet('selah.nseen')).length;
