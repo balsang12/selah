@@ -3225,7 +3225,7 @@ async function invLoad(){if(!invJoined()||!sb)return false;try{const r=await sb.
 /* 초대 주소로 들어와 가입을 마쳤으면 한 번 알린다 */
 var invBusy=false;async function invUse(){if(invBusy||!invJoined()||!sb)return;let c='';try{c=localStorage.getItem('selah.inv')||''}catch(e){}if(!c)return;invBusy=true;try{const r=await sb.rpc('invite_use',{p_code:c});if(!r.error)try{localStorage.removeItem('selah.inv')}catch(e){}}catch(e){}invBusy=false}
 function invUrl(){return 'https://myselah.kr/'+(INV.code?'?i='+INV.code:'')}
-function invText(){return '「내 마음의 셀라」를 같이 써 보면 좋겠어서 보내요.\n지금 마음에 맞는 찬양을 찾아 듣고, 성경을 읽고, 작은 실천을 적어 두는 신앙 앱이에요. 설치 없이 바로 열리고 무료예요.\n\n'+invUrl()}
+function invText(){return '「내 마음의 셀라」를 같이 써 보면 좋겠어서 보내요.\n지금 마음에 맞는 찬양을 찾아 듣고, 성경을 읽고, 작은 실천을 적어 두는 신앙 앱이에요.\n가까운 이웃과 물건·먹거리·재능·기도를 값없이 주고받는 무료 나눔도 있어요.\n설치 없이 바로 열리고 무료예요.\n\n'+invUrl()}
 function invSheet(){const j=invJoined();openSheet(`<h2 class="h">함께 걷자고 보내기</h2>
   <p class="note jn-p">믿음의 길을 함께 걷고 싶은 분께 셀라를 권해 보세요. 아래 글은 고쳐서 보낼 수 있어요.</p>
   <textarea id="invTx" class="inv-tx" rows="6" aria-label="보낼 글">${invText().replace(/&/g,'&amp;').replace(/</g,'&lt;')}</textarea>
