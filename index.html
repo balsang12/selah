@@ -1097,6 +1097,27 @@ input::placeholder,textarea::placeholder{text-overflow:ellipsis}
 .rd-help summary::-webkit-details-marker{display:none}.rd-help summary::after{content:"›";transform:rotate(90deg);display:inline-block;font-size:calc(14px*var(--fs))}
 .rd-help[open] summary::after{transform:rotate(-90deg)}.rd-help .note{margin:6px 0 0}
 @media (max-width:859px){.ch-nav:last-child{margin-bottom:72px}}
+
+/* 성경 탭(휴대폰): 위 그림 칸과 검색 두 칸을 낮게, 통독에는 작은 제목 */
+@media (max-width:859px){
+  #stdTop .banner.med .note{display:none}
+  #stdTop .banner.med{padding-top:14px;padding-bottom:12px;row-gap:10px}
+  #stdTop .banner.med h2.h{font-size:calc(19px*var(--fs));line-height:1.35;margin:0}
+  #stdTop .banner.med .btn.sm{margin-top:10px}
+  #stdTop .sa-p{width:88px}
+  #stdTop .sa-v{padding-top:10px}
+  #stdTop .sa-v b{font-size:calc(15px*var(--fs));line-height:1.6}
+  #refCard,#kwCard{padding:12px 14px}
+  #refCard .cbody,#kwCard .cbody{gap:6px}
+  #refCard{border-bottom:0;border-bottom-left-radius:0;border-bottom-right-radius:0;margin-bottom:-18px;padding-bottom:6px;box-shadow:none}
+  #kwCard{box-shadow:none;border-top:0;border-top-left-radius:0;border-top-right-radius:0;padding-top:6px}
+  #refCard .ct,#kwCard .ct{font-size:calc(13px*var(--fs));font-weight:700;color:var(--mute);letter-spacing:0}
+  #refCard .heart-in,#kwCard .heart-in{gap:8px}
+  #refCard .heart-in .inp,#kwCard .heart-in .inp{height:42px;min-height:0;padding-top:0;padding-bottom:0;font-size:calc(14.5px*var(--fs))}
+  #refCard .heart-in .btn,#kwCard .heart-in .btn{height:42px;min-height:0;padding:0 16px;font-size:calc(14.5px*var(--fs))}
+  #refRes:empty,#qres:empty{display:none!important}
+  #planCard:not(:has(#planPick))::before{content:"성경 통독";display:block;font-size:calc(16px*var(--fs));font-weight:800;letter-spacing:-.02em;margin:2px 2px 8px}
+}
 </style>
 <div class="ov" id="study">
   <div class="bar"><button class="ghost" data-act="studyBack">← 돌아가기</button><b id="sTitle" style="cursor:default"></b></div>
