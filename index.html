@@ -1021,6 +1021,10 @@ input::placeholder,textarea::placeholder{text-overflow:ellipsis}
 .jn-g div{background:var(--sub);border-radius:12px;padding:10px 4px;text-align:center;display:flex;flex-direction:column;gap:2px}
 .jn-g b{font-size:calc(19px*var(--fs));font-weight:700;color:var(--ink)}.jn-g b i{font-style:normal;font-size:calc(12px*var(--fs));font-weight:600;margin-left:1px}
 .jn-g span{font-size:calc(12px*var(--fs));color:var(--mute)}
+
+/* 함께 걷자고 보내기 */
+.inv-tx{width:100%;border:1px solid var(--line);border-radius:14px;background:#fff;padding:12px 14px;font:inherit;font-size:calc(14.5px*var(--fs));line-height:1.6;color:var(--ink);resize:vertical;margin:0 0 10px}
+.inv-n b{font-size:calc(15px*var(--fs))}.inv-n b i{font-style:normal;color:var(--sage);font-size:calc(18px*var(--fs));margin:0 1px}.inv-n .note{margin:4px 0 0}
 </style>
 <div class="ov" id="study">
   <div class="bar"><button class="ghost" data-act="studyBack">← 돌아가기</button><b id="sTitle" style="cursor:default"></b></div>
@@ -3161,6 +3165,29 @@ function jnCheck(){try{if($('#splash')||$('#sheet').classList.contains('on'))ret
   const st=jnState();st[d.k]=1;if(d.k[0]==='d')[3,7,14,30].forEach(n=>{if(n<=+d.k.slice(1))st['d'+n]=1});st.last=jDay(Date.now());try{localStorage.setItem('selah.jn',JSON.stringify(st))}catch(e){}
   jnSheet(d.k,d.h)}catch(e){}}
 try{let jnT=0;const later=ms=>{clearTimeout(jnT);jnT=setTimeout(jnCheck,ms)};addEventListener('load',()=>later(3500));addEventListener('hashchange',()=>later(1400))}catch(e){}
+
+/* ---------- 함께 걷자고 보내기(믿는 이웃에게 셀라를 권한다). 서버에는 뜻 없는 초대 표시와 가입한 수만 남는다 ---------- */
+var INV={code:'',n:0,ok:false};
+try{const u=new URL(location.href);if(u.searchParams.has('i')){const i=u.searchParams.get('i');if(/^[A-Za-z0-9]{8}$/.test(i||''))try{localStorage.setItem('selah.inv',i)}catch(e){}u.searchParams.delete('i');history.replaceState(null,'',u.pathname+u.search+u.hash)}}catch(e){}
+function invJoined(){return !!(typeof me!=='undefined'&&me&&typeof prof!=='undefined'&&prof&&prof.terms_ver===TERMS_VER)}
+async function invLoad(){if(!invJoined()||!sb)return false;try{const r=await sb.rpc('invite_mine');if(r.error)throw r.error;const d=Array.isArray(r.data)?r.data[0]:r.data;if(d&&d.code){INV={code:d.code,n:d.n||0,ok:true};try{myMoreDraw()}catch(e){}return true}}catch(e){}return false}
+/* 초대 주소로 들어와 가입을 마쳤으면 한 번 알린다 */
+var invBusy=false;async function invUse(){if(invBusy||!invJoined()||!sb)return;let c='';try{c=localStorage.getItem('selah.inv')||''}catch(e){}if(!c)return;invBusy=true;try{const r=await sb.rpc('invite_use',{p_code:c});if(!r.error)try{localStorage.removeItem('selah.inv')}catch(e){}}catch(e){}invBusy=false}
+function invUrl(){return 'https://myselah.kr/'+(INV.code?'?i='+INV.code:'')}
+function invText(){return '「내 마음의 셀라」를 같이 써 보면 좋겠어서 보내요.\n지금 마음에 맞는 찬양을 찾아 듣고, 성경을 읽고, 작은 실천을 적어 두는 신앙 앱이에요. 설치 없이 바로 열리고 무료예요.\n\n'+invUrl()}
+function invSheet(){const j=invJoined();openSheet(`<h2 class="h">함께 걷자고 보내기</h2>
+  <p class="note jn-p">믿음의 길을 함께 걷고 싶은 분께 셀라를 권해 보세요. 아래 글은 고쳐서 보낼 수 있어요.</p>
+  <textarea id="invTx" class="inv-tx" rows="6" aria-label="보낼 글">${invText().replace(/&/g,'&amp;').replace(/</g,'&lt;')}</textarea>
+  <button class="btn" data-inv="send">카카오톡 등으로 보내기</button><button class="btn line" data-inv="copy">글 복사하기</button>
+  ${j?`<div class="box inv-n"><b>함께 걷는 이웃 <i id="invN">${INV.n}</i>명</b><p class="note">내가 보낸 주소로 가입한 분의 수예요. 누가 가입했는지는 셀라도 알지 못해요.</p></div>`:`<div class="box"><p class="note" style="margin:0;color:var(--ink)">가입하면 내가 보낸 주소로 함께하게 된 이웃이 몇 분인지 볼 수 있어요.</p></div>`}
+  <button class="btn line" data-act="closeSheet">닫기</button>`);
+  if(j)invLoad().then(ok=>{if(!ok)return;const t=$('#invTx'),n=$('#invN');if(n)n.textContent=INV.n;if(t&&t.value.indexOf('?i=')<0)t.value=t.value.replace('https://myselah.kr/','https://myselah.kr/?i='+INV.code)})}
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-inv]');if(!b)return;const k=b.dataset.inv;if(k==='open'){invSheet();return}
+  const tx=($('#invTx')||{}).value||invText();
+  if(k==='send'&&navigator.share){try{await navigator.share({text:tx});return}catch(x){if(x&&x.name==='AbortError')return}}
+  try{await navigator.clipboard.writeText(tx);toast(k==='send'?'글을 복사했어요. 카카오톡에 붙여 넣어 주세요':'글을 복사했어요')}catch(x){const t=$('#invTx');if(t){t.focus();t.select();try{document.execCommand('copy');toast('글을 복사했어요')}catch(y){toast('글을 길게 눌러 복사해 주세요')}}}});
+try{const _mi=myMoreHTML;myMoreHTML=function(){const h=_mi.apply(this,arguments),k='<button data-fs="open">';return h.indexOf(k)<0?h:h.replace(k,'<button data-inv="open">함께 걷자고 보내기<span>'+(INV.ok?'이웃 '+INV.n+'명':'')+'</span></button>'+k)}}catch(e){}
+try{let invT=0;const tick=()=>{if(invJoined()){invUse();if(!INV.ok)invLoad()}};addEventListener('load',()=>{setTimeout(tick,4000);invT=setInterval(tick,20000)})}catch(e){}
 /* ---------- 공지: 새 공지는 안내 버튼의 점으로, 중요 공지만 한 번 띄운다 ---------- */
 let NOTICES=[];const nGet=k=>{try{return +localStorage.getItem(k)||0}catch(e){return 0}},nSet=(k,v)=>{try{localStorage.setItem(k,String(v))}catch(e){}};
 const nNew=()=>NOTICES.filter(n=>n.id>nGet('selah.nseen')).length;
@@ -3309,7 +3336,7 @@ function adminDraw(){
 ${list.length?list.map(f=>`<div style="border-top:1px solid var(--line);padding:10px 0"><span class="note">${kst(f.created_at)} · ${f.area==='여정'?'나의 셀라':esc(f.area)}${f.ver?' · '+esc(f.ver):''}</span><p style="margin:4px 0;white-space:pre-wrap;word-break:break-word">${esc(f.body)}</p>${f.contact?`<span class="note">연락처: ${esc(f.contact)}</span>`:''}</div>`).join(''):'<p class="note">아직 받은 의견이 없어요</p>'}</div>
 <div class="row"><button class="btn" data-act="admin">새로 고침</button><button class="btn line" data-act="member">뒤로</button></div>`)}
 function privacy(){openSheet(`<h2 class="h">개인정보 처리방침</h2>
-<div class="tier"><b>무엇을 받나요</b><p class="note">가입할 때: 이메일, 비밀번호, 별명, 지역(시·도는 필수, 시·군·구는 선택), 약관에 동의한 때와 약관 날짜, 소식 받기 여부.<br>카카오로 가입할 때: 카카오가 전해 주는 닉네임과 프로필 사진 주소, (동의한 경우) 이메일.<br>쓰는 동안: 내가 남긴 기록(실천, 신앙 노트, 읽은 장, 통독 진도와 완독 기록, 「발견」 진도, 한 해 계획과 기도 제목과 그 결과 등).<br>의견 보내기: 적은 글, 고른 화면, 연락처(적은 경우), 기기 종류.<br>나눔에 올린 글과 사진, 감사 인사, 연락용 오픈채팅 주소: 서버에 보관하고, 확인을 거친 글과 거기에 남긴 감사 인사는 누구나 볼 수 있습니다. 「기도하기」를 누른 기록과 「필요해요」 글을 올린 때도 보관하며, 기도한 사람이 누구인지는 다른 사람에게 보이지 않고 수만 보입니다. 내 계정에서 고른 그림은 내가 올린 나눔 글과 함께 누구나 볼 수 있습니다. 협력교회·단체와 파트너가 올린 계정 사진은 서버에 보관하고, 운영자 확인을 거친 뒤 나눔 글과 함께 보입니다. 사진을 지우거나 탈퇴하면 함께 지웁니다. 별명과 지역이 글과 함께 보이며, 오픈채팅 주소는 로그인한 회원에게만 보입니다.<br>가입하지 않으면 기록은 이 휴대폰 안에만 있고 서버로 가지 않습니다.</p></div>
+<div class="tier"><b>무엇을 받나요</b><p class="note">가입할 때: 이메일, 비밀번호, 별명, 지역(시·도는 필수, 시·군·구는 선택), 약관에 동의한 때와 약관 날짜, 소식 받기 여부.<br>카카오로 가입할 때: 카카오가 전해 주는 닉네임과 프로필 사진 주소, (동의한 경우) 이메일.<br>쓰는 동안: 내가 남긴 기록(실천, 신앙 노트, 읽은 장, 통독 진도와 완독 기록, 「발견」 진도, 한 해 계획과 기도 제목과 그 결과 등).<br>의견 보내기: 적은 글, 고른 화면, 연락처(적은 경우), 기기 종류.<br>함께 걷자고 보내기: 뜻 없는 글자로 된 초대 표시와, 그 주소로 가입한 사람의 수를 보관합니다. 누가 누구의 초대로 가입했는지는 보관하지 않습니다.<br>나눔에 올린 글과 사진, 감사 인사, 연락용 오픈채팅 주소: 서버에 보관하고, 확인을 거친 글과 거기에 남긴 감사 인사는 누구나 볼 수 있습니다. 「기도하기」를 누른 기록과 「필요해요」 글을 올린 때도 보관하며, 기도한 사람이 누구인지는 다른 사람에게 보이지 않고 수만 보입니다. 내 계정에서 고른 그림은 내가 올린 나눔 글과 함께 누구나 볼 수 있습니다. 협력교회·단체와 파트너가 올린 계정 사진은 서버에 보관하고, 운영자 확인을 거친 뒤 나눔 글과 함께 보입니다. 사진을 지우거나 탈퇴하면 함께 지웁니다. 별명과 지역이 글과 함께 보이며, 오픈채팅 주소는 로그인한 회원에게만 보입니다.<br>가입하지 않으면 기록은 이 휴대폰 안에만 있고 서버로 가지 않습니다.</p></div>
 <div class="tier"><b>왜 받나요</b><p class="note">로그인하고, 기록을 보관해 다른 기기에서도 기록을 이어 보도록 하기 위해서입니다. 지역은 나눔에서 가까운 이웃을 잇는 데 쓰고, 소식은 받겠다고 하신 분께만 이메일로 보냅니다. 신앙에 관한 기록은 민감한 정보여서 가입할 때 따로 동의를 받습니다. 개인의 기록은 광고에 쓰지 않고, 팔지 않으며, 교회·단체·기업을 포함한 어느 곳에도 넘기지 않습니다. 서비스 개선에는 개인을 알 수 없는 합계(가입자 수, 기록 종류별 건수 등)만 봅니다.</p></div>
 <div class="tier"><b>어디에, 언제까지 두나요</b><p class="note">보관은 미국 회사 Supabase, Inc.의 데이터베이스 서비스에 맡기며, 서버는 서울 지역에 있습니다. 비밀번호는 암호화되어 운영자도 볼 수 없습니다. 앱에서는 본인만 자기 기록을 읽을 수 있고, 다른 회원이나 운영자 화면에서는 기록 내용이 보이지 않습니다. 운영자는 기록 내용을 열람하지 않으며, 장애 해결이나 본인의 요청처럼 꼭 필요한 경우에만 최소한으로 접근합니다. 탈퇴하면 계정과 서버의 기록, 나눔에 올린 글과 사진을 바로 지웁니다. 의견으로 보내신 글은 서비스 개선에 쓰고, 지워 달라고 하시면 지웁니다.</p></div>
 <div class="tier"><b>바깥 서비스와 닿는 때</b><p class="note">아래 경우에는 접속 정보(IP 주소, 기기와 브라우저 종류)가 해당 회사에 전달됩니다. 내 기록 내용은 전달되지 않습니다.<br>앱을 열어 공지와 나눔 영상 목록을 받아 올 때: Supabase. 가입하지 않아도 해당됩니다.<br>카카오로 로그인할 때: 카카오(주식회사 카카오)의 로그인 화면을 거칩니다.<br>나눔 영상의 미리보기 그림을 보거나 영상을 재생할 때, 찬양 제목을 눌러 유튜브로 넘어갈 때: 유튜브(Google).<br>성경 본문 글꼴을 받아 올 때: Google Fonts(Google).<br>앱 화면을 내려받을 때: 앱 파일을 올려 둔 GitHub Pages(미국 GitHub, Inc.).<br>개역개정·새번역을 누를 때: 대한성서공회 사이트로 이동합니다.<br>셀라 알림을 켰을 때: 알림을 보낼 주소(브라우저가 만든 주소)와 정한 시간, 시간대를 서버(Supabase)에 보관하고, 알림은 쓰시는 브라우저 회사(Google, Apple 등)의 알림 서비스를 거쳐 전달됩니다. 알림을 끄면 지웁니다.</p></div>
