@@ -1040,6 +1040,11 @@ input::placeholder,textarea::placeholder{text-overflow:ellipsis}
 /* 찬양 결과 아래의 마음 전하기 */
 .gv-go{margin:14px 0 4px;display:flex;flex-direction:column;gap:6px}.gv-go .note{margin:0;text-align:center;font-size:calc(12.5px*var(--fs))}
 .gv-pv{text-align:center}.gv-pv .verse{margin:0 0 6px;font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:calc(16px*var(--fs));line-height:1.7}.gv-pv .ref{font-size:calc(12.5px*var(--fs));color:var(--sage);font-weight:600}.gv-ps{margin:10px 0 0;font-size:calc(14px*var(--fs));font-weight:600}
+
+/* 마음 전하기: 그분의 마음 고르기 */
+.gvp-g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.gvp-g button{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 4px;font:inherit;font-size:calc(14.5px*var(--fs));font-weight:600;color:var(--ink);word-break:keep-all}
+.gvp-n{margin:0 0 10px}
 </style>
 <div class="ov" id="study">
   <div class="bar"><button class="ghost" data-act="studyBack">← 돌아가기</button><b id="sTitle" style="cursor:default"></b></div>
@@ -3227,9 +3232,21 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
   if(k==='open'){gvSheet();return}
   if(k==='close'||k==='more'){const v=$('#gvView');if(v)v.remove();if(k==='more'){try{closeSheet();go('note',true);setTimeout(()=>{try{myGo('find')}catch(x){}},60)}catch(x){}}return}
   if(k==='pray'||k==='walk'){closeSheet();try{go('note',true);setTimeout(()=>{try{myGo(k==='pray'?'plan':'walk')}catch(x){}},60)}catch(x){}return}
-  const tx=($('#gvTx')||{}).value||'';
+  if(k!=='send'&&k!=='copy')return;const tx=($('#gvTx')||{}).value||'';
   if(k==='send'&&navigator.share){try{await navigator.share({text:tx});gvAfter();return}catch(x){if(x&&x.name==='AbortError')return}}
   try{await navigator.clipboard.writeText(tx);toast(k==='send'?'글을 복사했어요. 카카오톡에 붙여 넣어 주세요':'글을 복사했어요');gvAfter()}catch(x){const t=$('#gvTx');if(t){t.focus();t.select();try{document.execCommand('copy');toast('글을 복사했어요');gvAfter()}catch(y){toast('글을 길게 눌러 복사해 주세요')}}}});
+
+/* ---------- 마음 전하기를 「더 보기」에서도: 그분의 마음을 고르면 거기에 맞는 찬양과 말씀을 건넨다 ---------- */
+var GVP={i:-1,j:0},GVL=['불안','걱정','답답','지침','바쁨','아픔','화남','슬픔','외로움','흔들림','메마름','시작','기쁨','감사'];
+function gvPick(){openSheet(`<h2 class="h">마음 전하기</h2><p class="note jn-p">아직 믿지 않는 분께 찬양 한 곡과 말씀 한 절을 건네요. 그분은 요즘 어떤 마음일까요?</p>
+  <div class="gvp-g">${EMO.map((g,i)=>`<button type="button" data-gv="grp" data-i="${i}">${esc(GVL[i]||g[0])}</button>`).join('')}</div>
+  <p class="note" style="margin:12px 0 0">셀라를 권하는 글이 아니에요. 받는 분께는 찬양과 말씀만 조용히 열려요.</p><button class="btn line" data-act="closeSheet">닫기</button>`)}
+function gvSet(i,j){const g=EMO[i];if(!g)return false;const n=g[1].length;j=((j%n)+n)%n;const t=g[1][j];if(!t||!V[t[1]])return false;GVP={i,j};window.__rx={vid:t[1],yts:[t[4]]};return true}
+{const _gs=gvSheet;gvSheet=function(){_gs.apply(this,arguments);try{if(GVP.i>=0){const tx=$('#gvTx');if(tx&&EMO[GVP.i][1].length>1)tx.insertAdjacentHTML('beforebegin','<button class="btn line gvp-n" data-gv="next">다른 찬양과 말씀 보기</button>');const x=$('#sheetIn [data-act="closeSheet"]');if(x)x.insertAdjacentHTML('beforebegin','<button class="btn line" data-gv="pick">마음 다시 고르기</button>')}}catch(e){}}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-gv]');if(!b)return;const k=b.dataset.gv;
+  if(k==='pick'){GVP={i:-1,j:0};gvPick()}else if(k==='grp'){if(gvSet(+b.dataset.i,0))gvSheet()}else if(k==='next'){if(gvSet(GVP.i,GVP.j+1))gvSheet()}else if(k==='open'){GVP={i:-1,j:0}}},true);
+try{const _mg=myMoreHTML;myMoreHTML=function(){const h=_mg.apply(this,arguments),k='<button data-inv="open">';return h.indexOf(k)<0?h:h.replace(k,'<button data-gv="pick">마음 전하기<span>전도</span></button>'+k)}}catch(e){}
+{const _is=invSheet;invSheet=function(){_is.apply(this,arguments);try{const x=$('#sheetIn [data-act="closeSheet"]');if(x)x.insertAdjacentHTML('beforebegin','<button class="btn line" data-gv="pick">아직 믿지 않는 분께는 「마음 전하기」</button>')}catch(e){}}}
 /* ---------- 공지: 새 공지는 안내 버튼의 점으로, 중요 공지만 한 번 띄운다 ---------- */
 let NOTICES=[];const nGet=k=>{try{return +localStorage.getItem(k)||0}catch(e){return 0}},nSet=(k,v)=>{try{localStorage.setItem(k,String(v))}catch(e){}};
 const nNew=()=>NOTICES.filter(n=>n.id>nGet('selah.nseen')).length;
