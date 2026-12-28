@@ -1049,6 +1049,12 @@ input::placeholder,textarea::placeholder{text-overflow:ellipsis}
 /* 창 안의 칸이 눌려 찌그러지지 않게(글 상자가 한 줄로 줄어들던 문제) */
 #sheetIn>*{flex-shrink:0}
 .inv-tx{min-height:7.5em;overflow:hidden;resize:none}
+
+/* 마음 전하기: 찬양은 작은 글씨 길로만(유튜브 광고가 앞에 나서지 않게) */
+.gv-s2{margin:0 0 18px;font-size:calc(14px*var(--fs));color:var(--ink);display:flex;flex-direction:column;gap:4px;align-items:center}
+.gv-s2 a{color:var(--sage);font-weight:600;text-decoration:none;font-size:calc(13.5px*var(--fs));padding:4px 8px}
+.gv-s2 small{font-size:calc(11.5px*var(--fs));color:var(--mute)}
+.gv-sw{margin:0 0 10px;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:12px 14px}
 </style>
 <div class="ov" id="study">
   <div class="bar"><button class="ghost" data-act="studyBack">← 돌아가기</button><b id="sTitle" style="cursor:default"></b></div>
@@ -3221,14 +3227,16 @@ function gvRead(c){try{let m=/^e(\d{1,2})-(\d{1,2})$/.exec(c||'');if(m){const t=
 var GV=null;try{const u=new URL(location.href);let c=u.searchParams.get('g')||'';if(!c)try{c=sessionStorage.getItem('selah.gv')||''}catch(e){}GV=gvRead(c);if(GV)try{sessionStorage.setItem('selah.gv',c)}catch(e){}else if(u.searchParams.has('g')){u.searchParams.delete('g');history.replaceState(null,'',u.pathname+u.search+u.hash)}}catch(e){}
 function gvDone(){GV=null;try{sessionStorage.removeItem('selah.gv')}catch(e){}try{const u=new URL(location.href);if(u.searchParams.has('g')){u.searchParams.delete('g');history.replaceState(null,'',u.pathname+u.search+u.hash)}}catch(e){}}
 function gvShow(){if(!GV||$('#gvView'))return;const sp=$('#splash');if(sp)sp.remove();const d=document.createElement('div');d.id='gvView';d.className='gv';
-  d.innerHTML=`<div class="gv-in"><p class="gv-hi">누군가 이 찬양과 말씀을<br>당신께 건넸어요.</p><p class="gv-v">${esc(vtxt(GV.v))}</p><span class="gv-r">${esc(vref(GV.v))} · 개역한글</span>
-  ${GV.s?`<div class="gv-s"><span>♪ ${esc(GV.n||GV.s)}</span><a class="btn" href="${yt(GV.s)}" target="_blank" rel="noopener">찬양 듣기</a></div>`:''}
+  d.innerHTML=`<div class="gv-in"><p class="gv-hi">${GV.s?'누군가 이 말씀과 찬양을':'누군가 이 말씀을'}<br>당신께 건넸어요.</p><p class="gv-v">${esc(vtxt(GV.v))}</p><span class="gv-r">${esc(vref(GV.v))} · 개역한글</span>
+  ${GV.s?`<p class="gv-s2">♪ ${esc(GV.n||GV.s)}<a href="${yt(GV.s)}" target="_blank" rel="noopener">유튜브에서 이 찬양 듣기 ›</a><small>유튜브로 넘어가요. 광고가 나올 수 있어요.</small></p>`:''}
   <button class="btn line" data-gv="more">더 알고 싶다면</button><button class="link gv-x" data-gv="close">닫기</button><p class="gv-f">내 마음의 셀라 · 잠깐 멈추어 쉬는 곳</p></div>`;document.body.appendChild(d)}
 try{gvShow();if(GV){addEventListener('load',()=>{try{const sp=$('#splash');if(sp&&$('#gvView'))sp.remove()}catch(e){}});addEventListener('pageshow',()=>{try{if(GV&&!$('#gvView'))gvShow()}catch(e){}})}}catch(e){}
-{const _rxh=rxHTML;rxHTML=function(r){let h=_rxh.apply(this,arguments);try{if(r&&r.vid&&V[r.vid]){window.__rx=r;h+='<div class="gv-go"><button class="btn line" data-gv="open">이 찬양과 말씀으로 마음 전하기</button><p class="note">아직 하나님을 알지 못하는 분께 조용히 건네는 편지예요.</p></div>'}}catch(e){}return h}}
-function gvSheet(){const r=window.__rx;if(!r)return;const c=gvCode(r),g=gvRead(c);if(!g)return;const url='https://myselah.kr/?g='+c,tx='오늘 이 찬양을 듣다가 생각나서 보내요.\n\n'+(g.s?'♪ '+(g.n||g.s)+'\n':'')+vref(g.v)+'\n\n'+url;
-  openSheet(`<h2 class="h">마음 전하기</h2><p class="note jn-p">아직 하나님을 알지 못하는 분께 찬양 한 곡과 말씀 한 절을 건네요. 셀라를 권하는 글이 아니에요. 받는 분께는 이 찬양과 말씀만 조용히 열려요.</p>
-  <div class="box gv-pv"><p class="verse">${esc(vtxt(g.v))}</p><span class="ref">${esc(vref(g.v))} · 개역한글</span>${g.s?`<p class="gv-ps">♪ ${esc(g.n||g.s)}</p>`:''}</div>
+{const _rxh=rxHTML;rxHTML=function(r){let h=_rxh.apply(this,arguments);try{if(r&&r.vid&&V[r.vid]){window.__rx=r;h+='<div class="gv-go"><button class="btn line" data-gv="open">이 말씀으로 마음 전하기</button><p class="note">아직 하나님을 알지 못하는 분께 조용히 건네는 편지예요.</p></div>'}}catch(e){}return h}}
+var GVS=false;
+function gvSheet(){const r=window.__rx;if(!r)return;const c0=gvCode(r),g0=gvRead(c0);if(!g0)return;const can=!!g0.s,on=can&&GVS,c=on?c0:g0.v,g=on?g0:{v:g0.v,s:''};const url='https://myselah.kr/?g='+c,tx=(on?'오늘 이 찬양을 듣다가 생각나서 보내요.\n\n♪ '+(g.n||g.s)+'\n':'오늘 이 말씀을 읽다가 생각나서 보내요.\n\n')+vref(g.v)+'\n\n'+url;
+  openSheet(`<h2 class="h">마음 전하기</h2><p class="note jn-p">아직 하나님을 알지 못하는 분께 말씀 한 절을 건네요. 셀라를 권하는 글이 아니에요. 받는 분께는 이 말씀만 조용히 열려요.</p>
+  <div class="box gv-pv"><p class="verse">${esc(vtxt(g.v))}</p><span class="ref">${esc(vref(g.v))} · 개역한글</span> ${g.s?`<p class="gv-ps">♪ ${esc(g.n||g.s)}</p>`:''}</div>
+  ${can?`<label class="al-row gv-sw"><input type="checkbox" data-gv="song" ${on?'checked':''}><span><b>찬양도 함께 보내기</b><small>${esc(g0.n||g0.s)} · 유튜브로 이어져 광고가 나올 수 있어요</small></span></label>`:''}
   <textarea id="gvTx" class="inv-tx" rows="6" aria-label="보낼 글">${esc(tx)}</textarea>
   <button class="btn" data-gv="send">카카오톡 등으로 보내기</button><button class="btn line" data-gv="copy">글 복사하기</button><button class="btn line" data-act="closeSheet">닫기</button>`)}
 function gvAfter(){openSheet(`<h2 class="h">마음을 전했어요</h2><p class="note jn-p">보내고 끝이 아니라, 그분을 위해 기도해 보세요. 기도 제목이나 전도 기록에 적어 두면 잊지 않게 돼요.</p>
@@ -3244,13 +3252,13 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
 
 /* ---------- 마음 전하기를 「더 보기」에서도: 그분의 마음을 고르면 거기에 맞는 찬양과 말씀을 건넨다 ---------- */
 var GVP={i:-1,j:0},GVL=['불안','걱정','답답','지침','바쁨','아픔','화남','슬픔','외로움','흔들림','메마름','시작','기쁨','감사'];
-function gvPick(){openSheet(`<h2 class="h">마음 전하기</h2><p class="note jn-p">아직 하나님을 알지 못하는 분께 찬양 한 곡과 말씀 한 절을 건네요. 그분은 요즘 어떤 마음일까요?</p>
+function gvPick(){openSheet(`<h2 class="h">마음 전하기</h2><p class="note jn-p">아직 하나님을 알지 못하는 분께 말씀 한 절을 건네요. 그분은 요즘 어떤 마음일까요?</p>
   <div class="gvp-g">${EMO.map((g,i)=>`<button type="button" data-gv="grp" data-i="${i}">${esc(GVL[i]||g[0])}</button>`).join('')}</div>
-  <p class="note" style="margin:12px 0 0">셀라를 권하는 글이 아니에요. 받는 분께는 찬양과 말씀만 조용히 열려요.</p><button class="btn line" data-act="closeSheet">닫기</button>`)}
+  <p class="note" style="margin:12px 0 0">셀라를 권하는 글이 아니에요. 받는 분께는 말씀만 조용히 열려요.</p><button class="btn line" data-act="closeSheet">닫기</button>`)}
 function gvSet(i,j){const g=EMO[i];if(!g)return false;const n=g[1].length;j=((j%n)+n)%n;const t=g[1][j];if(!t||!V[t[1]])return false;GVP={i,j};window.__rx={vid:t[1],yts:[t[4]]};return true}
-{const _gs=gvSheet;gvSheet=function(){_gs.apply(this,arguments);try{if(GVP.i>=0){const tx=$('#gvTx');if(tx&&EMO[GVP.i][1].length>1)tx.insertAdjacentHTML('beforebegin','<button class="btn line gvp-n" data-gv="next">다른 찬양과 말씀 보기</button>');const x=$('#sheetIn [data-act="closeSheet"]');if(x)x.insertAdjacentHTML('beforebegin','<button class="btn line" data-gv="pick">마음 다시 고르기</button>')}}catch(e){}}}
+{const _gs=gvSheet;gvSheet=function(){_gs.apply(this,arguments);try{if(GVP.i>=0){const tx=$('#gvTx');if(tx&&EMO[GVP.i][1].length>1)tx.insertAdjacentHTML('beforebegin','<button class="btn line gvp-n" data-gv="next">다른 말씀 보기</button>');const x=$('#sheetIn [data-act="closeSheet"]');if(x)x.insertAdjacentHTML('beforebegin','<button class="btn line" data-gv="pick">마음 다시 고르기</button>')}}catch(e){}}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-gv]');if(!b)return;const k=b.dataset.gv;
-  if(k==='pick'){GVP={i:-1,j:0};gvPick()}else if(k==='grp'){if(gvSet(+b.dataset.i,0))gvSheet()}else if(k==='next'){if(gvSet(GVP.i,GVP.j+1))gvSheet()}else if(k==='open'){GVP={i:-1,j:0}}},true);
+  if(k==='song'){GVS=!!b.checked;gvSheet()}else if(k==='pick'){GVP={i:-1,j:0};gvPick()}else if(k==='grp'){if(gvSet(+b.dataset.i,0))gvSheet()}else if(k==='next'){if(gvSet(GVP.i,GVP.j+1))gvSheet()}else if(k==='open'){GVP={i:-1,j:0}}},true);
 try{const _mg=myMoreHTML;myMoreHTML=function(){const h=_mg.apply(this,arguments),k='<button data-inv="open">';return h.indexOf(k)<0?h:h.replace(k,'<button data-gv="pick">마음 전하기<span>전도</span></button>'+k)}}catch(e){}
 {const _is=invSheet;invSheet=function(){_is.apply(this,arguments);try{const x=$('#sheetIn [data-act="closeSheet"]');if(x)x.insertAdjacentHTML('beforebegin','<button class="btn line" data-gv="pick">아직 하나님을 알지 못하는 분께는 「마음 전하기」</button>')}catch(e){}}}
 
