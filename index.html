@@ -1118,6 +1118,11 @@ input::placeholder,textarea::placeholder{text-overflow:ellipsis}
   #refRes:empty,#qres:empty{display:none!important}
   #planCard:not(:has(#planPick))::before{content:"성경 통독";display:block;font-size:calc(16px*var(--fs));font-weight:800;letter-spacing:-.02em;margin:2px 2px 8px}
 }
+
+/* 알림 창: 나눔 알림 / 매일 알림 제목을 또렷하게 */
+#sheetIn .lbl.al-lbl{font-size:calc(17px*var(--fs));font-weight:800;color:var(--ink);letter-spacing:-.02em;margin:6px 0 8px;display:flex;align-items:center;gap:8px}
+#sheetIn .lbl.al-lbl::before{content:"";width:4px;height:17px;border-radius:2px;background:var(--sage);flex:none}
+#sheetIn .lbl.al-lbl~.lbl.al-lbl{margin-top:26px;padding-top:20px;border-top:1px solid var(--line)}
 </style>
 <div class="ov" id="study">
   <div class="bar"><button class="ghost" data-act="studyBack">← 돌아가기</button><b id="sTitle" style="cursor:default"></b></div>
