@@ -1086,6 +1086,11 @@ input::placeholder,textarea::placeholder{text-overflow:ellipsis}
 .medp-b{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.medp-b .btn{width:auto;margin:0;padding:8px 14px;font-size:calc(13.5px*var(--fs));min-height:0}
 .medp-x{border:0;background:none;font:inherit;font-size:calc(13px*var(--fs));color:var(--mute);padding:8px 6px}
 .medp-n{margin:0 0 14px}.medp-l{margin:0 0 6px}
+
+/* 성경 읽기: 앞·뒤 장 단추는 늘 한 줄에(같은 책이면 장 숫자만) */
+.ch-nav{flex-wrap:nowrap!important;gap:8px;align-items:center}
+.ch-nav .btn{flex:0 1 auto;width:auto;min-width:0;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:14px;padding-right:14px}
+@media (max-width:480px){.ch-nav .btn{font-size:calc(14px*var(--fs));padding:10px 12px}}
 </style>
 <div class="ov" id="study">
   <div class="bar"><button class="ghost" data-act="studyBack">← 돌아가기</button><b id="sTitle" style="cursor:default"></b></div>
@@ -1603,8 +1608,8 @@ async function openChapter(b,c,hs,he,vid){
   if(my!==rq)return;
   const o=ORIG[b+'-'+c],om={};if(o)o.verses.forEach(x=>om[x[0]]=x);
   const pv=c>1?[b,c-1]:b>0?[b-1,CNT[b-1]]:null,nx=c<CNT[b]?[b,c+1]:b<65?[b+1,1]:null;
-  const nb=(x,l)=>x?`<button class="btn line" data-act="chap" data-b="${x[0]}" data-c="${x[1]}">${l?'‹ ':''}${chName(x[0],x[1])}${l?'':' ›'}</button>`:'<span></span>';
-  const nav=`<div class="row" style="justify-content:space-between">${nb(pv,1)}${nb(nx,0)}</div>`;
+  const nb=(x,l)=>x?`<button class="btn line" data-act="chap" data-b="${x[0]}" data-c="${x[1]}">${l?'‹ ':''}${x[0]===b?x[1]+'장':chName(x[0],x[1])}${l?'':' ›'}</button>`:'<span></span>';
+  const nav=`<div class="row ch-nav" style="justify-content:space-between">${nb(pv,1)}${nb(nx,0)}</div>`;
   body.innerHTML=nav+`<div class="row enpick"><span class="lbl">영어 번역</span><button class="chip" data-act="enVer" data-v="bsb" aria-pressed="false">현대 영어 BSB</button><button class="chip" data-act="enVer" data-v="web" aria-pressed="false">현대 영어 WEB</button><button class="chip" data-act="enVer" data-v="asv" aria-pressed="false">옛 영어 ASV</button><button class="chip" data-act="enVer" data-v="kjv" aria-pressed="false">옛 영어 KJV</button></div>`+vs.map((ko,i)=>{const n=i+1,x=om[n];let t=esc(ko);
     if(x)x[3].forEach(([w,sid])=>{t=t.replace(esc(w),`<button class="w" data-act="word" data-s="${sid}">${esc(w)}</button>`)});
     return `<div data-v="${n}"><p class="vv${hs&&n>=hs&&n<=he?' hl':''}"><sup>${n}</sup>${t}</p><p class="ez" data-n="${n}"></p><p class="en" lang="en" data-n="${n}"></p><p class="orig" lang="${b<39?'he':'el'}" data-n="${n}"></p></div>`}).join('')
