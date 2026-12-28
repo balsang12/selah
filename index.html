@@ -1091,6 +1091,12 @@ input::placeholder,textarea::placeholder{text-overflow:ellipsis}
 .ch-nav{flex-wrap:nowrap!important;gap:8px;align-items:center}
 .ch-nav .btn{flex:0 1 auto;width:auto;min-width:0;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:14px;padding-right:14px}
 @media (max-width:480px){.ch-nav .btn{font-size:calc(14px*var(--fs));padding:10px 12px}}
+
+/* 성경 읽기 아래 안내 글은 접어 둔다 */
+.rd-help{margin:0}.rd-help summary{list-style:none;cursor:pointer;font-size:calc(13px*var(--fs));color:var(--mute);padding:6px 2px;display:inline-flex;align-items:center;gap:5px}
+.rd-help summary::-webkit-details-marker{display:none}.rd-help summary::after{content:"›";transform:rotate(90deg);display:inline-block;font-size:calc(14px*var(--fs))}
+.rd-help[open] summary::after{transform:rotate(-90deg)}.rd-help .note{margin:6px 0 0}
+@media (max-width:859px){.ch-nav:last-child{margin-bottom:72px}}
 </style>
 <div class="ov" id="study">
   <div class="bar"><button class="ghost" data-act="studyBack">← 돌아가기</button><b id="sTitle" style="cursor:default"></b></div>
@@ -1613,7 +1619,7 @@ async function openChapter(b,c,hs,he,vid){
   body.innerHTML=nav+`<div class="row enpick"><span class="lbl">영어 번역</span><button class="chip" data-act="enVer" data-v="bsb" aria-pressed="false">현대 영어 BSB</button><button class="chip" data-act="enVer" data-v="web" aria-pressed="false">현대 영어 WEB</button><button class="chip" data-act="enVer" data-v="asv" aria-pressed="false">옛 영어 ASV</button><button class="chip" data-act="enVer" data-v="kjv" aria-pressed="false">옛 영어 KJV</button></div>`+vs.map((ko,i)=>{const n=i+1,x=om[n];let t=esc(ko);
     if(x)x[3].forEach(([w,sid])=>{t=t.replace(esc(w),`<button class="w" data-act="word" data-s="${sid}">${esc(w)}</button>`)});
     return `<div data-v="${n}"><p class="vv${hs&&n>=hs&&n<=he?' hl':''}"><sup>${n}</sup>${t}</p><p class="ez" data-n="${n}"></p><p class="en" lang="en" data-n="${n}"></p><p class="orig" lang="${b<39?'he':'el'}" data-n="${n}"></p></div>`}).join('')
-    +`<details class="ezg" id="ezg" hidden></details><p class="note">${typeof EASY_OFF!=='undefined'&&EASY_OFF?'':'쉬운 말을 켜면 절마다 개역한글을 쉬운 말로 푼 글이 함께 나와요. 셀라가 쓴 풀이예요. '}영어를 켜면 절마다 영어 본문이 함께 나오고, 현대 영어(BSB, WEB)와 옛 영어(ASV, KJV) 가운데 고를 수 있어요. 원어를 켜면 ${b<39?'히브리어':'헬라어'} 낱말마다 한글 발음과 짧은 뜻이 붙고, 낱말을 누르면 한국어 뜻과 스트롱 사전이 열려요. 한글 발음은 규칙으로 옮긴 근사값입니다. 주석을 켜면 단락마다 매튜 헨리 간추린 주석이 나옵니다. <button class="link" data-act="sources">자료 출처</button></p>`+`<button class="btn sage" data-act="readDone" data-b="${b}" data-c="${c}" ${readToday(b,c)?'disabled':''}>${readToday(b,c)?'오늘 읽었어요 · 기록됨':`${chName(b,c)}을 읽었어요`}</button>`+nav;
+    +`<details class="ezg" id="ezg" hidden></details><details class="rd-help"><summary>영어·원어·주석 안내 · 자료 출처</summary><p class="note">${typeof EASY_OFF!=='undefined'&&EASY_OFF?'':'쉬운 말을 켜면 절마다 개역한글을 쉬운 말로 푼 글이 함께 나와요. 셀라가 쓴 풀이예요. '}영어를 켜면 절마다 영어 본문이 함께 나오고, 현대 영어(BSB, WEB)와 옛 영어(ASV, KJV) 가운데 고를 수 있어요. 원어를 켜면 ${b<39?'히브리어':'헬라어'} 낱말마다 한글 발음과 짧은 뜻이 붙고, 낱말을 누르면 한국어 뜻과 스트롱 사전이 열려요. 한글 발음은 규칙으로 옮긴 근사값입니다. 주석을 켜면 단락마다 매튜 헨리 간추린 주석이 나옵니다. <button class="link" data-act="sources">자료 출처</button></p></details>`+`<button class="btn sage" data-act="readDone" data-b="${b}" data-c="${c}" ${readToday(b,c)?'disabled':''}>${readToday(b,c)?'오늘 읽었어요 · 기록됨':`${chName(b,c)}을 읽었어요`}</button>`+nav;
   R.b=b;R.c=c;try{localStorage.setItem('selah.last',JSON.stringify({b,c}))}catch(e){}
   await fillEasy(my);if(my!==rq)return;await fillEn(my);if(my!==rq)return;await fillOrig(my);if(my!==rq)return;await fillComm(my);if(my!==rq)return;
   const h=body.querySelector('.hl');if(h)h.scrollIntoView({block:'center'});else body.scrollTop=0;
