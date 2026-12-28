@@ -979,6 +979,19 @@ input::placeholder,textarea::placeholder{text-overflow:ellipsis}
 
 /* 그림 안내 첫 줄 */
 .tg-lead{margin:2px 0 14px;padding:12px 14px;border-radius:12px;background:#EEF3EF;color:var(--ink);font-size:calc(14.5px*var(--fs));line-height:1.65;word-break:keep-all}
+
+/* 첫 화면(소개): 제목이 너무 크지 않게, 글자를 키운 휴대폰에서도 위가 잘리지 않게 */
+#splash{align-items:flex-start;overflow-y:auto;padding-top:calc(24px + env(safe-area-inset-top))}
+.sp-in{margin:auto}
+.sp-brand small,.sp-brand b{font-size:min(30px,8.4vw)}
+.sp-brand{margin-bottom:8px}
+.sp-mean{margin-bottom:14px}
+.sp-lead{font-size:min(calc(16px*var(--fs)),5vw);margin-bottom:16px;line-height:1.55}
+.sp-list{margin-bottom:18px}
+.sp-list li{padding:9px 0}
+.sp-off{text-decoration:none}
+.sp-list b{flex:0 0 auto;min-width:4.7em;white-space:nowrap}
+.sp-list span{text-wrap:balance}
 </style>
 <div class="ov" id="study">
   <div class="bar"><button class="ghost" data-act="studyBack">← 돌아가기</button><b id="sTitle" style="cursor:default"></b></div>
