@@ -1048,7 +1048,7 @@ input::placeholder,textarea::placeholder{text-overflow:ellipsis}
 
 /* 창 안의 칸이 눌려 찌그러지지 않게(글 상자가 한 줄로 줄어들던 문제) */
 #sheetIn>*{flex-shrink:0}
-.inv-tx{min-height:7.5em}
+.inv-tx{min-height:7.5em;overflow:hidden;resize:none}
 </style>
 <div class="ov" id="study">
   <div class="bar"><button class="ghost" data-act="studyBack">← 돌아가기</button><b id="sTitle" style="cursor:default"></b></div>
@@ -3253,6 +3253,13 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   if(k==='pick'){GVP={i:-1,j:0};gvPick()}else if(k==='grp'){if(gvSet(+b.dataset.i,0))gvSheet()}else if(k==='next'){if(gvSet(GVP.i,GVP.j+1))gvSheet()}else if(k==='open'){GVP={i:-1,j:0}}},true);
 try{const _mg=myMoreHTML;myMoreHTML=function(){const h=_mg.apply(this,arguments),k='<button data-inv="open">';return h.indexOf(k)<0?h:h.replace(k,'<button data-gv="pick">마음 전하기<span>전도</span></button>'+k)}}catch(e){}
 {const _is=invSheet;invSheet=function(){_is.apply(this,arguments);try{const x=$('#sheetIn [data-act="closeSheet"]');if(x)x.insertAdjacentHTML('beforebegin','<button class="btn line" data-gv="pick">아직 믿지 않는 분께는 「마음 전하기」</button>')}catch(e){}}}
+
+/* 보낼 글 상자는 글이 다 보이는 높이로 맞춘다(주소가 든 마지막 줄이 가려지지 않게) */
+function txFit(t){try{if(!t)return;t.style.height='auto';t.style.height=(t.scrollHeight+4)+'px'}catch(e){}}
+function txFitAll(){document.querySelectorAll('#sheetIn textarea.inv-tx').forEach(txFit)}
+{const _os=openSheet;openSheet=function(){_os.apply(this,arguments);try{txFitAll();setTimeout(txFitAll,60);setTimeout(txFitAll,400)}catch(e){}}}
+document.addEventListener('input',e=>{const t=e.target;if(t&&t.classList&&t.classList.contains('inv-tx'))txFit(t)});
+try{const _il=invLoad;invLoad=async function(){const r=await _il.apply(this,arguments);setTimeout(txFitAll,30);return r}}catch(e){}
 /* ---------- 공지: 새 공지는 안내 버튼의 점으로, 중요 공지만 한 번 띄운다 ---------- */
 let NOTICES=[];const nGet=k=>{try{return +localStorage.getItem(k)||0}catch(e){return 0}},nSet=(k,v)=>{try{localStorage.setItem(k,String(v))}catch(e){}};
 const nNew=()=>NOTICES.filter(n=>n.id>nGet('selah.nseen')).length;
