@@ -1190,6 +1190,10 @@ input::placeholder,textarea::placeholder{text-overflow:ellipsis}
 /* 운영자: 곡 옆 「영상」 단추 */
 .ps-go.ps-pin{border:1px dashed var(--line);background:none;color:var(--mute);font:inherit;font-size:calc(12px*var(--fs));border-radius:999px;padding:5px 8px;white-space:nowrap;flex:none}
 .ps-go.ps-pin.on{border-style:solid;border-color:#C9D6CC;color:var(--sage);background:#EEF2EE;font-weight:700}
+
+/* 나눔 탭 큰 제목 */
+.sh-hd{margin:2px 2px 0}.sh-hd h2{margin:0;font-size:calc(20px*var(--fs));font-weight:800;letter-spacing:-.02em;color:var(--ink)}
+.sh-hd p{margin:3px 0 0;font-size:calc(13.5px*var(--fs));line-height:1.55;color:var(--mute);word-break:keep-all}
 </style>
 <div class="ov" id="study">
   <div class="bar"><button class="ghost" data-act="studyBack">← 돌아가기</button><b id="sTitle" style="cursor:default"></b></div>
@@ -3343,7 +3347,7 @@ async function invLoad(){if(!invJoined()||!sb)return false;try{const r=await sb.
 /* 초대 주소로 들어와 가입을 마쳤으면 한 번 알린다 */
 var invBusy=false;async function invUse(){if(invBusy||!invJoined()||!sb)return;let c='';try{c=localStorage.getItem('selah.inv')||''}catch(e){}if(!c)return;invBusy=true;try{const r=await sb.rpc('invite_use',{p_code:c});if(!r.error)try{localStorage.removeItem('selah.inv')}catch(e){}}catch(e){}invBusy=false}
 function invUrl(){return 'https://myselah.kr/'+(INV.code?'?i='+INV.code:'')}
-function invText(){return '「내 마음의 셀라」를 같이 써 보면 좋겠어서 보내요.\n지금 마음에 맞는 찬양을 찾아 듣고, 성경을 읽고, 작은 실천을 적어 두는 신앙 앱이에요.\n가까운 이웃과 물건·먹거리·재능·기도를 값없이 주고받는 무료 나눔도 있어요.\n설치 없이 바로 열리고 무료예요.\n\n'+invUrl()}
+function invText(){return '「내 마음의 셀라」를 같이 써 보면 좋겠어서 보내요.\n지금 마음에 맞는 찬양을 찾아 듣고, 성경을 읽고, 작은 실천을 적어 두는 신앙 앱이에요.\n가까운 이웃과 물건·먹거리·재능·기도를 값없이 주고받는 무료 나눔과 섬김도 있어요.\n설치 없이 바로 열리고 무료예요.\n\n'+invUrl()}
 function invSheet(){const j=invJoined();openSheet(`<h2 class="h">믿는 친구 초대</h2>
   <p class="note jn-p">믿음의 길을 함께 걷고 싶은 분께 셀라를 권해 보세요. 아래 글은 고쳐서 보낼 수 있어요.</p>
   <textarea id="invTx" class="inv-tx" rows="6" aria-label="보낼 글">${invText().replace(/&/g,'&amp;').replace(/</g,'&lt;')}</textarea>
@@ -3600,6 +3604,12 @@ var BSK_OUT=0;
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a.bska');if(a)BSK_OUT=Date.now()},true);
 document.addEventListener('visibilitychange',()=>{if(document.hidden||!BSK_OUT)return;const dt=Date.now()-BSK_OUT;BSK_OUT=0;if(dt<8000||dt>3*3600e3)return;
   try{if($('#sheet.on .bska'))closeSheet();const b=document.querySelector('#reader [data-act="readDone"]');if(b&&b.offsetParent){b.scrollIntoView({block:'center',behavior:'smooth'});toast('다 읽으셨으면 「'+b.textContent.trim()+'」를 눌러 주세요')}}catch(x){}});
+
+
+/* ---------- 나눔 탭 맨 위 큰 제목: 「나눔과 섬김」 ---------- */
+function shHead(){try{const v=$('#v-action'),t=v&&v.querySelector('.sh-top');if(!t||v.querySelector('.sh-hd'))return;t.insertAdjacentHTML('beforebegin','<div class="sh-hd"><h2>나눔과 섬김</h2><p>가진 것을 나누고, 손과 시간으로 섬겨요. 필요한 것도 편하게 말해요.</p></div>')}catch(e){}}
+try{const _ra=renderAction;renderAction=function(){_ra.apply(this,arguments);shHead()}}catch(e){}
+addEventListener('load',shHead);addEventListener('hashchange',()=>setTimeout(shHead,30));shHead();
 /* ---------- 공지: 새 공지는 안내 버튼의 점으로, 중요 공지만 한 번 띄운다 ---------- */
 let NOTICES=[];const nGet=k=>{try{return +localStorage.getItem(k)||0}catch(e){return 0}},nSet=(k,v)=>{try{localStorage.setItem(k,String(v))}catch(e){}};
 const nNew=()=>NOTICES.filter(n=>n.id>nGet('selah.nseen')).length;
