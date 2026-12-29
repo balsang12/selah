@@ -1163,6 +1163,14 @@ input::placeholder,textarea::placeholder{text-overflow:ellipsis}
   .tabs .ti,.tabs button.mid .ti,.tabs button.mid[aria-current=page] .ti{height:21px}
   .tabs svg{width:20px;height:20px}
 }
+
+/* 성령열매 칸: 누르는 단추 */
+.fgrid button{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 10px;display:flex;align-items:center;gap:7px;font:inherit;font-size:calc(13px*var(--fs));color:var(--ink);text-align:left;cursor:pointer;-webkit-user-select:none;user-select:none}
+.fgrid button:active{background:var(--sub)}.fgrid button b{margin-left:auto;font-variant-numeric:tabular-nums}
+.fr-h{display:flex;align-items:center;gap:10px}.fr-h .nl-dot{flex:none}.fr-h span{margin-left:auto;font-size:calc(14px*var(--fs));font-weight:600;color:var(--mute)}
+.fr-m{margin:6px 0 0;font-size:calc(16px*var(--fs));line-height:1.6;color:var(--ink);word-break:keep-all}
+.fr-l{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.fr-l>div{padding:9px 12px}.fr-l>div+div{border-top:1px solid var(--line)}.fr-l span{font-size:calc(12px*var(--fs));color:var(--mute)}.fr-l p{margin:1px 0 0;font-size:calc(14px*var(--fs));line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}
 </style>
 <div class="ov" id="study">
   <div class="bar"><button class="ghost" data-act="studyBack">← 돌아가기</button><b id="sTitle" style="cursor:default"></b></div>
@@ -2098,7 +2106,7 @@ function renderNote(){
   ${mem.length?`<div><p class="lbl" style="margin-bottom:8px">맺혀진 열매와 은혜의 기억</p><div class="mem">${mem.map(l=>{const d=new Date(l.ts);return `<div class="mc"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><span class="fr" style="color:var(--ink);font-weight:600;font-size:calc(13px*var(--fs))">${fdot(l.fruit)}${esc(l.fruit)}의 열매</span><span class="k">${d.getMonth()+1}/${d.getDate()}</span></div><div class="mt">${esc(l.content)}</div><span class="k">${TYPES[l.type]||'기록'}</span></div>`}).join('')}</div></div>`:''}
   <div class="ccard"><div class="cico s" aria-hidden="true"><svg viewBox="0 0 64 64"><circle cx="22" cy="18" r="9" fill="#E9C9A6"/><path d="M6 56c0-16 7-24 16-24s16 8 16 24z" fill="#7A5C48"/><circle cx="45" cy="24" r="7.500" fill="#E9C9A6"/><path d="M32 56c0-13 5-20 13-20s13 7 13 20z" fill="#5C7A67"/><path d="M56 22v34" stroke="#B8873B" stroke-width="2.500" stroke-linecap="round"/></svg></div><div class="cbody"><span class="cbadge">함께 걷는 사람 · ${comp}명</span><b class="ct">전도한 사람 기록</b><p>복음을 전한 사람이 셀라 여정에 함께 걷습니다. 이름은 내 기록에만 남아요.</p><label for="cname" class="note" style="position:absolute;left:-9999px">이름</label><input class="inp" id="cname" maxlength="20" style="align-self:stretch" placeholder="이름이나 별명 (비워 둬도 돼요)"><button class="btn" data-act="companion" style="align-self:stretch">함께 걷기 시작했어요</button></div></div>
   <p class="note">접속하지 않거나 실천을 놓쳐도 그림은 시들지 않고 열매도 줄지 않아요.</p>
-  <div class="fgrid">${Object.keys(FRUITS).map(f=>`<div><i class="nl-dot" style="background:${NL_C[f]};box-shadow:0 0 6px 2px ${NL_C[f]}"></i>${f}<b>${cnt[f]||0}</b></div>`).join('')}</div>
+  <div class="fgrid">${Object.keys(FRUITS).map(f=>`<button type="button" data-fr="${f}" aria-label="${f} ${cnt[f]||0}개, 자세히 보기"><i class="nl-dot" style="background:${NL_C[f]};box-shadow:0 0 6px 2px ${NL_C[f]}"></i>${f}<b>${cnt[f]||0}</b></button>`).join('')}</div>
   <div class="ccard"><div class="cico s" aria-hidden="true"><svg viewBox="0 0 64 64"><rect x="8" y="8" width="38" height="48" rx="5" fill="#FBF8F3" stroke="#B8873B" stroke-width="2"/><path d="M16 22h22M16 32h22M16 42h10" stroke="#D9C8AC" stroke-width="3" stroke-linecap="round"/><path d="M36 52l17-17 6 6-17 17-8 2z" fill="#C96F4A" stroke="#FBF8F3" stroke-width="1.500" stroke-linejoin="round"/></svg></div><div class="cbody"><span class="cbadge">오늘의 기록</span><b class="ct">신앙 노트</b><p>은혜, 깨달음, 말씀을 읽으며 느낀 것을 자유롭게 적어 보세요.</p><label for="grace" class="note" style="position:absolute;left:-9999px">신앙 노트</label><textarea class="inp" id="grace" rows="5" maxlength="500" style="align-self:stretch" placeholder="예) 에베소서 3장을 읽고, 내 생각보다 크신 분을 다시 믿기로 했어요"></textarea><span class="note" id="graceN" style="align-self:flex-end;margin-top:-6px">0 / 500</span><button class="btn sage" data-act="grace" style="align-self:stretch">기록하기</button></div></div>
   <div><p class="lbl">타임라인 <span style="font-weight:400">· ${S.sync==='account'?'내 계정에 저장됨':'이 기기에 저장됨'}</span></p>
   <div class="tl">${tl.length?tl.map(l=>`<div class="e"><span class="dot" style="background:${FRUITS[l.fruit]||'#D9CFC0'}"></span><div><div class="k">${TYPES[l.type]||'기록'}${l.fruit?' · '+esc(l.fruit):''} · ${fmt(l.ts)}</div><div style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(l.content)}</div></div>${l.fruit?'<span></span>':`<button class="x" data-act="del" data-id="${esc(l.id)}" aria-label="기록 지우기">×</button>`}</div>`).join(''):'<p class="note" style="padding:10px 0">아직 기록이 없어요. 찬양 탭에서 선곡을 받고 1분 실천을 하나 해 보면 첫 열매가 맺혀요.</p>'}</div></div>`;
@@ -3492,6 +3500,19 @@ function alPlanDraw(){try{const o=$('#planCard [data-act="planOpt"].link');if(!o
  try{const vr=$('#v-rest');if(vr)new MutationObserver(()=>{if(!$('#v-rest .al-rb'))alRestDraw()}).observe(vr,{childList:true})}catch(e){}
  addEventListener('load',()=>{alRestDraw();alPlanDraw()});addEventListener('hashchange',()=>setTimeout(()=>{alRestDraw();alPlanDraw()},50));addEventListener('resize',alRestDraw);
  alRestDraw();alPlanDraw()}
+
+
+/* ---------- 성령열매 칸을 누르면: 뜻, 맺힌 수, 이 열매가 맺힌 내 기록 ---------- */
+const FR_M={사랑:'조건 없이 먼저 내어 주는 마음',희락:'형편과 상관없이 주님 안에서 누리는 기쁨',화평:'하나님과도 이웃과도 막힌 것이 없는 평안',오래참음:'쉽게 화내지 않고 끝까지 기다려 주는 마음',자비:'남의 아픔을 내 일처럼 여기는 따뜻함',양선:'받은 선함을 손으로 베푸는 착함',충성:'맡은 일과 사람에게 변함없이 신실함',온유:'힘이 있어도 부드럽게 대하는 마음',절제:'하고 싶은 대로 하지 않고 스스로 다스리는 힘'};
+function frSheet(f){if(!FR_M[f])return;const ls=S.logs.filter(l=>l.fruit===f).sort((a,b)=>b.ts-a.ts),n=ls.length,c=(typeof NL_C!=='undefined'&&NL_C[f])||FRUITS[f];
+  const dt=ts=>{const d=new Date(ts);return (d.getMonth()+1)+'월 '+d.getDate()+'일'};
+  openSheet(`<h2 class="h fr-h"><i class="nl-dot" style="background:${c};box-shadow:0 0 6px 2px ${c}"></i>${f==='오래참음'?'오래 참음':f}<span>${n}개</span></h2>
+  <p class="fr-m">${FR_M[f]}</p>
+  ${n?`<p class="lbl" style="margin:14px 0 6px">이 열매가 맺힌 날</p><div class="fr-l">${ls.slice(0,6).map(l=>`<div><span>${dt(l.ts)}</span><p>${esc(l.content||'')}</p></div>`).join('')}</div>${n>6?`<p class="note" style="margin:6px 0 0">그 전에 ${n-6}번 더 맺혔어요.</p>`:''}`:`<div class="box" style="margin-top:12px"><p class="note" style="margin:0;color:var(--ink)">아직 맺히지 않았어요. 찬양 탭에서 지금 마음에 맞는 찬양을 찾고, 함께 나오는 작은 실천을 하면 그 마음에 맞는 열매가 맺혀요.</p></div>`}
+  <p class="note" style="margin:14px 0 10px">성령의 열매 아홉 가지는 갈라디아서 5장 22~23절에 나와요. 열매는 줄지 않고, 내 힘으로 따는 점수가 아니에요.</p>
+  ${n?'':'<button class="btn" data-fr-go="rest">찬양 탭으로 가기</button>'}<button class="btn line" data-fr-go="gal">갈라디아서 5장 읽기</button><button class="btn line" data-act="closeSheet">닫기</button>`)}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-fr]');if(b){frSheet(b.dataset.fr);return}
+  const g=e.target.closest&&e.target.closest('[data-fr-go]');if(!g)return;closeSheet();if(g.dataset.frGo==='rest'){try{go('rest',true)}catch(x){}}else{try{openChapter(47,5)}catch(x){}}});
 /* ---------- 공지: 새 공지는 안내 버튼의 점으로, 중요 공지만 한 번 띄운다 ---------- */
 let NOTICES=[];const nGet=k=>{try{return +localStorage.getItem(k)||0}catch(e){return 0}},nSet=(k,v)=>{try{localStorage.setItem(k,String(v))}catch(e){}};
 const nNew=()=>NOTICES.filter(n=>n.id>nGet('selah.nseen')).length;
