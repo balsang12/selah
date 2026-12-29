@@ -1155,6 +1155,14 @@ input::placeholder,textarea::placeholder{text-overflow:ellipsis}
 .al-rb[aria-pressed=true]{color:var(--sage)}.al-rb[aria-pressed=true] svg{fill:rgba(92,122,103,.18)}
 .al-pl{margin-left:auto}
 .al-rb[hidden]{display:none}
+
+/* 아래 메뉴 탭(휴대폰): 한 단계 더 낮게 */
+@media (max-width:859px){
+  .tabs{padding:3px 6px calc(3px + env(safe-area-inset-bottom));gap:4px}
+  .tabs button,.tabs button.mid{padding:4px 0 4px;gap:0;font-size:calc(11px*var(--fs));border-radius:12px}
+  .tabs .ti,.tabs button.mid .ti,.tabs button.mid[aria-current=page] .ti{height:21px}
+  .tabs svg{width:20px;height:20px}
+}
 </style>
 <div class="ov" id="study">
   <div class="bar"><button class="ghost" data-act="studyBack">← 돌아가기</button><b id="sTitle" style="cursor:default"></b></div>
