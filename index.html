@@ -3294,8 +3294,8 @@ function fsSheet(){const k=fsNow();openSheet(`<h2 class="h">글자 크기</h2><p
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-fs]');if(!b)return;if(b.dataset.fs==='open'){fsSheet();return}fsSet(+b.dataset.fs);fsSheet();try{myMoreDraw()}catch(x){}});
 try{const _mf=myMoreHTML;myMoreHTML=function(){const h=_mf.apply(this,arguments),k='<button data-med="pick">';return h.indexOf(k)<0?h:h.replace(k,'<button data-fs="open">글자 크기<span>'+FS_L[fsNow()][1]+'</span></button>'+k)}}catch(e){}
 
-/* ---------- 쉬운 말 풀이: 잠시 내려 둔다(성경 저작권 사용 허락 신청 동안). 다시 올리려면 EASY_OFF 를 false 로 ---------- */
-var EASY_OFF=true;
+/* ---------- 쉬운 말 풀이: 2026-12-30 다시 올림. 내리려면 EASY_OFF 를 true 로 ---------- */
+var EASY_OFF=false;
 if(EASY_OFF){try{const i=KOVERS.findIndex(x=>x.id==='easy');if(i>=0)KOVERS.splice(i,1);
   try{localStorage.setItem('selah.easy','0');if(localStorage.getItem('selah.ko')==='easy')localStorage.removeItem('selah.ko')}catch(e){}
   const e=$('#easyT');if(e){e.checked=false;const l=e.closest('label');if(l)l.style.display='none'}}catch(e){}}
