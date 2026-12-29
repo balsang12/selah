@@ -2599,10 +2599,10 @@ function pmPool(){const e=EMO[S.emo],key=e[0]+'|'+(S.tag||'');if(key!==pmKey){pm
     for(let i=a.length-1;i>0;i--){const k=Math.floor(Math.random()*(i+1));[a[i],a[k]]=[a[k],a[i]]}
     pmOrder=a.sort((x,y)=>(y[2]===S.tag)-(x[2]===S.tag))}return pmOrder}
 function praiseMore(){if(S.emo==null){praise();return}const e=EMO[S.emo],heard=new Set(S.logs.filter(l=>l.type==='PRAISE').map(l=>l.content.replace(/^찬양: /,''))),name=S.tag?'#'+S.tag:e[0];
-  const row=(q,tag)=>`<a class="srow" href="${esc(yt(q))}" target="_blank" rel="noopener"><span class="st">♪ ${esc(q.replace(/ (찬양|찬송가)$/,''))}</span>${tag?`<span class="sm">${esc(tag)}</span>`:''}${heard.has(q)?'<span class="sm ok">들음</span>':''}<span class="sgo" aria-hidden="true">↗</span></a>`;
+  const row=(q,tag)=>{const t=q.replace(/ (찬양|찬송가)$/,'');return psRow(q,t,[tag,heard.has(q)?'들음':''].filter(Boolean).join(' · '),t+(/ 찬송가$/.test(q)?' 찬송가':'')+' 악보')};
   const pool=pmPool(),N=8,page=pool.length?Array.from({length:Math.min(N,pool.length)},(_,i)=>pool[(pmOff+i)%pool.length]):[];
   const near=(EMO_NEAR[e[0]]||[]).map(n=>EMO.find(x=>x[0]===n)).filter(Boolean);
-  openSheet(`<h2 class="h">${esc(name)} 마음에 듣는 다른 찬양</h2><p class="note">곡을 누르면 유튜브에서 열려요. 셀라가 고른 곡이라 마음과 꼭 맞지 않을 수 있어요. 어색한 곡은 「의견 보내기」로 알려 주세요.</p>
+  openSheet(`<h2 class="h">${esc(name)} 마음에 듣는 다른 찬양</h2><p class="note">「듣기」는 유튜브로, 「악보·가사」는 인터넷 검색으로 이어져요. 셀라가 고른 곡이라 마음과 꼭 맞지 않을 수 있어요. 어색한 곡은 「의견 보내기」로 알려 주세요.</p>
   ${page.length?`<span class="lbl">같은 마음의 찬양 <small style="font-weight:500;color:var(--mute)">${pool.length}곡 가운데</small></span><div class="slist">${page.map(x=>row(x[0]+(x[1]?' 찬양':' 찬송가'),x[1]?'복음성가':'찬송가')).join('')}</div>${pool.length>N?'<button class="btn sage" data-pm="next">다른 곡 보기</button>':''}`:''}
   ${near.map(([n,ts])=>`<span class="lbl">가까운 마음 · ${n}</span><div class="slist">${ts.map(x=>row(x[4],x[0])).join('')}</div>`).join('')}
   <a class="btn line" style="text-align:center;text-decoration:none" href="${esc(yt(S.tag?S.tag+' 찬양 모음':e[0]+' 듣는 찬양 모음'))}" target="_blank" rel="noopener">유튜브에서 「${esc(S.tag||e[0])}」 찬양 더 찾기 ↗</a>
