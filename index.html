@@ -1682,14 +1682,14 @@ async function fillEn(my){
 }
 function parseRef(ref){const m=ref.match(/^(\S+) (\d+):(\d+)(?:-(\d+))?/);return [KO.indexOf(m[1]),+m[2],+m[3],+(m[4]||m[3])]}
 /* 번역본 목록. open:false 인 것은 아직 본문이 없다. 허락을 받으면 path 를 넣고 open:true 로 바꾼다. member:true 는 회원에게만 연다. */
-const KOVERS=[{id:'krv',name:'개역한글',path:'bible/',open:true,note:'보호 기간이 끝난 번역본이에요.'},{id:'easy',name:'쉬운 말 풀이',path:'easy/',open:true,note:'셀라가 개역한글을 쉬운 말로 푼 글이에요. 개역한글과 나란히 보려면 개역한글로 두고 「쉬운 말」을 켜세요.'},{id:'nkrv',name:'개역개정',path:null,open:false,member:true,bsk:'NKRV',note:'대한성서공회 성경플랫폼에서 지금 보는 장을 바로 열어 드려요.'},{id:'rnksv',name:'새번역',path:null,open:false,member:true,bsk:'RNKSV',note:'읽기 쉬운 현대어 번역이에요. 대한성서공회 성경플랫폼에서 지금 보는 장을 바로 열어 드려요.'}];
+const KOVERS=[{id:'krv',name:'개역한글',path:'bible/',open:true,note:'보호 기간이 끝난 번역본이에요.'},{id:'easy',name:'쉬운 말 풀이',path:'easy/',open:true,note:'셀라가 개역한글을 쉬운 말로 푼 글이에요. 개역한글과 나란히 보려면 개역한글로 두고 「쉬운 말」을 켜세요.'},{id:'nkrv',name:'개역개정',path:null,open:false,member:true,bsk:'NKRV',note:'대한성서공회 성경플랫폼에서 지금 보는 장을 바로 열어 드려요.'},{id:'rnksv',name:'새번역',path:null,open:false,member:true,bsk:'RNKSV',note:'읽기 쉬운 현대어 번역이에요. 대한성서공회 성경플랫폼에서 지금 보는 장을 바로 열어 드려요.'},{id:'nkt',name:'새한글성경',path:null,open:false,member:true,bsk:'NKT',note:'2024년에 나온 새 번역이에요. 대한성서공회 성경플랫폼에서 지금 보는 장을 바로 열어 드려요.'}];
 const BSKB='GEN EXO LEV NUM DEU JOS JDG RUT 1SA 2SA 1KI 2KI 1CH 2CH EZR NEH EST JOB PSA PRO ECC SNG ISA JER LAM EZK DAN HOS JOL AMO OBA JON MIC NAM HAB ZEP HAG ZEC MAL MAT MRK LUK JHN ACT ROM 1CO 2CO GAL EPH PHP COL 1TH 2TH 1TI 2TI TIT PHM HEB JAS 1PE 2PE 1JN 2JN 3JN JUD REV'.split(' ');
 const bskUrl=(ver,b,c)=>`https://bible.bskorea.or.kr/bible/${ver}/${BSKB[b]}.${c}`;
 const isMember=()=>!!(typeof prof!=='undefined'&&prof&&prof.member);
 const verOk=v=>!!v&&v.open&&!!v.path&&(!v.member||isMember());
 function koVer(){let id='krv';try{id=localStorage.getItem('selah.ko')||'krv'}catch(e){}const v=KOVERS.find(x=>x.id===id);return verOk(v)?v.id:'krv'}
 function verName(){return KOVERS.find(x=>x.id===koVer()).name}
-function verPick(){openSheet(`<h2 class="h">한글 번역본</h2>${KOVERS.map(v=>{const on=v.id===koVer(),ok=verOk(v);return `<div class="tier"><b>${v.name}${on?' · 지금 보는 번역본':''}</b><p class="note">${v.note}${v.open&&v.member&&!isMember()?' 회원에게만 열려 있어요.':''}</p>${on?'':ok?`<button class="btn" data-act="koVer" data-v="${v.id}">${v.name}으로 보기</button>`:v.bsk&&typeof R!=='undefined'&&R&&R.b!=null?`<a class="btn bska" href="${bskUrl(v.bsk,R.b,R.c)}" target="_blank" rel="noopener">${chName(R.b,R.c)} · ${v.name}으로 보기 ↗</a><p class="note">대한성서공회 성경플랫폼이 열려요. 읽고 돌아와 「읽었어요」를 누르면 기록됩니다.</p>`:`<button class="btn line" disabled>${v.open?'회원 전용':'준비 중'}</button>`}</div>`}).join('')}<button class="btn sage" data-act="closeSheet">닫기</button>`)}
+function verPick(){openSheet(`<h2 class="h">한글 번역본</h2>${KOVERS.map(v=>{const on=v.id===koVer(),ok=verOk(v);return `<div class="tier"><b>${v.name}${on?' · 지금 보는 번역본':''}</b><p class="note">${v.note}${v.open&&v.member&&!isMember()?' 회원에게만 열려 있어요.':''}</p>${on?'':ok?`<button class="btn" data-act="koVer" data-v="${v.id}">${v.name}으로 보기</button>`:v.bsk&&typeof R!=='undefined'&&R&&R.b!=null?`<a class="btn bska" href="${bskUrl(v.bsk,R.b,R.c)}" target="_blank" rel="noopener">${chName(R.b,R.c)} · ${v.name}으로 보기 ↗</a><p class="note">대한성서공회 성경플랫폼이 새 창으로 열려요. 읽고 돌아와 「읽었어요」를 누르면 셀라에 기록돼요.</p>`:`<button class="btn line" disabled>${v.open?'회원 전용':'준비 중'}</button>`}</div>`}).join('')}<div class="tier bsk-more"><b>성경플랫폼에서 더 볼 수 있는 것</b><p class="note">대한성서공회 성경플랫폼에서는 개역개정·새번역·새한글성경·공동번역 개정판까지 한글 번역본 다섯 가지를 무료로 읽을 수 있어요. 두 번역본을 나란히 놓고 견주어 볼 수 있고, 장마다 낱말 풀이 같은 관련 자료도 함께 나와요. 위 단추를 누르면 지금 읽던 장이 그대로 열려요.</p></div><button class="btn sage" data-act="closeSheet">닫기</button>`)}
 const readSet=()=>new Set(S.logs.filter(l=>l.type==='READ'&&l.mid).map(l=>l.mid));
 const readToday=(b,c)=>S.logs.some(l=>l.type==='READ'&&l.mid==='R'+b+'-'+c&&l.day===today());
 async function loadBook(b){const ver=koVer(),k=ver+b;if(!BC[k]){const r=await fetch(KOVERS.find(x=>x.id===ver).path+String(b+1).padStart(2,'0')+'.json');if(!r.ok)throw new Error('load '+r.status);BC[k]=await r.json()}return BC[k]}
@@ -3594,6 +3594,12 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
   if(k==='open'){window.__svBack=($('#sheet.on #sheetIn h2')||{}).textContent||'';svSheet(q);return}
   if(k==='save'){const v=svVid(($('#svIn')||{}).value);if(!v){toast('유튜브 영상 주소를 붙여 넣어 주세요');return}if(await svSet(q,v,b)){closeSheet();toast('이 곡의 영상을 정했어요')}return}
   if(k==='del'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='한 번 더 누르면 지워요';return}if(await svSet(q,'',b)){closeSheet();toast('검색 결과로 되돌렸어요')}}},true);
+
+/* ---------- 성서공회 성경플랫폼에 다녀오면: 읽던 장의 「읽었어요」 단추로 데려다준다 ---------- */
+var BSK_OUT=0;
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a.bska');if(a)BSK_OUT=Date.now()},true);
+document.addEventListener('visibilitychange',()=>{if(document.hidden||!BSK_OUT)return;const dt=Date.now()-BSK_OUT;BSK_OUT=0;if(dt<8000||dt>3*3600e3)return;
+  try{if($('#sheet.on .bska'))closeSheet();const b=document.querySelector('#reader [data-act="readDone"]');if(b&&b.offsetParent){b.scrollIntoView({block:'center',behavior:'smooth'});toast('다 읽으셨으면 「'+b.textContent.trim()+'」를 눌러 주세요')}}catch(x){}});
 /* ---------- 공지: 새 공지는 안내 버튼의 점으로, 중요 공지만 한 번 띄운다 ---------- */
 let NOTICES=[];const nGet=k=>{try{return +localStorage.getItem(k)||0}catch(e){return 0}},nSet=(k,v)=>{try{localStorage.setItem(k,String(v))}catch(e){}};
 const nNew=()=>NOTICES.filter(n=>n.id>nGet('selah.nseen')).length;
