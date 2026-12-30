@@ -1211,21 +1211,22 @@ input::placeholder,textarea::placeholder{text-overflow:ellipsis}
 /* ---------- 오늘 탭 ---------- */
 .tabs{grid-template-columns:repeat(5,1fr)}
 @media (max-width:859px){.tabs button,.tabs button.mid{font-size:calc(10.5px*var(--fs));letter-spacing:-.02em;white-space:nowrap}.tabs{padding-left:2px;padding-right:2px;gap:0}}
-.td-hd{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
-.td-date{font-size:calc(13px*var(--fs));color:var(--mute);font-weight:600}
-.td-hd h1{margin:0;font-size:calc(22px*var(--fs));line-height:1.4;font-weight:800;letter-spacing:-.03em;word-break:keep-all}
-.td-th{font-size:calc(12.5px*var(--fs));font-weight:700;border-radius:999px;padding:4px 11px}
-.td-v,.td-c{border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px;align-items:flex-start;background:var(--card)}
-.td-v .verse{font-size:calc(18px*var(--fs));line-height:1.8;margin:0;word-break:keep-all}
-.td-row{display:flex;gap:8px;flex-wrap:wrap;align-self:stretch}.td-row .btn{flex:1 1 0;margin:0;white-space:nowrap}
-.td-b{border:1px solid var(--line);background:rgba(255,255,255,.75);border-radius:999px;font:inherit;font-size:calc(13px*var(--fs));font-weight:600;color:var(--ink);padding:7px 13px}
-.td-p,.td-a{margin:0;font-size:calc(15.5px*var(--fs));line-height:1.75;word-break:keep-all}.td-a{font-weight:600}
-.td-c>.btn{align-self:stretch;margin:0}.td-n{margin:0}.td-n:empty{display:none}
-.td-s{display:flex;flex-direction:column;gap:8px}.td-sh{display:flex;align-items:baseline;justify-content:space-between;gap:8px}.td-sh b{font-size:calc(17px*var(--fs));font-weight:800;letter-spacing:-.02em}
-.td-post{display:flex;align-items:center;gap:10px;width:100%;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:12px 14px;font:inherit;text-align:left;color:var(--ink)}
-.td-pt{flex:1;min-width:0;display:flex;flex-direction:column}.td-pt b{font-size:calc(14.5px*var(--fs));font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.td-pt small{font-size:calc(12px*var(--fs));color:var(--mute)}
-.td-post i{flex:none;font-style:normal;font-size:calc(12.5px*var(--fs));font-weight:700;color:var(--sage)}.td-post .pill{flex:none}
-.td-none{border:1px dashed var(--line);border-radius:14px;padding:14px;background:var(--card)}.td-none p{margin:0 0 10px;font-size:calc(13.5px*var(--fs));line-height:1.6;color:var(--mute);word-break:keep-all}.td-none .btn{margin:0}
+header.top:has(~ #main #v-today.on){display:none}
+.td-c{flex-direction:column;gap:8px;align-items:flex-start;border-radius:12px;padding:12px 14px}
+.td-c .ct{word-break:keep-all}
+.td-vs{margin:2px 0 0;font-family:var(--verse);font-size:calc(15px*var(--fs));font-weight:500;line-height:1.6;word-break:keep-all}
+.td-vs .note{font-family:Pretendard,sans-serif}
+.td-ref{font-size:calc(12px*var(--fs));font-weight:600;color:var(--sage)}
+.td-p{margin:0;font-size:calc(13.5px*var(--fs));line-height:1.65;color:var(--ink);word-break:keep-all}.td-a{font-weight:600}
+.td-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:2px}.td-row .btn{margin:0;white-space:nowrap}
+.td-c .btn[disabled]{opacity:.55}
+.td-c .fr{font-size:calc(12px*var(--fs));color:var(--mute)}
+.td-n{margin:0}.td-n:empty{display:none}
+.td-sh{display:flex;align-items:baseline;justify-content:space-between;gap:8px;align-self:stretch}.td-sh .link{text-decoration:none;font-size:calc(12.5px*var(--fs));white-space:nowrap}
+.td-post{display:flex;align-items:center;gap:10px;width:100%;border:0;border-top:1px solid var(--line);background:none;padding:10px 0 2px;font:inherit;text-align:left;color:var(--ink)}
+.td-pt{flex:1;min-width:0;display:flex;flex-direction:column}.td-pt b{font-size:calc(13.5px*var(--fs));font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.td-pt small{font-size:calc(12px*var(--fs));color:var(--mute)}
+.td-post i{flex:none;font-style:normal;font-size:calc(12px*var(--fs));font-weight:600;color:var(--sage)}.td-post .pill{flex:none}
+.td-none p{margin:0 0 8px;font-size:calc(13px*var(--fs));line-height:1.6;color:var(--mute);word-break:keep-all}
 .td-f{margin:0}
 @media (max-height:700px){.sp-list li{padding-top:5px;padding-bottom:5px}.sp-lead{margin-bottom:10px}}
 </style>
@@ -3721,18 +3722,18 @@ function tdPosts(p){try{if(typeof SHP==='undefined'||!Array.isArray(SHP))return[
   const a=SHP.map(shMap1).filter(x=>!x.hidden&&!x.done&&!x.pending&&x.uid!==uid);const kr={REQUEST:0,TALENT:1,OFFER:2};
   a.sort((x,y)=>(kr[x.kind]-kr[y.kind])||((y.cat===p.cat)-(x.cat===p.cat))||(shNear(x)-shNear(y)));return a.slice(0,3)}catch(e){return[]}}
 function tdShareHTML(p){const a=tdPosts(p),K={OFFER:['나눌게요','o','나눔 받기'],REQUEST:['필요해요','r','함께하기'],TALENT:['도울게요','t','도움 받기']};
-  return `<div class="td-sh"><b>${a.some(x=>x.kind==='REQUEST')||!a.length?'사랑의 손길이 필요해요':'이웃이 나누고 있어요'}</b><button type="button" class="link" data-td="more">더 보기 ›</button></div>${a.length?a.map(x=>`<button type="button" class="td-post" data-sa="view" data-id="${esc(x.id)}"><span class="pill ${K[x.kind][1]}">${K[x.kind][0]}</span><span class="td-pt"><b>${esc(x.title)}</b><small>${esc([shCat(x.cat)[1],[x.region,x.sgg].filter(Boolean).join(' ')].filter(Boolean).join(' · '))}</small></span><i>${K[x.kind][2]} ›</i></button>`).join(''):`<div class="td-none"><p>아직 올라온 나눔 글이 없어요. 가진 것을 나누거나, 필요한 것을 편하게 말해 보세요.</p><button type="button" class="btn line" data-td="more">나눔으로 가기</button></div>`}`}
+  return `<div class="td-sh"><b class="ct">${a.some(x=>x.kind==='REQUEST')||!a.length?'사랑의 손길이 필요해요':'이웃이 나누고 있어요'}</b><button type="button" class="link" data-td="more">더 보기 ›</button></div>${a.length?a.map(x=>`<button type="button" class="td-post" data-sa="view" data-id="${esc(x.id)}"><span class="pill ${K[x.kind][1]}">${K[x.kind][0]}</span><span class="td-pt"><b>${esc(x.title)}</b><small>${esc([shCat(x.cat)[1],[x.region,x.sgg].filter(Boolean).join(' ')].filter(Boolean).join(' · '))}</small></span><i>${K[x.kind][2]} ›</i></button>`).join(''):`<div class="td-none"><p>아직 올라온 나눔 글이 없어요. 가진 것을 나누거나, 필요한 것을 편하게 말해 보세요.</p><button type="button" class="btn sm line" data-td="more">나눔으로 가기</button></div>`}`}
 function tdRender(){const v=$('#v-today');if(!v)return;const d=new Date(),p=tdPick(d),s=tdSt(),c=TD_C[p.th],k=p.b+'-'+p.c+'-'+p.v+'-'+p.e;
   v.dataset.day=tdKey(d);
-  v.innerHTML=`<div class="td-hd"><span class="td-date">${d.getMonth()+1}월 ${d.getDate()}일 ${'일월화수목금토'[d.getDay()]}요일</span><h1>${TD_H[p.th]}</h1><span class="td-th" style="background:${c[0]};color:${c[1]}">오늘의 주제 · ${TD_SUB[p.th]}</span></div>
-  <div class="td-v" style="background:linear-gradient(160deg,${c[0]},#fff 85%);border-color:${c[0]}"><span class="lbl" style="color:${c[1]}">오늘의 말씀</span><p class="verse" id="tdVerse">${TDV[k]?esc(TDV[k]):'<span class="note">말씀을 펴고 있어요…</span>'}</p><span class="ref">${esc(tdRef(p))} · 개역한글</span>
-    <div class="td-row"><button type="button" class="td-b" data-td="read">성경에서 읽기</button><button type="button" class="td-b" data-td="share">말씀 나누기</button></div></div>
-  <div class="td-c"><span class="lbl">오늘의 기도</span><p class="td-p">${esc(p.pray)}</p>
-    <button type="button" class="btn sage" data-td="pray" ${s.prayed?'disabled':''}>${s.prayed?'✓ 함께 기도했어요':'함께 기도하기'}</button><p class="note td-n" id="tdN">${esc(tdNText())}</p><button type="button" class="link" data-td="plan">내 기도 제목 적기 ›</button></div>
-  <div class="td-c"><span class="lbl">오늘의 작은 실천</span><p class="td-a">${esc(p.act)}</p><span class="fr">${fdot(p.fruit)}${esc(p.fruit)}의 열매</span>
-    <div class="td-row"><button type="button" class="btn" data-td="did" ${s.done?'disabled':''}>${s.done?'✓ 실천했어요 · 기록됨':'실천했어요'}</button>${s.done?'':`<button type="button" class="btn line" data-td="later" ${s.later?'disabled':''}>${s.later?'나중에 하기로 했어요':'나중에 할게요'}</button>`}</div>
+  v.innerHTML=`<div class="ccard td-c"><span class="cbadge">${d.getMonth()+1}월 ${d.getDate()}일 ${'일월화수목금토'[d.getDay()]}요일 · ${TD_SUB[p.th]}</span><b class="ct">${TD_H[p.th]}</b>
+    <p class="td-vs" id="tdVerse">${TDV[k]?esc(TDV[k]):'<span class="note">말씀을 펴고 있어요…</span>'}</p><small class="td-ref">${esc(tdRef(p))} · 개역한글</small>
+    <div class="td-row"><button type="button" class="btn sm" data-td="read">성경에서 읽기</button><button type="button" class="btn sm line" data-td="share">말씀 나누기</button></div></div>
+  <div class="ccard td-c"><b class="ct">오늘의 기도</b><p class="td-p">${esc(p.pray)}</p>
+    <div class="td-row"><button type="button" class="btn sm" data-td="pray" ${s.prayed?'disabled':''}>${s.prayed?'✓ 함께 기도했어요':'함께 기도하기'}</button><button type="button" class="btn sm line" data-td="plan">내 기도 제목 적기</button></div><p class="note td-n" id="tdN">${esc(tdNText())}</p></div>
+  <div class="ccard td-c"><b class="ct">오늘의 작은 실천</b><p class="td-p td-a">${esc(p.act)}</p><span class="fr">${fdot(p.fruit)}${esc(p.fruit)}의 열매</span>
+    <div class="td-row"><button type="button" class="btn sm" data-td="did" ${s.done?'disabled':''}>${s.done?'✓ 실천했어요 · 기록됨':'실천했어요'}</button>${s.done?'':`<button type="button" class="btn sm line" data-td="later" ${s.later?'disabled':''}>${s.later?'나중에 하기로 했어요':'나중에 할게요'}</button>`}</div>
     ${s.later&&!s.done?'<p class="note" style="margin:0">괜찮아요. 오늘 안에 생각날 때 다시 열어 주세요.</p>':''}</div>
-  <div class="td-s" id="tdShare">${tdShareHTML(p)}</div>
+  <div class="ccard td-c td-s" id="tdShare">${tdShareHTML(p)}</div>
   <p class="note td-f">요일마다 주제가 바뀌어요. 말씀은 개역한글 본문이고, 기도문과 실천 제안은 셀라가 쓴 글이에요.</p>`;
   if(!TDV[k])tdVerse(p).then(t=>{const el=$('#tdVerse');if(el&&t&&v.dataset.day===tdKey())el.textContent=t}).catch(()=>{const el=$('#tdVerse');if(el)el.innerHTML='<span class="note">말씀을 불러오지 못했어요. 「성경에서 읽기」로 펴 보세요.</span>'});
   if(TDN.day!==tdKey()||Date.now()-TDN.at>60000)tdCount(false).then(()=>{const el=$('#tdN');if(el)el.textContent=tdNText()})}
