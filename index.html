@@ -1194,6 +1194,14 @@ input::placeholder,textarea::placeholder{text-overflow:ellipsis}
 /* 나눔 탭 큰 제목 */
 .sh-hd{margin:2px 2px 0}.sh-hd h2{margin:0;font-size:calc(20px*var(--fs));font-weight:800;letter-spacing:-.02em;color:var(--ink)}
 .sh-hd p{margin:3px 0 0;font-size:calc(13.5px*var(--fs));line-height:1.55;color:var(--mute);word-break:keep-all}
+
+/* 나눔 글이 없을 때 보기 글 */
+.sh-empty.sh-eg{text-align:left;padding:14px;display:flex;flex-direction:column;gap:8px;background:var(--card);border:1px dashed var(--line);border-radius:14px;color:var(--ink)}
+.sh-eg>b{font-size:calc(15px*var(--fs));font-weight:700}
+.sh-eg>button[data-eg]{display:flex;align-items:center;gap:8px;width:100%;border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 12px;font:inherit;text-align:left;color:var(--ink)}
+.sh-eg .eg-t{flex:1;min-width:0;font-size:calc(14px*var(--fs));line-height:1.4;word-break:keep-all}.sh-eg small{flex:none;font-size:calc(12px*var(--fs));color:var(--mute)}.sh-eg .pill{flex:none}
+.sh-eg .note{margin:0}.sh-eg .btn{margin:2px 0 0}
+#shwBody::placeholder{white-space:pre-line;line-height:1.5}
 </style>
 <div class="ov" id="study">
   <div class="bar"><button class="ghost" data-act="studyBack">← 돌아가기</button><b id="sTitle" style="cursor:default"></b></div>
@@ -3610,6 +3618,28 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden||!BSK_OUT)r
 function shHead(){try{const v=$('#v-action'),t=v&&v.querySelector('.sh-top');if(!t||v.querySelector('.sh-hd'))return;t.insertAdjacentHTML('beforebegin','<div class="sh-hd"><h2>나눔과 섬김</h2><p>가진 것을 나누고, 손과 시간으로 섬겨요. 필요한 것도 편하게 말해요.</p></div>')}catch(e){}}
 try{const _ra=renderAction;renderAction=function(){_ra.apply(this,arguments);shHead()}}catch(e){}
 addEventListener('load',shHead);addEventListener('hashchange',()=>setTimeout(shHead,30));shHead();
+
+/* ---------- 나눔 글이 없을 때: 빈 화면 대신 보기 글과 바로 쓰기 / 글쓰기 칸에 실마리 ---------- */
+const SH_EG=[['OFFER','goods','아이가 커서 안 쓰는 유모차 드려요'],['REQUEST','pray','수술을 앞둔 어머니를 위해 기도해 주세요'],['TALENT','time','주일 아침 차량 운행 도울게요'],['OFFER','food','김장 김치 두 통 나눕니다'],['REQUEST','goods','유아용 카시트가 필요해요'],['TALENT','skill','컴퓨터·휴대폰 사용법 알려 드려요']];
+const SH_EGK={OFFER:['나눌게요','o'],REQUEST:['필요해요','r'],TALENT:['도울게요','t']};var SH_EGP=null;
+function shEgCat(id){try{const c=SHC.find(x=>x[0]===id);return c?c[1]:''}catch(e){return ''}}
+function shEgDraw(){try{const v=$('#v-action');if(!v)return;v.querySelectorAll('.sh-empty:not(.sh-eg)').forEach(el=>{const t=el.textContent||'';let k='';
+    if(/^아직 글이 없어요/.test(t))k='';else if(/^필요하다는 글이 아직/.test(t))k='REQUEST';else if(/^나누겠다는 글이 아직/.test(t))k='OFFER';else if(/^돕겠다는 글이 아직/.test(t))k='TALENT';else return;
+    const a=SH_EG.map((e,i)=>[e,i]).filter(x=>!k||x[0][0]===k).slice(0,k?2:4);
+    el.classList.add('sh-eg');el.innerHTML=`<b>${k?'아직 글이 없어요. 이런 글을 올릴 수 있어요':'아직 글이 없어요. 이런 글로 시작해 보세요'}</b>${a.map(x=>`<button type="button" data-eg="${x[1]}"><span class="pill ${SH_EGK[x[0][0]][1]}">${SH_EGK[x[0][0]][0]}</span><span class="eg-t">${esc(x[0][2])}</span><small>${esc(shEgCat(x[0][1]))}</small></button>`).join('')}<p class="note">보기 글이에요. 누르면 같은 틀로 바로 쓸 수 있어요. 아래 「글쓰기」로 처음부터 써도 돼요.</p>`})}catch(e){}}
+try{const _ra2=renderAction;renderAction=function(){_ra2.apply(this,arguments);shEgDraw()}}catch(e){}
+try{const va=$('#v-action');if(va)new MutationObserver(()=>{if($('#v-action .sh-empty:not(.sh-eg)'))shEgDraw()}).observe(va,{childList:true,subtree:true})}catch(e){}
+addEventListener('load',shEgDraw);shEgDraw();
+function shwHint(k,cat){if(cat==='pray')return '기도 제목을 적어 주세요. 이름이나 자세한 사정은 쓰지 않아도 괜찮아요.\n예) 다음 주 수술을 앞둔 어머니가 평안하도록';
+  if(k==='REQUEST')return '무엇이, 언제까지 필요한지 편하게 적어 주세요. 형편을 자세히 밝히지 않으셔도 돼요.\n예) 다음 달 출산이라 신생아 카시트가 필요해요.';
+  if(k==='TALENT')return '무엇을 도울 수 있는지, 되는 요일과 시간, 지역을 적어 주세요.\n예) 주일 오전 9~11시, ○○동에서 교회까지 차량 운행';
+  if(cat==='food')return '무엇을 얼마나, 언제 만든 것인지, 언제까지 가져가실 수 있는지 적어 주세요.\n예) 어제 담근 배추김치 두 통, 이번 주 토요일까지';
+  return '무엇을, 상태는 어떤지, 언제까지 드릴 수 있는지, 어디서 건넬지 적어 주세요.\n예) 2년 쓴 유모차예요. 깨끗해요. 이번 주말까지 ○○역 근처에서 드려요.'}
+function shwTip(){try{const f=$('#sheetIn .sh-form'),b=$('#shwBody'),c=$('#shwCat');if(!f||!b)return;b.setAttribute('placeholder',shwHint(f.dataset.k,c?c.value:''));if(+b.getAttribute('rows')<5)b.setAttribute('rows','5')}catch(e){}}
+try{const _sw=shWrite;shWrite=function(k){const r=_sw.apply(this,arguments);try{const p=SH_EGP;SH_EGP=null;if(p&&p[0]===k){const c=$('#shwCat'),t=$('#shwTitle');if(c&&[...c.options].some(o=>o.value===p[1]))c.value=p[1];if(t)t.setAttribute('placeholder','예: '+p[2])}shwTip()}catch(e){}return r}}catch(e){}
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='shwCat')shwTip()});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-eg]');if(!b)return;const x=SH_EG[+b.dataset.eg];if(!x)return;SH_EGP=x;
+  const w=document.createElement('button');w.dataset.sa='write';w.dataset.k=x[0];w.hidden=true;document.body.appendChild(w);w.click();w.remove();setTimeout(()=>{if(!$('#sheetIn .sh-form'))SH_EGP=null},600)});
 /* ---------- 공지: 새 공지는 안내 버튼의 점으로, 중요 공지만 한 번 띄운다 ---------- */
 let NOTICES=[];const nGet=k=>{try{return +localStorage.getItem(k)||0}catch(e){return 0}},nSet=(k,v)=>{try{localStorage.setItem(k,String(v))}catch(e){}};
 const nNew=()=>NOTICES.filter(n=>n.id>nGet('selah.nseen')).length;
