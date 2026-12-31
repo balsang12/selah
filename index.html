@@ -1264,6 +1264,9 @@ header.top:has(~ #main #v-today.on){display:none}
 @media (max-width:340px){.td-top span{display:none}}
 .sp-info{align-self:stretch;margin-top:8px;border:1px solid var(--line);border-radius:8px;background:var(--card,#fff);color:var(--terra);font:inherit;font-size:calc(14.5px*var(--fs));font-weight:600;padding:11px}
 .sp-off{margin-top:4px}
+.vis-v{margin:0;align-self:stretch;padding:2px 0 2px 12px;border-left:3px solid var(--sage)}
+.vis-v p{margin:0 0 4px;font-family:var(--verse);font-size:calc(15px*var(--fs));font-weight:500;line-height:1.6;color:var(--ink);word-break:keep-all}
+.vis-v .link{padding:0;border:0;background:none;font:inherit;font-size:calc(12.5px*var(--fs));font-weight:600;color:var(--sage);text-decoration:none}
 </style>
 <div class="ov" id="study">
   <div class="bar"><button class="ghost" data-act="studyBack">← 돌아가기</button><b id="sTitle" style="cursor:default"></b></div>
@@ -2221,6 +2224,11 @@ ${noticeTier()}
 <p class="note">우리의 신앙이 가정과 일터에서 나타나고, 우리의 사랑이 이웃의 삶에 전해지기를 소망합니다.</p>
 <p class="note">작은 실천으로 한 사람을 살리고, 작은 나눔으로 세상을 변화시키며, 우리의 삶을 통해 예수 그리스도의 사랑을 드러냅니다.</p>
 <p class="vis-e">셀라, 오늘 말씀을 살아내다.</p></div>
+<div class="tier vis"><span class="cbadge">셀라의 설립 정신</span><b>세 가지 말씀</b>
+<blockquote class="vis-v"><p>너희는 도를 행하는 자가 되고 듣기만 하여 자신을 속이는 자가 되지 말라</p><button type="button" class="link" data-vv="58,1,22">야고보서 1:22</button></blockquote>
+<blockquote class="vis-v"><p>자녀들아 우리가 말과 혀로만 사랑하지 말고 오직 행함과 진실함으로 하자</p><button type="button" class="link" data-vv="61,3,18">요한일서 3:18</button></blockquote>
+<blockquote class="vis-v"><p>그러므로 회개에 합당한 열매를 맺고</p><button type="button" class="link" data-vv="41,3,8">누가복음 3:8</button></blockquote>
+<p class="note">말씀은 개역한글 본문이에요. 출처를 누르면 그 장이 열려요.</p></div>
 <div class="tier"><b>다섯 가지 메뉴</b>
 <p class="note"><b class="mk">오늘</b> 요일마다 주제 하나로 말씀, 기도, 작은 실천, 이웃의 나눔 소식을 이어서 보여 드려요.</p>
 <p class="note"><b class="mk">찬양</b> 지금 마음을 고르거나 한 줄 적으면 맞는 찬양과 말씀, 1분 실천을 골라 드려요.</p>
@@ -3714,6 +3722,10 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#spInfo');if(!b)return;
   const prev=window.__afterSplash;window.__afterSplash=function(){try{if(prev)prev()}catch(_){}try{member()}catch(_){}};
   const g=document.getElementById('spGo');if(g)g.click()});
+
+/* 셀라 안내의 설립 정신 말씀: 출처를 누르면 그 장을 편다 */
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-vv]');if(!b)return;
+  const a=b.dataset.vv.split(',').map(Number);try{closeSheet()}catch(_){}try{openChapter(a[0],a[1],a[2],a[2])}catch(_){}});
 
 /* ---------- 「오늘」 탭: 하루의 주제 하나로 말씀 · 기도 · 실천 · 나눔을 잇는다 ----------
    요일마다 주제(월 사랑, 화 감사, 수 용서, 목 섬김, 금 나눔, 토 위로, 일 예배), 4주 치 28일이 돌아간다.
