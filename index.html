@@ -3806,7 +3806,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
   if(k==='read'){openChapter(p.b,p.c,p.v,p.e);return}
   if(k==='more'){go('action',true);return}
   if(k==='plan'){go('note',true);setTimeout(()=>{try{myGo('plan')}catch(x){}},60);return}
-  if(k==='share'){let t='';try{t=await tdVerse(p)}catch(x){}const tx=(t?t+'\n':'')+tdRef(p)+' (개역한글)\n\n오늘의 주제 · '+TD_SUB[p.th]+'\n내 마음의 셀라 https://myselah.kr';
+  if(k==='share'){let t='';try{t=await tdVerse(p)}catch(x){}const tx=(t?t+'\n':'')+tdRef(p)+'\n\n오늘의 주제 · '+TD_SUB[p.th]+'\n내 마음의 셀라 https://myselah.kr';
     if(navigator.share){try{await navigator.share({text:tx});return}catch(x){if(x&&x.name==='AbortError')return}}try{await navigator.clipboard.writeText(tx);toast('말씀을 복사했어요. 카카오톡에 붙여 넣어 주세요')}catch(x){toast('복사하지 못했어요')}return}
   if(k==='pray'){if(s.prayed)return;s.prayed=true;tdSave(s);addLog('PRAY','오늘의 기도 · '+TD_SUB[p.th],null,{mid:'TP'+day});tdRender();toast(s.done?'오늘의 셀라 타임을 마쳤어요':'함께 기도했어요');tdCount(true).then(()=>{const el=$('#tdN');if(el)el.textContent=tdNText()});return}
   if(k==='did'){if(s.done)return;s.done=true;tdSave(s);addLog('ACTION',p.act,p.fruit,{mid:'TA'+day});tdRender();if(s.prayed)toast('오늘의 셀라 타임을 마쳤어요');return}
