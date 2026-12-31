@@ -1256,6 +1256,11 @@ header.top:has(~ #main #v-today.on){display:none}
 .vis-l{margin:2px 0;padding-left:12px;border-left:3px solid var(--terra);font-size:calc(15px*var(--fs));font-weight:600;line-height:1.75;color:var(--ink)}
 .vis-e{margin:4px 0 0;align-self:stretch;text-align:center;font-size:calc(15px*var(--fs));font-weight:700;color:var(--terra)}
 .tier .note,.vis-l,.vis-e{word-break:keep-all}
+.td-top{align-items:center}.td-top b{margin-right:auto}
+.td-info{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:4px 10px;font:inherit;font-size:calc(12px*var(--fs));font-weight:600;color:var(--terra);white-space:nowrap}
+.td-about{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 14px;font:inherit;color:var(--ink)}
+.td-about span{flex:1;display:flex;flex-direction:column;gap:2px}.td-about b{font-size:calc(14px*var(--fs));font-weight:700}.td-about small{font-size:calc(12px*var(--fs));color:var(--mute)}.td-about i{font-style:normal;font-size:calc(18px*var(--fs));color:var(--terra)}
+@media (max-width:340px){.td-top span{display:none}}
 </style>
 <div class="ov" id="study">
   <div class="bar"><button class="ghost" data-act="studyBack">← 돌아가기</button><b id="sTitle" style="cursor:default"></b></div>
@@ -2858,7 +2863,7 @@ function acctCardDraw(){let box=document.getElementById('acctBox');const v=docum
   const h=acctCardHTML();if(box.dataset.h!==h){box.innerHTML=h;box.dataset.h=h;box.style.display=h?'':'none'}}
 {const rn2=renderNote;renderNote=function(){rn2.apply(this,arguments);try{acctCardDraw()}catch(e){}}}
 function myMoreHTML(){const n=(typeof nNew==='function')?nNew():0,has=(typeof NOTICES!=='undefined')&&NOTICES.length;
-  return `<p class="lbl" style="margin:0 0 2px">더 보기</p><div class="sh-menu">${(typeof isAdmin!=='undefined'&&isAdmin)?'<button data-adm="open">운영자 화면<span>글 확인 · 공지 · 장소</span></button>':''}${has?`<button data-act="notices">공지${n?`<span class="newtag">새 글 ${n}</span>`:''}</button>`:''}<button data-al="open">셀라 알림<span>${alLabel()}</span></button><button data-act="feedback">의견 보내기</button><button data-act="member">앱 안내 · 기록 내보내기</button>${STANDALONE?'':'<button data-act="a2hs">홈 화면에 추가하는 법</button>'}<button data-ja="terms">이용약관</button><button data-act="privacy">개인정보 처리방침</button><button data-sp="1">시작 화면 보기<span>${spOff()?'꺼짐':'켜짐'}</span></button></div>`}
+  return `<p class="lbl" style="margin:0 0 2px">더 보기</p><div class="sh-menu">${(typeof isAdmin!=='undefined'&&isAdmin)?'<button data-adm="open">운영자 화면<span>글 확인 · 공지 · 장소</span></button>':''}${has?`<button data-act="notices">공지${n?`<span class="newtag">새 글 ${n}</span>`:''}</button>`:''}<button data-al="open">셀라 알림<span>${alLabel()}</span></button><button data-act="feedback">의견 보내기</button><button data-act="member">셀라 안내 · 비전<span>기록 내보내기도 여기</span></button>${STANDALONE?'':'<button data-act="a2hs">홈 화면에 추가하는 법</button>'}<button data-ja="terms">이용약관</button><button data-act="privacy">개인정보 처리방침</button><button data-sp="1">시작 화면 보기<span>${spOff()?'꺼짐':'켜짐'}</span></button></div>`}
 function myMoreDraw(){const v=document.getElementById('v-note');if(!v||!v.querySelector('.tree'))return;let box=document.getElementById('myMore');
   if(!box){v.insertAdjacentHTML('beforeend','<div id="myMore" class="my-more"></div>');box=document.getElementById('myMore')}
   const h=myMoreHTML();if(box.dataset.h!==h){box.innerHTML=h;box.dataset.h=h}
@@ -3758,7 +3763,7 @@ function tdShareHTML(p){const a=tdPosts(p),K={OFFER:['나눌게요','o','나눔 
   return `<div class="td-sh"><b class="ct">${a.some(x=>x.kind==='REQUEST')||!a.length?'사랑의 손길이 필요해요':'이웃이 나누고 있어요'}</b><button type="button" class="link" data-td="more">더 보기 ›</button></div>${a.length?a.map(x=>`<button type="button" class="td-post" data-sa="view" data-id="${esc(x.id)}"><span class="pill ${K[x.kind][1]}">${K[x.kind][0]}</span><span class="td-pt"><b>${esc(x.title)}</b><small>${esc([shCat(x.cat)[1],[x.region,x.sgg].filter(Boolean).join(' ')].filter(Boolean).join(' · '))}</small></span><i>${K[x.kind][2]} ›</i></button>`).join(''):`<div class="td-none"><p>아직 올라온 나눔 글이 없어요. 가진 것을 나누거나, 필요한 것을 편하게 말해 보세요.</p><button type="button" class="btn sm line" data-td="more">나눔으로 가기</button></div>`}`}
 function tdRender(){const v=$('#v-today');if(!v)return;const d=new Date(),p=tdPick(d),s=tdSt(),c=TD_C[p.th],k=p.b+'-'+p.c+'-'+p.v+'-'+p.e;
   v.dataset.day=tdKey(d);
-  v.innerHTML=`<div class="td-top"><b>오늘의 셀라 타임</b><span>${d.getMonth()+1}월 ${d.getDate()}일 ${'일월화수목금토'[d.getDay()]}요일</span></div>
+  v.innerHTML=`<div class="td-top"><b>오늘의 셀라 타임</b><span>${d.getMonth()+1}월 ${d.getDate()}일 ${'일월화수목금토'[d.getDay()]}요일</span><button type="button" class="td-info" data-act="member">셀라 안내</button></div>
   <div class="ccard td-c"><span class="cbadge">오늘의 주제 · ${TD_SUB[p.th]}</span><b class="ct">${TD_H[p.th]}</b>
     <p class="td-vs" id="tdVerse">${TDV[k]?esc(TDV[k]):'<span class="note">말씀을 펴고 있어요…</span>'}</p><small class="td-ref">${esc(tdRef(p))} · 개역한글</small>
     <div class="td-row"><button type="button" class="btn sm" data-td="read">성경에서 읽기</button><button type="button" class="btn sm line" data-td="share">말씀 나누기</button></div></div>
@@ -3769,6 +3774,7 @@ function tdRender(){const v=$('#v-today');if(!v)return;const d=new Date(),p=tdPi
     ${s.later&&!s.done?'<p class="note" style="margin:0">괜찮아요. 오늘 안에 생각날 때 다시 열어 주세요.</p>':''}</div>
   ${s.prayed&&s.done?'<p class="td-fin">오늘의 셀라 타임을 마쳤어요. 내일 또 만나요.</p>':''}
   <div class="ccard td-c td-s" id="tdShare">${tdShareHTML(p)}</div>
+  <button type="button" class="td-about" data-act="member"><span><b>셀라는 어떤 앱인가요?</b><small>비전과 메뉴 안내 보기</small></span><i>›</i></button>
   <p class="note td-f">요일마다 주제가 바뀌어요. 말씀은 개역한글 본문이고, 기도문과 실천 제안은 셀라가 쓴 글이에요.</p>`;
   if(!TDV[k])tdVerse(p).then(t=>{const el=$('#tdVerse');if(el&&t&&v.dataset.day===tdKey())el.textContent=t}).catch(()=>{const el=$('#tdVerse');if(el)el.innerHTML='<span class="note">말씀을 불러오지 못했어요. 「성경에서 읽기」로 펴 보세요.</span>'});
   if(TDN.day!==tdKey()||Date.now()-TDN.at>60000)tdCount(false).then(()=>{const el=$('#tdN');if(el)el.textContent=tdNText()})}
