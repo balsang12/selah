@@ -1233,6 +1233,9 @@ header.top:has(~ #main #v-today.on){display:none}
 .sp-list li{border-bottom:0;padding-top:2px;padding-bottom:2px;gap:8px;font-size:calc(13.5px*var(--fs));line-height:1.45}
 .sp-list span{font-size:calc(12.5px*var(--fs));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (max-height:700px){.sp-list li{padding-top:1px;padding-bottom:1px}}
+.td-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:-6px}
+.td-top b{font-size:calc(15px*var(--fs));font-weight:700;color:var(--ink)}.td-top span{font-size:calc(12px*var(--fs));color:var(--mute);white-space:nowrap}
+.td-fin{margin:0;text-align:center;font-size:calc(13px*var(--fs));font-weight:600;color:var(--sage);background:var(--sub);border-radius:10px;padding:9px 12px}
 </style>
 <div class="ov" id="study">
   <div class="bar"><button class="ghost" data-act="studyBack">← 돌아가기</button><b id="sTitle" style="cursor:default"></b></div>
@@ -3287,10 +3290,10 @@ function alSheet(){const a=alGet(),can=alCan(),den=can&&Notification.permission=
   :`<div class="box"><p class="note" style="margin:0;color:var(--ink)">로그인하면 나눔 알림을 받을 수 있어요. 내 글에 답이 오거나 우리 동네에 새 글이 올라오면 알려 드려요.</p></div>`;
   openSheet(`<h2 class="h">알림</h2>
   ${warn?`<div class="box"><p class="note" style="margin:0;color:var(--ink)">${warn}</p></div>`:''}
-  <div class="al-tabs" role="group" aria-label="알림 종류"><button type="button" data-alx="tab" data-v="share" aria-pressed="${AL_TAB!=='daily'}">나눔 알림</button><button type="button" data-alx="tab" data-v="daily" aria-pressed="${AL_TAB==='daily'}">매일 알림</button></div>
+  <div class="al-tabs" role="group" aria-label="알림 종류"><button type="button" data-alx="tab" data-v="share" aria-pressed="${AL_TAB!=='daily'}">나눔 알림</button><button type="button" data-alx="tab" data-v="daily" aria-pressed="${AL_TAB==='daily'}">셀라 타임 알림</button></div>
   <div class="al-pane" data-p="share" ${AL_TAB==='daily'?'hidden':''}>${share}</div>
   <div class="al-pane" data-p="daily" ${AL_TAB==='daily'?'':'hidden'}><p class="note al-note">정한 시간에 조용히 알려 드려요. 5분쯤 늦게 올 수 있어요.</p>
-  <div class="al-rows"><label class="al-row"><input type="checkbox" id="alMOn" ${a.mOn?'checked':''}><span><b>아침 찬양</b><small>하루를 시작하기 전</small></span><select id="alM" aria-label="아침 알림 시간">${alOpts(240,600,a.m)}</select></label>
+  <div class="al-rows"><label class="al-row"><input type="checkbox" id="alMOn" ${a.mOn?'checked':''}><span><b>아침 셀라 타임</b><small>오늘의 말씀 · 기도 · 실천</small></span><select id="alM" aria-label="아침 알림 시간">${alOpts(240,600,a.m)}</select></label>
   <label class="al-row"><input type="checkbox" id="alNOn" ${a.nOn?'checked':''}><span><b>밤 찬양</b><small>하루를 내려놓기 전</small></span><select id="alN" aria-label="밤 알림 시간">${alOpts(1140,1410,a.n)}</select></label>
   <label class="al-row"><input type="checkbox" id="alBOn" ${a.bOn?'checked':''}><span><b>성경 통독</b><small>오늘 읽을 분량 알림</small></span><select id="alB" aria-label="통독 알림 시간">${alOpts(300,1380,a.b)}</select></label></div></div>
   ${a.on?`<button class="btn" data-al="on" ${can&&!den?'':'disabled'}>저장하기</button><button class="btn sage" data-al="test">시험 알림 보내기</button><button class="btn line" data-al="off">알림 모두 끄기</button>`:`<button class="btn" data-al="on" ${can&&!den?'':'disabled'}>알림 켜기</button>`}
@@ -3387,7 +3390,7 @@ async function invLoad(){if(!invJoined()||!sb)return false;try{const r=await sb.
 /* 초대 주소로 들어와 가입을 마쳤으면 한 번 알린다 */
 var invBusy=false;async function invUse(){if(invBusy||!invJoined()||!sb)return;let c='';try{c=localStorage.getItem('selah.inv')||''}catch(e){}if(!c)return;invBusy=true;try{const r=await sb.rpc('invite_use',{p_code:c});if(!r.error)try{localStorage.removeItem('selah.inv')}catch(e){}}catch(e){}invBusy=false}
 function invUrl(){return 'https://myselah.kr/'+(INV.code?'?i='+INV.code:'')}
-function invText(){return '「내 마음의 셀라」를 같이 써 보면 좋겠어서 보내요.\n말씀을 읽는 데서 그치지 않고, 오늘 작은 실천 하나와 이웃 나눔으로 이어 주는 신앙 앱이에요.\n가까운 이웃과 물건·먹거리·재능·기도를 무료로 주고받고, 마음에 맞는 찬양과 성경 통독도 함께 있어요.\n설치 없이 바로 열리고 무료예요.\n\n'+invUrl()}
+function invText(){return '「내 마음의 셀라」를 같이 써 보면 좋겠어서 보내요.\n하루 5분, 셀라 타임 같이 해요. 잠시 멈추어 말씀을 듣고, 오늘 작은 실천 하나와 이웃 나눔으로 이어 주는 신앙 앱이에요.\n가까운 이웃과 물건·먹거리·재능·기도를 무료로 주고받고, 마음에 맞는 찬양과 성경 통독도 함께 있어요.\n설치 없이 바로 열리고 무료예요.\n\n'+invUrl()}
 function invSheet(){const j=invJoined();openSheet(`<h2 class="h">믿는 친구 초대</h2>
   <p class="note jn-p">믿음의 길을 함께 걷고 싶은 분께 셀라를 권해 보세요. 아래 글은 고쳐서 보낼 수 있어요.</p>
   <textarea id="invTx" class="inv-tx" rows="6" aria-label="보낼 글">${invText().replace(/&/g,'&amp;').replace(/</g,'&lt;')}</textarea>
@@ -3729,7 +3732,8 @@ function tdShareHTML(p){const a=tdPosts(p),K={OFFER:['나눌게요','o','나눔 
   return `<div class="td-sh"><b class="ct">${a.some(x=>x.kind==='REQUEST')||!a.length?'사랑의 손길이 필요해요':'이웃이 나누고 있어요'}</b><button type="button" class="link" data-td="more">더 보기 ›</button></div>${a.length?a.map(x=>`<button type="button" class="td-post" data-sa="view" data-id="${esc(x.id)}"><span class="pill ${K[x.kind][1]}">${K[x.kind][0]}</span><span class="td-pt"><b>${esc(x.title)}</b><small>${esc([shCat(x.cat)[1],[x.region,x.sgg].filter(Boolean).join(' ')].filter(Boolean).join(' · '))}</small></span><i>${K[x.kind][2]} ›</i></button>`).join(''):`<div class="td-none"><p>아직 올라온 나눔 글이 없어요. 가진 것을 나누거나, 필요한 것을 편하게 말해 보세요.</p><button type="button" class="btn sm line" data-td="more">나눔으로 가기</button></div>`}`}
 function tdRender(){const v=$('#v-today');if(!v)return;const d=new Date(),p=tdPick(d),s=tdSt(),c=TD_C[p.th],k=p.b+'-'+p.c+'-'+p.v+'-'+p.e;
   v.dataset.day=tdKey(d);
-  v.innerHTML=`<div class="ccard td-c"><span class="cbadge">${d.getMonth()+1}월 ${d.getDate()}일 ${'일월화수목금토'[d.getDay()]}요일 · ${TD_SUB[p.th]}</span><b class="ct">${TD_H[p.th]}</b>
+  v.innerHTML=`<div class="td-top"><b>오늘의 셀라 타임</b><span>${d.getMonth()+1}월 ${d.getDate()}일 ${'일월화수목금토'[d.getDay()]}요일</span></div>
+  <div class="ccard td-c"><span class="cbadge">오늘의 주제 · ${TD_SUB[p.th]}</span><b class="ct">${TD_H[p.th]}</b>
     <p class="td-vs" id="tdVerse">${TDV[k]?esc(TDV[k]):'<span class="note">말씀을 펴고 있어요…</span>'}</p><small class="td-ref">${esc(tdRef(p))} · 개역한글</small>
     <div class="td-row"><button type="button" class="btn sm" data-td="read">성경에서 읽기</button><button type="button" class="btn sm line" data-td="share">말씀 나누기</button></div></div>
   <div class="ccard td-c"><b class="ct">오늘의 기도</b><p class="td-p">${esc(p.pray)}</p>
@@ -3737,6 +3741,7 @@ function tdRender(){const v=$('#v-today');if(!v)return;const d=new Date(),p=tdPi
   <div class="ccard td-c"><b class="ct">오늘의 작은 실천</b><p class="td-p td-a">${esc(p.act)}</p><span class="fr">${fdot(p.fruit)}${esc(p.fruit)}의 열매</span>
     <div class="td-row"><button type="button" class="btn sm" data-td="did" ${s.done?'disabled':''}>${s.done?'✓ 실천했어요 · 기록됨':'실천했어요'}</button>${s.done?'':`<button type="button" class="btn sm line" data-td="later" ${s.later?'disabled':''}>${s.later?'나중에 하기로 했어요':'나중에 할게요'}</button>`}</div>
     ${s.later&&!s.done?'<p class="note" style="margin:0">괜찮아요. 오늘 안에 생각날 때 다시 열어 주세요.</p>':''}</div>
+  ${s.prayed&&s.done?'<p class="td-fin">오늘의 셀라 타임을 마쳤어요. 내일 또 만나요.</p>':''}
   <div class="ccard td-c td-s" id="tdShare">${tdShareHTML(p)}</div>
   <p class="note td-f">요일마다 주제가 바뀌어요. 말씀은 개역한글 본문이고, 기도문과 실천 제안은 셀라가 쓴 글이에요.</p>`;
   if(!TDV[k])tdVerse(p).then(t=>{const el=$('#tdVerse');if(el&&t&&v.dataset.day===tdKey())el.textContent=t}).catch(()=>{const el=$('#tdVerse');if(el)el.innerHTML='<span class="note">말씀을 불러오지 못했어요. 「성경에서 읽기」로 펴 보세요.</span>'});
@@ -3751,8 +3756,8 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
   if(k==='plan'){go('note',true);setTimeout(()=>{try{myGo('plan')}catch(x){}},60);return}
   if(k==='share'){let t='';try{t=await tdVerse(p)}catch(x){}const tx=(t?t+'\n':'')+tdRef(p)+' (개역한글)\n\n오늘의 주제 · '+TD_SUB[p.th]+'\n내 마음의 셀라 https://myselah.kr';
     if(navigator.share){try{await navigator.share({text:tx});return}catch(x){if(x&&x.name==='AbortError')return}}try{await navigator.clipboard.writeText(tx);toast('말씀을 복사했어요. 카카오톡에 붙여 넣어 주세요')}catch(x){toast('복사하지 못했어요')}return}
-  if(k==='pray'){if(s.prayed)return;s.prayed=true;tdSave(s);addLog('PRAY','오늘의 기도 · '+TD_SUB[p.th],null,{mid:'TP'+day});tdRender();toast('함께 기도했어요');tdCount(true).then(()=>{const el=$('#tdN');if(el)el.textContent=tdNText()});return}
-  if(k==='did'){if(s.done)return;s.done=true;tdSave(s);addLog('ACTION',p.act,p.fruit,{mid:'TA'+day});tdRender();return}
+  if(k==='pray'){if(s.prayed)return;s.prayed=true;tdSave(s);addLog('PRAY','오늘의 기도 · '+TD_SUB[p.th],null,{mid:'TP'+day});tdRender();toast(s.done?'오늘의 셀라 타임을 마쳤어요':'함께 기도했어요');tdCount(true).then(()=>{const el=$('#tdN');if(el)el.textContent=tdNText()});return}
+  if(k==='did'){if(s.done)return;s.done=true;tdSave(s);addLog('ACTION',p.act,p.fruit,{mid:'TA'+day});tdRender();if(s.prayed)toast('오늘의 셀라 타임을 마쳤어요');return}
   if(k==='later'){s.later=true;tdSave(s);tdRender();return}});
 /* ---------- 공지: 새 공지는 안내 버튼의 점으로, 중요 공지만 한 번 띄운다 ---------- */
 let NOTICES=[];const nGet=k=>{try{return +localStorage.getItem(k)||0}catch(e){return 0}},nSet=(k,v)=>{try{localStorage.setItem(k,String(v))}catch(e){}};
