@@ -1252,6 +1252,10 @@ header.top:has(~ #main #v-today.on){display:none}
 .sp-go{padding:16px}
 }
 
+.tier.vis{display:flex;flex-direction:column;gap:8px;align-items:flex-start}.tier.vis .note{margin:0}
+.vis-l{margin:2px 0;padding-left:12px;border-left:3px solid var(--terra);font-size:calc(15px*var(--fs));font-weight:600;line-height:1.75;color:var(--ink)}
+.vis-e{margin:4px 0 0;align-self:stretch;text-align:center;font-size:calc(15px*var(--fs));font-weight:700;color:var(--terra)}
+.tier .note,.vis-l,.vis-e{word-break:keep-all}
 </style>
 <div class="ov" id="study">
   <div class="bar"><button class="ghost" data-act="studyBack">← 돌아가기</button><b id="sTitle" style="cursor:default"></b></div>
@@ -2203,6 +2207,12 @@ if(IN_KAKAO){let tried=false;try{tried=sessionStorage.getItem('selah.out')==='1'
 function member(){openSheet(`<h2 class="h">셀라 안내</h2>
 ${noticeTier()}
 <div class="tier"><b>셀라는</b><p class="note">내 생각, 내 기분대로가 아니라 말씀을 따라, 성령으로. 오늘 하나를 행동으로 옮기고 이웃과 무료로 나누는 앱이에요. 행동하기 전에 1분 멈추어 마음을 주님께 두도록 도와요.</p></div>
+<div class="tier vis"><span class="cbadge">셀라의 비전</span><b>우리는 말씀을 살아갑니다</b>
+<p class="note">우리는 말씀을 듣는 것에서 멈추지 않습니다.</p>
+<p class="vis-l">기도에서 행동으로,<br>고백에서 변화로,<br>소유에서 나눔으로,<br>예배에서 삶으로 나아갑니다.</p>
+<p class="note">우리의 신앙이 가정과 일터에서 나타나고, 우리의 사랑이 이웃의 삶에 전해지기를 소망합니다.</p>
+<p class="note">작은 실천으로 한 사람을 살리고, 작은 나눔으로 세상을 변화시키며, 우리의 삶을 통해 예수 그리스도의 사랑을 드러냅니다.</p>
+<p class="vis-e">셀라, 오늘 말씀을 살아내다.</p></div>
 <div class="tier"><b>다섯 가지 메뉴</b>
 <p class="note"><b class="mk">오늘</b> 요일마다 주제 하나로 말씀, 기도, 작은 실천, 이웃의 나눔 소식을 이어서 보여 드려요.</p>
 <p class="note"><b class="mk">찬양</b> 지금 마음을 고르거나 한 줄 적으면 맞는 찬양과 말씀, 1분 실천을 골라 드려요.</p>
