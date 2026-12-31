@@ -1267,6 +1267,19 @@ header.top:has(~ #main #v-today.on){display:none}
 .vis-v{margin:0;align-self:stretch;padding:2px 0 2px 12px;border-left:3px solid var(--sage)}
 .vis-v p{margin:0 0 4px;font-family:var(--verse);font-size:calc(15px*var(--fs));font-weight:500;line-height:1.6;color:var(--ink);word-break:keep-all}
 .vis-v .link{padding:0;border:0;background:none;font:inherit;font-size:calc(12.5px*var(--fs));font-weight:600;color:var(--sage);text-decoration:none}
+/* 열 가지 실천 */
+.th-card .cbody{display:flex;flex-direction:column;gap:9px;align-items:stretch}
+.th-row{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.th-row .th-c{margin:0;padding:8px 2px;justify-content:center;text-align:center;white-space:nowrap;font-size:calc(13.5px*var(--fs));display:flex;align-items:center;gap:3px;min-width:0}
+.th-c i{font-style:normal;font-size:calc(11px*var(--fs));font-weight:700;color:var(--terra)}.th-c[aria-pressed=true] i{color:inherit}
+.th-sug{margin-top:2px}
+.td-own{align-self:flex-start;padding:2px 0;border:0;background:none;font:inherit;font-size:calc(12.5px*var(--fs));font-weight:600;color:var(--terra);text-decoration:none}
+.td-ol{display:flex;flex-direction:column;gap:8px;margin:10px 0 14px}
+.td-oi{display:flex;flex-direction:column;gap:2px;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:11px 13px;font:inherit;color:var(--ink)}
+.td-oi b{font-size:calc(14.5px*var(--fs));font-weight:600;word-break:keep-all}.td-oi small{font-size:calc(12px*var(--fs));color:var(--mute)}
+.vis-t{align-self:stretch;margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(calc(112px*var(--fs,1)),1fr));gap:6px 14px}
+.vis-t li{display:flex;align-items:baseline;gap:6px;font-size:calc(13.5px*var(--fs))}.vis-t b{font-family:inherit!important;font-size:calc(14px*var(--fs))!important;font-weight:700;min-width:2.4em}.vis-t span{color:var(--mute);font-size:calc(12.5px*var(--fs));white-space:nowrap}
+@media (max-width:340px){.th-row .th-c{font-size:calc(12.5px*var(--fs));padding:8px 0}}
 </style>
 <div class="ov" id="study">
   <div class="bar"><button class="ghost" data-act="studyBack">← 돌아가기</button><b id="sTitle" style="cursor:default"></b></div>
@@ -2229,8 +2242,12 @@ ${noticeTier()}
 <blockquote class="vis-v"><p>자녀들아 우리가 말과 혀로만 사랑하지 말고 오직 행함과 진실함으로 하자</p><button type="button" class="link" data-vv="61,3,18">요한일서 3:18</button></blockquote>
 <blockquote class="vis-v"><p>그러므로 회개에 합당한 열매를 맺고</p><button type="button" class="link" data-vv="41,3,8">누가복음 3:8</button></blockquote>
 <p class="note">출처를 누르면 그 장이 열려요.</p></div>
+<div class="tier vis"><span class="cbadge">셀라의 실천</span><b>열 가지 실천</b>
+<p class="note">말씀을 열 가지 주제의 작은 행동으로 옮겨요. 실천할 때마다 그 주제에 이어진 성령의 열매가 나의 셀라 여정에 자라요.</p>
+<ul class="vis-t"><li><b>사랑</b><span>사랑의 열매</span></li><li><b>감사</b><span>희락의 열매</span></li><li><b>용서</b><span>오래 참음의 열매</span></li><li><b>섬김</b><span>자비의 열매</span></li><li><b>나눔</b><span>양선의 열매</span></li><li><b>정직</b><span>충성의 열매</span></li><li><b>회개</b><span>온유의 열매</span></li><li><b>절제</b><span>절제의 열매</span></li><li><b>자족</b><span>희락의 열매</span></li><li><b>화평</b><span>화평의 열매</span></li></ul>
+<p class="note">「오늘」 탭은 날마다 이 가운데 한 주제로 말씀, 기도, 실천을 이어 드려요. 셀라의 제안 대신 나만의 실천을 적어서 해도 좋아요.</p></div>
 <div class="tier"><b>다섯 가지 메뉴</b>
-<p class="note"><b class="mk">오늘</b> 요일마다 주제 하나로 말씀, 기도, 작은 실천, 이웃의 나눔 소식을 이어서 보여 드려요.</p>
+<p class="note"><b class="mk">오늘</b> 날마다 열 가지 실천 주제 가운데 하나로 말씀, 기도, 작은 실천, 이웃의 나눔 소식을 이어서 보여 드려요.</p>
 <p class="note"><b class="mk">찬양</b> 지금 마음을 고르거나 한 줄 적으면 맞는 찬양과 말씀, 1분 실천을 골라 드려요.</p>
 <p class="note"><b class="mk">성경</b> 66권을 개역한글로 읽고, 영어 네 가지 번역과 원어 낱말 풀이, 주석을 함께 볼 수 있어요. 통독 계획도 여기에 있어요.</p>
 <p class="note"><b class="mk">나눔</b> 나눌 것, 필요한 것, 도울 수 있는 일을 적어요. 사진과 영상도 붙일 수 있어요.</p>
@@ -3728,47 +3745,62 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   const a=b.dataset.vv.split(',').map(Number);try{closeSheet()}catch(_){}try{openChapter(a[0],a[1],a[2],a[2])}catch(_){}});
 
 /* ---------- 「오늘」 탭: 하루의 주제 하나로 말씀 · 기도 · 실천 · 나눔을 잇는다 ----------
-   요일마다 주제(월 사랑, 화 감사, 수 용서, 목 섬김, 금 나눔, 토 위로, 일 예배), 4주 치 28일이 돌아간다.
+   열 가지 실천 주제: 월~금은 사랑·감사·용서·섬김·나눔, 토·일은 정직·회개·절제·자족·화평이 돌아간다. 5주 치 35일.
    말씀 본문은 앱의 개역한글에서 그대로 가져온다. 기도문과 실천 제안은 셀라가 쓴 글(감수 필요). */
-const TD_W=['사랑','감사','용서','섬김','나눔','위로','예배'];
-const TD_H={사랑:'오늘도 사랑으로 살아갑니다.',감사:'오늘도 감사로 하루를 엽니다.',용서:'오늘은 용서하는 마음을 구합니다.',섬김:'오늘은 낮은 자리에서 섬깁니다.',나눔:'오늘은 가진 것을 나눕니다.',위로:'오늘은 곁에 머무는 위로가 됩니다.',예배:'오늘은 삶으로 예배합니다.'};
-const TD_SUB={사랑:'이웃 사랑',감사:'범사에 감사',용서:'용서와 화해',섬김:'섬기는 삶',나눔:'무료 나눔',위로:'함께 우는 위로',예배:'삶의 예배'};
-const TD_C={사랑:['#F8E9E1','#C96F4A'],감사:['#F8F0DC','#B8873B'],용서:['#EAF0EA','#5C7A67'],섬김:['#E8EEF3','#3F6A8A'],나눔:['#F6EBDD','#A2502F'],위로:['#EFE9F2','#7A5F8E'],예배:['#EEF0E6','#6B7A45']};
-/* [책(0부터), 장, 절, 끝절, 기도, 실천, 열매, 나눔 분야] : 월~일, 4주 */
+const TD_W=['사랑','감사','용서','섬김','나눔'];
+const TH10=['사랑','감사','용서','섬김','나눔','정직','회개','절제','자족','화평'];
+/* 실천 주제 → 맺히는 성령의 열매 */
+const TH_FR={사랑:'사랑',감사:'희락',자족:'희락',화평:'화평',용서:'오래참음',섬김:'자비',나눔:'양선',정직:'충성',회개:'온유',절제:'절제'};
+const FR_TH={사랑:'사랑',희락:'감사',화평:'화평',오래참음:'용서',자비:'섬김',양선:'나눔',충성:'정직',온유:'회개',절제:'절제'};
+const TD_H={사랑:'오늘도 사랑으로 살아갑니다.',감사:'오늘도 감사로 하루를 엽니다.',용서:'오늘은 용서하는 마음을 구합니다.',섬김:'오늘은 낮은 자리에서 섬깁니다.',나눔:'오늘은 가진 것을 나눕니다.',정직:'오늘은 있는 그대로 정직하게 삽니다.',회개:'오늘은 주님께로 돌이킵니다.',절제:'오늘은 한 번 멈추어 절제합니다.',자족:'오늘은 있는 것으로 넉넉합니다.',화평:'오늘은 먼저 화평을 이룹니다.'};
+const TD_SUB={사랑:'이웃 사랑',감사:'범사에 감사',용서:'용서와 화해',섬김:'섬기는 삶',나눔:'무료 나눔',정직:'정직한 삶',회개:'돌이키는 마음',절제:'절제하는 삶',자족:'자족하는 마음',화평:'화평케 하는 사람'};
+/* [책(0부터), 장, 절, 끝절, 기도, 실천, (쓰지 않음), 나눔 분야] : 월~금, 5주. 열매는 주제에서 정해진다 */
 const TD=[
 [[61,4,7,7,'사랑의 하나님, 제가 먼저 사랑받았음을 기억합니다. 오늘 만나는 한 사람을 주님의 눈으로 보게 하시고, 말 한마디라도 사랑으로 건네게 해 주세요. 예수님의 이름으로 기도합니다. 아멘.','오늘 만나는 한 사람에게 "고마워요" 또는 "사랑해요"를 말로 전해 보세요.','사랑','pray'],
  [51,5,18,18,'좋으신 하나님, 좋은 일에만 감사하던 저를 돌아봅니다. 오늘 주신 숨과 먹을 것과 곁의 사람들로 인해 감사합니다. 불평이 올라올 때 감사를 먼저 떠올리게 해 주세요. 예수님의 이름으로 기도합니다. 아멘.','오늘 감사한 일 세 가지를 나의 셀라에 적어 보세요.','희락','food'],
  [48,4,32,32,'용서의 하나님, 제가 받은 용서가 얼마나 큰지 잊고 살았습니다. 마음에 걸리는 그 사람을 주님께 올려 드립니다. 용서할 힘이 없으니 용서하고 싶은 마음부터 주세요. 예수님의 이름으로 기도합니다. 아멘.','불편한 관계에 있는 한 사람의 이름을 부르며 한 문장으로 축복기도 해 보세요.','자비','pray'],
  [40,10,45,45,'섬기러 오신 주님, 대접받고 싶어 하는 제 마음을 내려놓습니다. 오늘 누군가의 짐을 알아볼 눈과, 먼저 움직이는 손을 주세요. 예수님의 이름으로 기도합니다. 아멘.','오늘 누군가의 일을 하나 말없이 거들어 보세요. 설거지, 짐 들기, 자리 양보도 좋아요.','양선','time'],
- [57,13,16,16,'모든 것을 주신 하나님, 제 것이라 여기던 것이 다 받은 것임을 고백합니다. 움켜쥔 손을 펴게 하시고, 필요한 이웃을 보게 해 주세요. 예수님의 이름으로 기도합니다. 아멘.','쓰지 않는 물건 하나를 골라 나눔에 올리거나 필요한 사람에게 건네 보세요.','양선','goods'],
- [46,1,4,4,'위로의 하나님, 제가 힘들 때 받은 위로를 기억합니다. 지금 아파하는 사람 곁에 서게 하시고, 섣부른 말보다 함께 있어 주는 마음을 주세요. 예수님의 이름으로 기도합니다. 아멘.','요즘 힘들어하는 사람 한 명에게 "생각나서 연락했어" 하고 안부를 전해 보세요.','자비','pray'],
- [44,12,1,1,'거룩하신 하나님, 예배당 안에서만이 아니라 한 주간의 삶 전체를 주님께 드립니다. 제 시간과 몸과 마음을 받아 주시고, 새 한 주도 주님과 걷게 해 주세요. 예수님의 이름으로 기도합니다. 아멘.','지난 한 주를 돌아보며 감사한 일 하나와 돌이킬 일 하나를 적어 보세요.','충성','pray']],
+ [57,13,16,16,'모든 것을 주신 하나님, 제 것이라 여기던 것이 다 받은 것임을 고백합니다. 움켜쥔 손을 펴게 하시고, 필요한 이웃을 보게 해 주세요. 예수님의 이름으로 기도합니다. 아멘.','쓰지 않는 물건 하나를 골라 나눔에 올리거나 필요한 사람에게 건네 보세요.','양선','goods']],
 [[42,13,34,34,'사랑의 주님, 주님이 저를 사랑하신 것처럼 사랑하라 하셨습니다. 제 기준이 아니라 주님의 사랑을 기준으로 삼게 하시고, 가까운 사람부터 사랑하게 해 주세요. 예수님의 이름으로 기도합니다. 아멘.','가족이나 가장 가까운 한 사람이 좋아하는 일을 오늘 하나 해 주세요.','사랑','food'],
  [18,136,1,1,'선하신 하나님, 주님의 인자하심이 어제도 오늘도 변함없음을 찬양합니다. 형편이 달라져도 주님은 선하심을 믿습니다. 제 입에서 감사가 끊이지 않게 해 주세요. 예수님의 이름으로 기도합니다. 아멘.','오늘 도움을 받은 한 사람에게 "덕분이에요" 하고 감사를 전해 보세요.','희락','pray'],
  [50,3,13,13,'오래 참으시는 하나님, 저도 누군가에게 참아 주어야 할 사람이었습니다. 서운한 마음을 주님 앞에 내려놓습니다. 주님이 저를 용서하신 것같이 저도 용서하게 해 주세요. 예수님의 이름으로 기도합니다. 아멘.','서운했던 일 하나를 종이에 적고, 그 옆에 "주님께 맡깁니다"라고 써 보세요.','오래참음','pray'],
  [47,5,13,13,'자유를 주신 하나님, 그 자유를 저 자신만을 위해 쓰지 않게 해 주세요. 사랑으로 서로 종노릇하라는 말씀대로, 오늘 한 사람을 기쁘게 섬기게 해 주세요. 예수님의 이름으로 기도합니다. 아멘.','오늘 누군가에게 "제가 도와드릴 일이 있을까요?" 하고 먼저 물어보세요.','온유','skill'],
- [43,20,35,35,'주는 것이 복되다 하신 주님, 받는 데 익숙한 제 마음을 바꾸어 주세요. 작은 것이라도 기쁘게 내어놓게 하시고, 그 일에 주님의 기쁨이 있게 해 주세요. 예수님의 이름으로 기도합니다. 아멘.','오늘 만나는 사람에게 음료 한 잔이나 간식 하나를 건네 보세요.','양선','food'],
- [44,12,15,15,'함께 우시는 주님, 다른 사람의 기쁨과 슬픔에 무딘 저를 깨워 주세요. 기뻐하는 사람과 함께 기뻐하고 우는 사람과 함께 우는 마음을 주세요. 예수님의 이름으로 기도합니다. 아멘.','기쁜 일이나 슬픈 일이 있는 한 사람에게 축하나 위로의 말을 전해 보세요.','사랑','pray'],
- [42,4,24,24,'영이신 하나님, 형식만 남은 예배가 되지 않게 해 주세요. 꾸미지 않은 마음으로, 진실하게 주님 앞에 섭니다. 제 예배를 받아 주세요. 예수님의 이름으로 기도합니다. 아멘.','찬양 한 곡을 처음부터 끝까지, 다른 일을 멈추고 들어 보세요.','충성','pray']],
+ [43,20,35,35,'주는 것이 복되다 하신 주님, 받는 데 익숙한 제 마음을 바꾸어 주세요. 작은 것이라도 기쁘게 내어놓게 하시고, 그 일에 주님의 기쁨이 있게 해 주세요. 예수님의 이름으로 기도합니다. 아멘.','오늘 만나는 사람에게 음료 한 잔이나 간식 하나를 건네 보세요.','양선','food']],
 [[45,13,4,4,'오래 참으시는 하나님, 사랑은 오래 참는 것이라 하셨습니다. 쉽게 답답해하고 쉽게 말이 거칠어지는 저를 붙들어 주세요. 오늘 한 번 더 참게 해 주세요. 예수님의 이름으로 기도합니다. 아멘.','답답한 순간이 오면 대답하기 전에 숨을 세 번 쉬어 보세요.','오래참음','time'],
  [50,3,17,17,'주 예수님, 말과 일 모두를 주님의 이름으로 하라 하셨습니다. 오늘 제가 하는 평범한 일들이 감사의 고백이 되게 해 주세요. 예수님의 이름으로 기도합니다. 아멘.','오늘 하는 일 하나를 시작하기 전에 "주님, 감사합니다" 하고 말해 보세요.','충성','skill'],
  [39,6,14,14,'하늘 아버지, 제가 용서받기 원하는 만큼 저도 용서하게 해 주세요. 되갚고 싶은 마음, 오래 품은 마음을 주님 앞에 내려놓습니다. 예수님의 이름으로 기도합니다. 아멘.','마음에 걸리는 한 사람을 떠올리며 "주님, 그 사람도 불쌍히 여겨 주세요" 하고 한 번 말해 보세요.','자비','pray'],
  [59,4,10,10,'은사를 주신 하나님, 제게 주신 것이 저만을 위한 것이 아님을 압니다. 제가 잘할 수 있는 일로 누군가를 돕게 해 주세요. 선한 청지기로 살게 해 주세요. 예수님의 이름으로 기도합니다. 아멘.','내가 잘하는 일 한 가지를 떠올리고, 그것으로 도울 수 있는 사람을 찾아보세요.','충성','skill'],
- [19,19,17,17,'가난한 이들의 하나님, 어려운 이웃에게 베푸는 것이 주님께 드리는 것임을 믿습니다. 계산하지 않고 나누게 하시고, 제 주변의 필요를 보게 해 주세요. 예수님의 이름으로 기도합니다. 아멘.','나눔 탭에서 「필요해요」 글 하나를 읽고, 도울 수 있는지 살펴보세요.','양선','goods'],
- [47,6,2,2,'짐을 대신 지신 주님, 혼자 무거운 짐을 진 사람들을 기억합니다. 제가 한 사람의 짐을 조금이라도 나누어 지게 해 주세요. 예수님의 이름으로 기도합니다. 아멘.','무거운 일을 겪는 한 사람에게 "내가 도울 수 있는 게 있을까?" 하고 물어보세요.','사랑','time'],
- [18,95,6,6,'우리를 지으신 하나님, 주님 앞에 무릎을 꿇습니다. 제가 주인 되려던 마음을 내려놓고, 지으신 분을 높입니다. 오늘 주님만 예배하게 해 주세요. 예수님의 이름으로 기도합니다. 아멘.','1분 동안 하던 일을 멈추고 조용히 "주님은 나의 하나님이십니다" 하고 고백해 보세요.','절제','pray']],
+ [19,19,17,17,'가난한 이들의 하나님, 어려운 이웃에게 베푸는 것이 주님께 드리는 것임을 믿습니다. 계산하지 않고 나누게 하시고, 제 주변의 필요를 보게 해 주세요. 예수님의 이름으로 기도합니다. 아멘.','나눔 탭에서 「필요해요」 글 하나를 읽고, 도울 수 있는지 살펴보세요.','양선','goods']],
 [[39,22,39,39,'사랑의 하나님, 오늘 제 곁에 있는 이웃의 아픔을 외면하지 않게 하시고, 작은 사랑이라도 실천하게 해 주세요. 저를 아끼듯 이웃을 아끼게 해 주세요. 예수님의 이름으로 기도합니다. 아멘.','한동안 연락하지 못한 사람에게 따뜻한 안부를 전해 보세요.','사랑','pray'],
  [18,100,4,4,'감사를 받으시는 하나님, 감사함으로 주님 앞에 나아갑니다. 당연하게 여기던 것들을 다시 선물로 보게 해 주세요. 예수님의 이름으로 기도합니다. 아멘.','당연하게 여기던 것 하나(건강, 집, 가족, 일)를 골라 소리 내어 감사해 보세요.','희락','pray'],
  [41,6,37,37,'자비로우신 하나님, 남을 쉽게 판단하고 정죄하던 제 모습을 돌아봅니다. 비판하는 말 대신 이해하려는 마음을 주세요. 예수님의 이름으로 기도합니다. 아멘.','오늘은 누군가를 지적하고 싶을 때, 그 말 대신 질문 하나로 바꿔 말해 보세요.','온유','pray'],
  [42,13,14,14,'제자들의 발을 씻기신 주님, 높아지려는 제 마음을 낮추어 주세요. 주님이 본을 보이신 대로, 드러나지 않는 자리에서 섬기게 해 주세요. 예수님의 이름으로 기도합니다. 아멘.','아무도 보지 않는 곳에서 작은 일 하나를 해 보세요. 쓰레기 줍기, 정리하기도 좋아요.','온유','time'],
- [41,3,11,11,'넉넉히 주시는 하나님, 두 벌 가진 사람이 없는 사람과 나누라 하셨습니다. 제게 남는 것이 누군가에게는 꼭 필요한 것임을 알게 해 주세요. 예수님의 이름으로 기도합니다. 아멘.','옷장이나 찬장에서 두 개 있는 것 하나를 골라 나눌 곳을 찾아보세요.','양선','goods'],
- [51,5,11,11,'세우시는 하나님, 제 말이 사람을 무너뜨리지 않고 세우게 해 주세요. 지친 사람에게 힘이 되는 한마디를 제 입에 넣어 주세요. 예수님의 이름으로 기도합니다. 아멘.','오늘 한 사람에게 "잘하고 있어요", "수고했어요" 같은 격려의 말을 건네 보세요.','화평','pray'],
- [57,10,25,25,'교회의 머리 되신 주님, 함께 모이기를 귀하게 여기게 해 주세요. 혼자 믿는 신앙이 아니라 서로 권하고 돌보는 지체로 살게 해 주세요. 예수님의 이름으로 기도합니다. 아멘.','함께 예배드리는 한 사람에게 안부를 묻고, 기도 제목 하나를 들어 보세요.','화평','pray']]
+ [41,3,11,11,'넉넉히 주시는 하나님, 두 벌 가진 사람이 없는 사람과 나누라 하셨습니다. 제게 남는 것이 누군가에게는 꼭 필요한 것임을 알게 해 주세요. 예수님의 이름으로 기도합니다. 아멘.','옷장이나 찬장에서 두 개 있는 것 하나를 골라 나눌 곳을 찾아보세요.','양선','goods']],
+[[42,15,12,12,'사랑의 주님, 주님이 저를 사랑하신 그 사랑으로 서로 사랑하라 하셨습니다. 사랑하기 쉬운 사람만이 아니라 오늘 제게 맡기신 사람을 사랑하게 해 주세요. 예수님의 이름으로 기도합니다. 아멘.','외로울 것 같은 한 사람에게 전화를 걸어 5분만 이야기를 들어 주세요.','','time'],
+ [49,4,6,6,'염려를 아시는 하나님, 걱정이 앞설 때 먼저 감사로 아뢰게 해 주세요. 이미 받은 것을 세어 보며 주님께 맡기는 하루가 되게 해 주세요. 예수님의 이름으로 기도합니다. 아멘.','가족 한 사람에게 고마운 점 한 가지를 구체적으로 말해 주세요.','','pray'],
+ [39,18,21,22,'끝없이 용서하시는 주님, 저는 몇 번까지 참아야 하느냐고 세고 있었습니다. 세는 마음을 내려놓고, 주님께 받은 용서를 기억하게 해 주세요. 예수님의 이름으로 기도합니다. 아멘.','미워했던 한 사람을 떠올리며, 그 사람에게 좋은 일이 있기를 한 문장으로 기도해 보세요.','','pray'],
+ [39,25,40,40,'작은 이들 가운데 계신 주님, 눈에 띄지 않는 사람을 지나치지 않게 해 주세요. 오늘 한 사람에게 한 일이 주님께 한 일임을 기억하게 해 주세요. 예수님의 이름으로 기도합니다. 아멘.','도움이 필요해 보이는 한 사람의 일을 오늘 하나 거들어 주세요.','','time'],
+ [19,11,25,25,'풍성하신 하나님, 나누면 줄어든다고 여기던 제 마음을 바꾸어 주세요. 제게 여분으로 있는 것이 누군가를 윤택하게 하도록 손을 펴게 해 주세요. 예수님의 이름으로 기도합니다. 아멘.','여분으로 가진 물건 하나를 골라, 필요한 사람에게 전할 방법을 찾아보세요.','','goods']]
+];
+/* 토·일: 나를 돌아보는 다섯 주제(정직·회개·절제·자족·화평)가 5주 동안 두 번씩 돈다 */
+const TD_WE=[['정직','회개'],['절제','자족'],['화평','정직'],['회개','절제'],['자족','화평']];
+const TDW=[
+[[48,4,25,25,'진리의 하나님, 작은 거짓과 꾸밈으로 저를 지키려 했습니다. 오늘은 있는 그대로 말하게 하시고, 참된 말로 이웃을 대하게 해 주세요. 예수님의 이름으로 기도합니다. 아멘.','오늘은 과장하거나 둘러대지 않고, 있는 그대로 말해 보세요.','','pray'],
+ [61,1,9,9,'미쁘신 하나님, 숨기고 싶던 것을 주님 앞에 그대로 내어놓습니다. 저를 정죄하지 않으시고 깨끗하게 하시는 주님을 믿습니다. 돌이킬 힘을 주세요. 예수님의 이름으로 기도합니다. 아멘.','지난 한 주를 돌아보며 돌이키고 싶은 일 하나를 조용히 주님께 말씀드려 보세요.','','pray']],
+[[19,16,32,32,'마음을 지키시는 하나님, 화와 욕심에 쉽게 끌려가는 저를 붙들어 주세요. 오늘 한 번, 하고 싶은 대로가 아니라 멈추는 쪽을 고르게 해 주세요. 예수님의 이름으로 기도합니다. 아멘.','꼭 필요하지 않은 것 하나를 오늘은 사지 않고 넘어가 보세요.','','goods'],
+ [49,4,11,11,'채우시는 하나님, 없는 것을 세느라 있는 것을 보지 못했습니다. 어떤 형편에서도 주님으로 넉넉함을 배우게 해 주세요. 예수님의 이름으로 기도합니다. 아멘.','지금 가진 것 가운데 고마운 것 다섯 가지를 적어 보세요.','','pray']],
+[[39,5,9,9,'평화의 주님, 이기려는 마음 때문에 관계가 멀어졌습니다. 제가 먼저 다가가는 사람이 되게 하시고, 제 말이 다리를 놓게 해 주세요. 예수님의 이름으로 기도합니다. 아멘.','서먹해진 한 사람에게 먼저 짧은 안부를 건네 보세요.','','pray'],
+ [19,12,22,22,'진실을 기뻐하시는 하나님, 사람 앞에서보다 주님 앞에서 바르게 살게 해 주세요. 작은 셈과 약속에서도 정직하게 해 주세요. 예수님의 이름으로 기도합니다. 아멘.','미뤄 둔 계산이나 돌려줄 것이 있는지 살펴보고, 있다면 오늘 바로잡아 보세요.','','goods']],
+[[18,51,10,10,'새롭게 하시는 하나님, 제 힘으로는 마음을 바꿀 수 없습니다. 제 안에 정한 마음을 지어 주시고, 굳어진 마음을 부드럽게 해 주세요. 예수님의 이름으로 기도합니다. 아멘.','내 말이나 행동으로 마음이 상했을 한 사람이 떠오른다면, "미안해요" 하고 전해 보세요.','','pray'],
+ [45,9,25,25,'상 주시는 하나님, 금방 사라질 것에 마음과 시간을 쏟았습니다. 썩지 않을 것을 바라보며 오늘 하나를 내려놓게 해 주세요. 예수님의 이름으로 기도합니다. 아멘.','오늘 화면 보는 시간을 30분 줄이고, 그 시간에 말씀을 읽거나 가족과 이야기해 보세요.','','time']],
+[[53,6,8,8,'먹이시고 입히시는 하나님, 오늘 먹을 것과 입을 것이 있음에 감사합니다. 더 가지려는 조급함을 내려놓고 족한 줄 알게 해 주세요. 예수님의 이름으로 기도합니다. 아멘.','오늘 한 끼를 천천히 먹으며, 그 식탁에 감사해 보세요.','','food'],
+ [44,12,18,18,'화목하게 하시는 하나님, 할 수 있는 만큼은 제가 먼저 평화를 이루게 해 주세요. 풀리지 않는 관계도 주님께 맡깁니다. 예수님의 이름으로 기도합니다. 아멘.','갈등이 있는 한 사람을 위해 1분 동안 축복하며 기도해 보세요.','','pray']]
 ];
 const TD_K='selah.td';var TDV={},TDN={day:'',n:null,at:0};
 function tdKey(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
-function tdPick(d){d=d||new Date();const wd=(d.getDay()+6)%7,days=Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(2026,0,5))/864e5),wk=((Math.floor(days/7)%4)+4)%4,x=TD[wk][wd];
-  return {th:TD_W[wd],b:x[0],c:x[1],v:x[2],e:x[3],pray:x[4],act:x[5],fruit:x[6],cat:x[7],wk:wk,wd:wd}}
+function tdPick(d){d=d||new Date();const wd=(d.getDay()+6)%7,days=Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(2026,0,5))/864e5),wk=((Math.floor(days/7)%5)+5)%5,
+  th=wd<5?TD_W[wd]:TD_WE[wk][wd-5],x=wd<5?TD[wk][wd]:TDW[wk][wd-5];
+  return {th:th,b:x[0],c:x[1],v:x[2],e:x[3],pray:x[4],act:x[5],fruit:TH_FR[th],cat:x[7],wk:wk,wd:wd}}
 function tdRef(p){return KO[p.b]+' '+p.c+':'+p.v+(p.e>p.v?'-'+p.e:'')}
 function tdSt(){const k=tdKey();let s={};try{s=JSON.parse(localStorage.getItem(TD_K)||'{}')||{}}catch(e){}if(s.day!==k)s={day:k};
   try{s.prayed=s.prayed||S.logs.some(l=>l.mid==='TP'+k);s.done=s.done||S.logs.some(l=>l.mid==='TA'+k)}catch(e){}return s}
@@ -3781,7 +3813,7 @@ function tdPosts(p){try{if(typeof SHP==='undefined'||!Array.isArray(SHP))return[
   a.sort((x,y)=>(kr[x.kind]-kr[y.kind])||((y.cat===p.cat)-(x.cat===p.cat))||(shNear(x)-shNear(y)));return a.slice(0,3)}catch(e){return[]}}
 function tdShareHTML(p){const a=tdPosts(p),K={OFFER:['나눌게요','o','나눔 받기'],REQUEST:['필요해요','r','함께하기'],TALENT:['도울게요','t','도움 받기']};
   return `<div class="td-sh"><b class="ct">${a.some(x=>x.kind==='REQUEST')||!a.length?'사랑의 손길이 필요해요':'이웃이 나누고 있어요'}</b><button type="button" class="link" data-td="more">더 보기 ›</button></div>${a.length?a.map(x=>`<button type="button" class="td-post" data-sa="view" data-id="${esc(x.id)}"><span class="pill ${K[x.kind][1]}">${K[x.kind][0]}</span><span class="td-pt"><b>${esc(x.title)}</b><small>${esc([shCat(x.cat)[1],[x.region,x.sgg].filter(Boolean).join(' ')].filter(Boolean).join(' · '))}</small></span><i>${K[x.kind][2]} ›</i></button>`).join(''):`<div class="td-none"><p>아직 올라온 나눔 글이 없어요. 가진 것을 나누거나, 필요한 것을 편하게 말해 보세요.</p><button type="button" class="btn sm line" data-td="more">나눔으로 가기</button></div>`}`}
-function tdRender(){const v=$('#v-today');if(!v)return;const d=new Date(),p=tdPick(d),s=tdSt(),c=TD_C[p.th],k=p.b+'-'+p.c+'-'+p.v+'-'+p.e;
+function tdRender(){const v=$('#v-today');if(!v)return;const d=new Date(),p=tdPick(d),s=tdSt(),k=p.b+'-'+p.c+'-'+p.v+'-'+p.e;
   v.dataset.day=tdKey(d);
   v.innerHTML=`<div class="td-top"><b>오늘의 셀라 타임</b><span>${d.getMonth()+1}월 ${d.getDate()}일 ${'일월화수목금토'[d.getDay()]}요일</span><button type="button" class="td-info" data-act="member">셀라 안내</button></div>
   <div class="ccard td-c"><span class="cbadge">오늘의 주제 · ${TD_SUB[p.th]}</span><b class="ct">${TD_H[p.th]}</b>
@@ -3789,13 +3821,14 @@ function tdRender(){const v=$('#v-today');if(!v)return;const d=new Date(),p=tdPi
     <div class="td-row"><button type="button" class="btn sm" data-td="read">성경에서 읽기</button><button type="button" class="btn sm line" data-td="share">말씀 나누기</button></div></div>
   <div class="ccard td-c"><b class="ct">오늘의 기도</b><p class="td-p">${esc(p.pray)}</p>
     <div class="td-row"><button type="button" class="btn sm" data-td="pray" ${s.prayed?'disabled':''}>${s.prayed?'✓ 함께 기도했어요':'함께 기도하기'}</button><button type="button" class="btn sm line" data-td="plan">내 기도 제목 적기</button></div><p class="note td-n" id="tdN">${esc(tdNText())}</p></div>
-  <div class="ccard td-c"><b class="ct">오늘의 작은 실천</b><p class="td-p td-a">${esc(p.act)}</p><span class="fr">${fdot(p.fruit)}${esc(p.fruit)}의 열매</span>
+  <div class="ccard td-c"><b class="ct">오늘의 작은 실천</b><p class="td-p td-a">${esc(p.act)}</p><span class="fr">${fdot(p.fruit)}${esc(p.th)} 실천 · ${esc(p.fruit)}의 열매</span>
     <div class="td-row"><button type="button" class="btn sm" data-td="did" ${s.done?'disabled':''}>${s.done?'✓ 실천했어요 · 기록됨':'실천했어요'}</button>${s.done?'':`<button type="button" class="btn sm line" data-td="later" ${s.later?'disabled':''}>${s.later?'나중에 하기로 했어요':'나중에 할게요'}</button>`}</div>
-    ${s.later&&!s.done?'<p class="note" style="margin:0">괜찮아요. 오늘 안에 생각날 때 다시 열어 주세요.</p>':''}</div>
+    ${s.done&&s.own?`<p class="note" style="margin:0">나만의 실천으로 했어요: ${esc(s.own)}</p>`:''}${s.later&&!s.done?'<p class="note" style="margin:0">괜찮아요. 오늘 안에 생각날 때 다시 열어 주세요.</p>':''}
+    ${s.done?'':'<button type="button" class="link td-own" data-td="own">나만의 실천으로 하기 ›</button>'}</div>
   ${s.prayed&&s.done?'<p class="td-fin">오늘의 셀라 타임을 마쳤어요. 내일 또 만나요.</p>':''}
   <div class="ccard td-c td-s" id="tdShare">${tdShareHTML(p)}</div>
   <button type="button" class="td-about" data-act="member"><span><b>셀라는 어떤 앱인가요?</b><small>비전과 메뉴 안내 보기</small></span><i>›</i></button>
-  <p class="note td-f">요일마다 주제가 바뀌어요. 기도문과 실천 제안은 셀라가 쓴 글이에요.</p>`;
+  <p class="note td-f">날마다 열 가지 실천 주제 가운데 하나로 이어져요. 기도문과 실천 제안은 셀라가 쓴 글이에요.</p>`;
   if(!TDV[k])tdVerse(p).then(t=>{const el=$('#tdVerse');if(el&&t&&v.dataset.day===tdKey())el.textContent=t}).catch(()=>{const el=$('#tdVerse');if(el)el.innerHTML='<span class="note">말씀을 불러오지 못했어요. 「성경에서 읽기」로 펴 보세요.</span>'});
   if(TDN.day!==tdKey()||Date.now()-TDN.at>60000)tdCount(false).then(()=>{const el=$('#tdN');if(el)el.textContent=tdNText()})}
 function tdShareDraw(){const el=$('#tdShare');if(el)try{el.innerHTML=tdShareHTML(tdPick())}catch(e){}}
@@ -3809,8 +3842,73 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
   if(k==='share'){let t='';try{t=await tdVerse(p)}catch(x){}const tx=(t?t+'\n':'')+tdRef(p)+'\n\n오늘의 주제 · '+TD_SUB[p.th]+'\n내 마음의 셀라 https://myselah.kr';
     if(navigator.share){try{await navigator.share({text:tx});return}catch(x){if(x&&x.name==='AbortError')return}}try{await navigator.clipboard.writeText(tx);toast('말씀을 복사했어요. 카카오톡에 붙여 넣어 주세요')}catch(x){toast('복사하지 못했어요')}return}
   if(k==='pray'){if(s.prayed)return;s.prayed=true;tdSave(s);addLog('PRAY','오늘의 기도 · '+TD_SUB[p.th],null,{mid:'TP'+day});tdRender();toast(s.done?'오늘의 셀라 타임을 마쳤어요':'함께 기도했어요');tdCount(true).then(()=>{const el=$('#tdN');if(el)el.textContent=tdNText()});return}
-  if(k==='did'){if(s.done)return;s.done=true;tdSave(s);addLog('ACTION',p.act,p.fruit,{mid:'TA'+day});tdRender();if(s.prayed)toast('오늘의 셀라 타임을 마쳤어요');return}
+  if(k==='did'){if(s.done)return;s.done=true;tdSave(s);addLog('ACTION',p.act,p.fruit,{mid:'TA'+day,th:p.th});tdRender();if(s.prayed)toast('오늘의 셀라 타임을 마쳤어요');return}
+  if(k==='own'){tdOwn(p);return}
+  if(k==='ownadd'){closeSheet();try{UA_PRE=p.th}catch(x){}uaForm(null);return}
+  if(k==='ownpick'){const d=S.logs.find(l=>l.id===b.dataset.id);if(!d)return;closeSheet();
+    if(!uaDone(d)){addLog('ACTION',d.content,d.fr||null,{mid:'u:'+d.id,th:d.th||''});if(d.rep==='once'){d.st='done';plSave(d)}}
+    const s2=tdSt();s2.done=true;s2.own=d.content;tdSave(s2);tdRender();toast(s2.prayed?'오늘의 셀라 타임을 마쳤어요':'나만의 실천으로 기록했어요');return}
   if(k==='later'){s.later=true;tdSave(s);tdRender();return}});
+
+/* 나만의 실천으로 하기: 내가 적어 둔 실천 가운데 하나로 오늘 실천을 대신한다 */
+function tdOwn(p){const a=uaList();
+  openSheet(`<h2 class="h">나만의 실천으로 하기</h2><p class="note">오늘의 제안이 내 형편과 맞지 않으면, 내가 정한 실천으로 대신해도 좋아요.</p>
+  ${a.length?`<div class="td-ol">${a.map(d=>`<button type="button" class="td-oi" data-td="ownpick" data-id="${esc(d.id)}"><b>${esc(d.content)}</b><small>${d.th?esc(d.th)+' 실천 · ':''}누르면 오늘 실천으로 기록돼요</small></button>`).join('')}</div>`:'<p class="note">아직 적어 둔 실천이 없어요. 내 삶에 필요한 작은 실천을 하나 적어 보세요.</p>'}
+  <div class="row">${a.length<UA_MAX?'<button type="button" class="btn" data-td="ownadd">+ 내 실천 적기</button>':''}<button type="button" class="btn line" data-act="closeSheet">닫기</button></div>`)}
+
+/* ---------- 열 가지 실천: 실천은 열 가지 주제로 고르고, 그 결과로 성령의 열매가 자란다 ----------
+   주제↔열매 표는 today.js 의 TH_FR. 여기서는 나의 셀라 「오늘의 실천」 화면과 「내가 정한 실천」을 주제에 잇는다. */
+var UA_PRE='';
+const TH_MIS={
+ 사랑:['가족 한 사람에게 "사랑해요" 말이나 글로 전하기','오랫동안 연락 못 한 사람에게 안부 묻기','외로울 것 같은 사람에게 전화해 5분 들어 주기','가까운 사람의 좋은 점 한 가지를 직접 말해 주기','오늘 만나는 사람의 이름을 불러 인사하기','한 사람을 정해 이름을 부르며 1분 기도하기'],
+ 감사:['오늘 감사한 일 세 가지 소리 내어 말하기','고마운 한 사람에게 "덕분이에요" 메시지 보내기','가족에게 고마운 점 한 가지를 구체적으로 말하기','수고하는 분께 "고맙습니다" 말하기','하늘을 1분 올려다보며 지으신 분께 감사하기','잘 풀린 일 하나를 적고 "주님 덕분입니다" 고백하기'],
+ 용서:['불편했던 사람을 위해 30초 축복기도 하기','미워했던 사람에게 좋은 일이 있기를 한 문장 기도하기','서운했던 일 하나를 적고 "주님께 맡깁니다" 쓰기','실수한 사람(나 포함)에게 "괜찮아요" 말해 주기','남의 잘못을 다른 사람에게 옮기지 않기','화가 날 때 열까지 세고 말하기'],
+ 섬김:['지친 가족의 일을 하나 대신 해 주기','누군가의 부탁을 싫은 내색 없이 들어주기','도움이 필요한 사람의 일을 하나 거들어 주기','뒤에 오는 사람을 위해 문 잡아 주기','아무도 모르게 작은 선행 하나 하기','"제가 도와드릴 일이 있을까요?" 먼저 묻기'],
+ 나눔:['쓰지 않는 물건 하나를 나눔에 올리기','다음에 만나는 사람에게 작은 것 하나 건네기','여분의 물건을 필요한 사람에게 전하기','나눔 탭의 「필요해요」 글 하나 읽고 도울 길 살피기','내가 잘하는 일로 한 사람 돕기','먹을 것을 조금 더 준비해 이웃과 나누기'],
+ 정직:['과장하거나 둘러대지 않고 있는 그대로 말하기','틀렸을 때 바로 "제가 잘못 알았네요" 인정하기','미뤄 둔 작은 약속 하나 지금 지키기','하겠다고 한 연락을 오늘 하기','잘못된 계산이나 돌려줄 것이 있으면 바로잡기','보는 사람이 없어도 맡은 일을 끝까지 하기'],
+ 회개:['하루를 돌아보며 돌이킬 일 하나를 주님께 말씀드리기','내 말로 마음 상했을 사람에게 "미안해요" 전하기','변명하고 싶은 일 하나를 변명 없이 인정하기','지적하고 싶을 때 내 모습부터 돌아보기','상처를 준 사람이 떠오르면 사과할 용기 구하기','같은 잘못을 되풀이하지 않도록 작은 다짐 하나 적기'],
+ 절제:['사고 싶은 것 하나를 하루 미루기','휴대폰을 내려놓고 1분간 조용히 있기','잠들기 30분 전에 화면 끄기','하고 싶은 말 한마디를 삼키고 기도로 바꾸기','영상 보던 시간 10분을 떼어 말씀 읽기','꼭 필요하지 않은 소비 하나 줄이기'],
+ 자족:['지금 가진 것 가운데 고마운 것 다섯 가지 적기','한 끼를 천천히 감사하며 먹기','남과 견주는 마음이 들 때 "지금도 충분합니다" 고백하기','당연하게 여기던 것 하나를 소리 내어 감사하기','새것을 사기 전에 있는 것을 먼저 써 보기','오늘 좋았던 순간 하나를 누군가에게 이야기하기'],
+ 화평:['인사하기 어려운 사람에게 먼저 인사하기','다툰 사람에게 "미안해요" 먼저 말하기','말이 거칠어질 때 목소리를 한 톤 낮추기','편이 갈린 자리에서 양쪽 말을 다 들어 주기','서먹해진 사람에게 먼저 안부 건네기','한 번은 내 말보다 상대 말을 끝까지 듣기']};
+/* 실천 목록을 주제별 60가지로 바꾼다: [id, 문장, 열매, 주제] */
+try{MIS.length=0;for(let r=0;r<6;r++)TH10.forEach((t,ti)=>MIS.push(['t'+ti+'_'+r,TH_MIS[t][r],TH_FR[t],t]))}catch(e){}
+function thOf(l){return l.th||(l.fruit&&FR_TH[l.fruit])||(l.fr&&FR_TH[l.fr])||''}
+function thCount(){const c={};try{S.logs.forEach(l=>{if(l.type==='ACTION'){const t=thOf(l);if(t)c[t]=(c[t]||0)+1}})}catch(e){}return c}
+/* 권하는 실천: 고른 주제가 있으면 그 안에서, 없으면 덜 해 본 열매부터. 최근에 한 것은 뒤로 */
+msPick=function(){const c={},last={};S.logs.forEach(l=>{if(l.fruit)c[l.fruit]=(c[l.fruit]||0)+1;if(l.mid)last[l.mid]=Math.max(last[l.mid]||0,l.ts)});
+  const d=Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5),L=S.msTh?MIS.filter(m=>m[3]===S.msTh):MIS,N=L.length;
+  const o=L.map((m,i)=>[last[m[0]]?1:0,c[m[2]]||0,last[m[0]]||0,(i*7+d*13)%N,m]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]||a[2]-b[2]||a[3]-b[3]).map(x=>x[4]);return o[(S.msSkip||0)%o.length]};
+function thHTML(){const c=thCount();return `<div class="ccard th-card"><div class="cbody"><div class="pl-h"><b>열 가지 실천</b>${S.msTh?'<button type="button" class="link" data-th="">전체 보기</button>':''}</div>
+  <div class="th-row">${TH10.map(t=>`<button type="button" class="chip th-c" data-th="${t}" aria-pressed="${S.msTh===t}">${t}${c[t]?`<i>${c[t]}</i>`:''}</button>`).join('')}</div>
+  <p class="note" style="margin:0">${S.msTh?`「${S.msTh}」을 실천하면 ${TH_FR[S.msTh]}의 열매가 자라요.`:'주제를 누르면 그 실천을 권해 드려요. 숫자는 내가 실천한 횟수예요.'}</p></div></div>`}
+{const _ul=uaList;uaList=function(){const a=_ul();if(S.msTh)a.sort((x,y)=>((thOf(y)===S.msTh)-(thOf(x)===S.msTh))||(x.ts-y.ts));return a}}
+uaRow=function(d){const dn=uaDone(d),t=thOf(d),f=d.fr||(t&&TH_FR[t])||'';return `<div class="ua-it${dn?' on':''}"><button class="ua-ck" data-ua="check" data-id="${d.id}" aria-pressed="${!!dn}" aria-label="${dn?'했어요, 누르면 취소':'했으면 누르기'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button><button class="ua-tx" data-ua="edit" data-id="${d.id}"><b>${esc(d.content)}</b><small>${t?(f?fdot(f):'')+esc(t)+' 실천 · ':''}${d.rep==='daily'?'매일':'한 번만'}${dn&&dn.memo?' · '+esc(dn.memo):''}</small></button>${dn?`<button class="link ua-m" data-ua="memo" data-id="${d.id}">${dn.memo?'고치기':'한 줄 남기기'}</button>`:''}</div>`};
+{const _mb=MISBODY;MISBODY=function(done){let h=_mb(done);try{
+    const m=msPick();if(m)h=h.replace(`<span class="fr">${fdot(m[2])}${m[2]}</span>`,`<span class="fr">${fdot(m[2])}${m[3]} 실천 · ${m[2]}의 열매</span>`);
+    const i=h.indexOf('<div class="ccard ua-card">');if(i>=0)h=h.slice(0,i)+thHTML()+h.slice(i);else h+=thHTML();
+    h+='<button type="button" class="td-about th-sug" data-th-sug="1"><span><b>좋은 실천이 떠오르셨나요?</b><small>셀라에 제안해 주시면 살펴보고 목록에 더할게요</small></span><i>›</i></button>'}catch(e){}return h}}
+/* 내 실천 적기: 열매 대신 열 가지 주제를 고른다. 고른 주제의 열매로 이어진다 */
+{const _uf=uaForm;uaForm=function(d){_uf(d);try{const F=S.uaF||{};F.th=d?thOf(d):(UA_PRE||'');UA_PRE='';if(F.th&&!F.fr)F.fr=TH_FR[F.th]||'';
+    const cs=document.querySelector('#sheet .pl-cs');if(cs){const n=cs.previousElementSibling;if(n)n.textContent='어떤 실천인가요? (선택 · 고르면 그 열매가 자라요)';
+      cs.innerHTML=TH10.map(t=>`<button class="chip" data-ua="th" data-t="${t}" aria-pressed="${F.th===t}">${t}</button>`).join('')}}catch(e){}}}
+var UA_TH='';
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-ua]');if(!b)return;const a=b.dataset.ua,F=S.uaF||{};
+  if(a==='th'){F.th=F.th===b.dataset.t?'':b.dataset.t;F.fr=F.th?TH_FR[F.th]:'';document.querySelectorAll('#sheet [data-ua=th]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.t===F.th));return}
+  if(a==='save'){UA_TH=F.th||'';if(F.id){const l=S.logs.find(x=>x.id===F.id);if(l)l.th=UA_TH}}},true);
+/* 기록할 때 주제를 함께 남긴다 */
+{const _al=addLog;addLog=function(type,content,fruit,extra){extra=Object.assign({},extra||{});try{
+    if(type==='MYACT'){extra.th=UA_TH||'';UA_TH=''}
+    else if(type==='ACTION'&&!extra.th){const mid=extra.mid||'';let t='';
+      if(mid.indexOf('u:')===0){const d=S.logs.find(l=>l.id===mid.slice(2));if(d)t=thOf(d)}
+      else{const m=MIS.find(x=>x[0]===mid);if(m)t=m[3]}
+      if(!t&&fruit)t=FR_TH[fruit]||'';if(t)extra.th=t}
+    if(type==='ACTION'&&!fruit&&extra.th)fruit=TH_FR[extra.th]||null}catch(e){}
+  return _al.call(this,type,content,fruit,extra)}}
+document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
+  const c=t.closest('[data-th]');if(c){S.msTh=c.dataset.th||'';S.msSkip=0;if(S.msTh)S.msMore=true;renderNote();return}
+  if(t.closest('[data-th-sug]')){try{feedback();const h=document.querySelector('#sheet h2.h');if(h)h.textContent='실천 제안 보내기';
+      const n=document.querySelector('#sheet p.note');if(n)n.textContent='함께 해 보면 좋을 작은 실천을 적어 주세요. 살펴보고 열 가지 실천 목록에 더할게요. 내 기록은 함께 보내지 않아요.';
+      const b=document.querySelector('#fbBody');if(b){b.placeholder='예) 엘리베이터에서 만난 이웃에게 먼저 인사하기';if(!b.value)b.value='[실천 제안] '+(S.msTh?S.msTh+': ':'');b.focus()}}catch(x){}}});
 /* ---------- 공지: 새 공지는 안내 버튼의 점으로, 중요 공지만 한 번 띄운다 ---------- */
 let NOTICES=[];const nGet=k=>{try{return +localStorage.getItem(k)||0}catch(e){return 0}},nSet=(k,v)=>{try{localStorage.setItem(k,String(v))}catch(e){}};
 const nNew=()=>NOTICES.filter(n=>n.id>nGet('selah.nseen')).length;
