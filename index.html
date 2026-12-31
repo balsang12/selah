@@ -1236,6 +1236,8 @@ header.top:has(~ #main #v-today.on){display:none}
 .td-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:-6px}
 .td-top b{font-size:calc(15px*var(--fs));font-weight:700;color:var(--ink)}.td-top span{font-size:calc(12px*var(--fs));color:var(--mute);white-space:nowrap}
 .td-fin{margin:0;text-align:center;font-size:calc(13px*var(--fs));font-weight:600;color:var(--sage);background:var(--sub);border-radius:10px;padding:9px 12px}
+/* 이름 옆 쉼표를 아이콘과 같은 굵은 쉼표 모양으로 */
+.sp-brand i,.brand i{display:inline-block;width:.46em;height:.74em;margin-left:.07em;vertical-align:-.3em;color:transparent;overflow:hidden;user-select:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 46 74'%3E%3Cpath fill='%23C96F4A' d='M23 2C10.8 2 2 11 2 22.5 2 33.6 10.3 42 21 42c1.300 0 2.500-.1 3.600-.4C22.300 50.500 16.300 58.500 7 65l5.500 7C31 61.500 44 44.500 44 24.500 44 11.500 35.300 2 23 2z'/%3E%3C/svg%3E") no-repeat center/contain}
 </style>
 <div class="ov" id="study">
   <div class="bar"><button class="ghost" data-act="studyBack">← 돌아가기</button><b id="sTitle" style="cursor:default"></b></div>
