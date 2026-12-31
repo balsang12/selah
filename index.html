@@ -2040,7 +2040,7 @@ function shAct(e){const b=e.target.closest('[data-sa]');if(!b)return;const d=b.d
     case 'del':openSheet(`<h2 class="h">이 기록을 지울까요?</h2><p class="note">지우면 되돌릴 수 없어요. 나의 셀라에 남은 나눔 기록은 그대로 있어요.</p><button class="btn" data-sa="delDo" data-id="${d.id}">지우기</button><button class="btn line" data-act="closeSheet">그만두기</button>`);break;
     case 'delDo':try{localStorage.removeItem('selah.sp.'+d.id)}catch(e){}shSave(shMine().filter(y=>y.id!==d.id));closeSheet();renderAction();break;
     case 'pray':{const i=+String(d.id).slice(1),x=SHD[i];if(!x)return;S.prayed=S.prayed||{};if(S.prayed[d.id])return;S.prayed[d.id]=1;closeSheet();addLog('PRAY','중보기도: '+x[3],'사랑');renderAction();break}
-    case 'rules':openSheet(`<h2 class="h">나눔 약속</h2><div class="tier"><b>값없이 나눠요</b><p class="note">셀라의 나눔은 모두 무료예요. 돈이나 대가, 조건을 붙이지 않아요.</p></div><div class="tier"><b>쓸 만한 것을 나눠요</b><p class="note">내가 받아도 기쁠 것을 나눠요. 고장 났거나 버릴 물건은 올리지 않아요.</p></div><div class="tier"><b>글에 쓰지 않는 것</b><p class="note">전화번호, 집 주소, 계좌번호, 주민번호, 건강과 가정사의 자세한 내용.</p></div><div class="tier"><b>하지 않는 것</b><p class="note">개인 사이의 현금 송금과 모금, 의약품·위험물 나눔, 자격 없는 의료·법률·세무 서비스, 아동과 단둘이 만나는 일.</p></div><div class="tier"><b>만날 때</b><p class="note">낮에, 사람이 있는 곳에서, 가능하면 「나눔 장소」나 교회, 공공장소에서 만나세요. 혼자 가기 불편하면 동행을 구하세요.</p></div><div class="tier"><b>급할 때</b><p class="note">생명이 위급하면 119, 범죄와 위협은 112, 복지 위기는 129(보건복지상담센터), 자살 위기는 109로 연락하세요.</p></div><button class="btn line" data-act="closeSheet">닫기</button>`);break;
+    case 'rules':openSheet(`<h2 class="h">나눔 약속</h2><div class="tier"><b>무료로 나눠요</b><p class="note">셀라의 나눔은 모두 무료예요. 돈이나 대가, 조건을 붙이지 않아요.</p></div><div class="tier"><b>쓸 만한 것을 나눠요</b><p class="note">내가 받아도 기쁠 것을 나눠요. 고장 났거나 버릴 물건은 올리지 않아요.</p></div><div class="tier"><b>글에 쓰지 않는 것</b><p class="note">전화번호, 집 주소, 계좌번호, 주민번호, 건강과 가정사의 자세한 내용.</p></div><div class="tier"><b>하지 않는 것</b><p class="note">개인 사이의 현금 송금과 모금, 의약품·위험물 나눔, 자격 없는 의료·법률·세무 서비스, 아동과 단둘이 만나는 일.</p></div><div class="tier"><b>만날 때</b><p class="note">낮에, 사람이 있는 곳에서, 가능하면 「나눔 장소」나 교회, 공공장소에서 만나세요. 혼자 가기 불편하면 동행을 구하세요.</p></div><div class="tier"><b>급할 때</b><p class="note">생명이 위급하면 119, 범죄와 위협은 112, 복지 위기는 129(보건복지상담센터), 자살 위기는 109로 연락하세요.</p></div><button class="btn line" data-act="closeSheet">닫기</button>`);break;
     case 'prayLog':{const p=S.logs.filter(l=>l.type==='PRAY').slice(-30).reverse();openSheet(`<h2 class="h">내 중보기도</h2><p class="note">지금까지 ${S.logs.filter(l=>l.type==='PRAY').length}번</p>${p.length?p.map(l=>`<div class="tier"><span class="note">${esc(l.day||'')}</span><p style="margin:2px 0 0;font-size:calc(13.500px*var(--fs))">${esc(l.content)}</p></div>`).join(''):'<div class="sh-empty">아직 없어요.</div>'}<button class="btn line" data-act="closeSheet">닫기</button>`);break}
   }}
 document.addEventListener('click',shAct);
@@ -2365,7 +2365,7 @@ async function joinInfoSave(){if(acBusy||!me)return;const v=joinVals();if(!v)ret
 function joinPledge(){
   openSheet(`${joinBar(4)}<h2 class="h">나눔 약속</h2><p class="note">셀라의 나눔은 서로를 같은 이웃으로 대하는 자리예요. 함께 지켜 주세요.</p>
 <div class="tier"><b>이웃으로 대해요</b><p class="note">주는 사람과 받는 사람을 나누지 않아요. 필요를 말한 분을 판단하거나 캐묻지 않아요.</p></div>
-<div class="tier"><b>값없이 나눠요</b><p class="note">셀라의 나눔은 모두 무료예요. 돈이나 대가, 조건을 붙이지 않아요.</p></div>
+<div class="tier"><b>무료로 나눠요</b><p class="note">셀라의 나눔은 모두 무료예요. 돈이나 대가, 조건을 붙이지 않아요.</p></div>
 <div class="tier"><b>쓸 만한 것을 나눠요</b><p class="note">내가 받아도 기쁠 것을 나눠요. 고장 났거나 버릴 물건은 올리지 않아요.</p></div>
 <div class="tier"><b>글에 쓰지 않아요</b><p class="note">전화번호, 집 주소, 계좌번호, 주민번호, 건강과 가정사의 자세한 내용.</p></div>
 <div class="tier"><b>하지 않아요</b><p class="note">거짓 사연, 되팔기, 개인 사이의 현금 송금과 모금, 의약품과 위험물 나눔, 자격 없는 의료 · 법률 · 세무 서비스, 아동과 단둘이 만나는 일.</p></div>
@@ -3678,7 +3678,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
    말씀 본문은 앱의 개역한글에서 그대로 가져온다. 기도문과 실천 제안은 셀라가 쓴 글(감수 필요). */
 const TD_W=['사랑','감사','용서','섬김','나눔','위로','예배'];
 const TD_H={사랑:'오늘도 사랑으로 살아갑니다.',감사:'오늘도 감사로 하루를 엽니다.',용서:'오늘은 용서하는 마음을 구합니다.',섬김:'오늘은 낮은 자리에서 섬깁니다.',나눔:'오늘은 가진 것을 나눕니다.',위로:'오늘은 곁에 머무는 위로가 됩니다.',예배:'오늘은 삶으로 예배합니다.'};
-const TD_SUB={사랑:'이웃 사랑',감사:'범사에 감사',용서:'용서와 화해',섬김:'섬기는 삶',나눔:'값없는 나눔',위로:'함께 우는 위로',예배:'삶의 예배'};
+const TD_SUB={사랑:'이웃 사랑',감사:'범사에 감사',용서:'용서와 화해',섬김:'섬기는 삶',나눔:'무료 나눔',위로:'함께 우는 위로',예배:'삶의 예배'};
 const TD_C={사랑:['#F8E9E1','#C96F4A'],감사:['#F8F0DC','#B8873B'],용서:['#EAF0EA','#5C7A67'],섬김:['#E8EEF3','#3F6A8A'],나눔:['#F6EBDD','#A2502F'],위로:['#EFE9F2','#7A5F8E'],예배:['#EEF0E6','#6B7A45']};
 /* [책(0부터), 장, 절, 끝절, 기도, 실천, 열매, 나눔 분야] : 월~일, 4주 */
 const TD=[
