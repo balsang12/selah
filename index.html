@@ -1243,14 +1243,15 @@ header.top:has(~ #main #v-today.on){display:none}
 .sp-brand i{font-size:min(31px,8.6vw);margin:0 .04em 0 0;align-self:center;vertical-align:0}
 .brand i{margin:0 .22em 0 0}
 /* 시작 화면: 글을 줄인 만큼 넉넉하게 펼친다 (키 큰 화면에서만) */
-@media (min-height:661px){
-.sp-brand{margin-bottom:16px}.sp-brand small,.sp-brand b,.sp-brand i{font-size:min(34px,9.2vw)}
-.sp-mean{margin-bottom:34px;font-size:calc(14.5px*var(--fs));line-height:1.7}
-.sp-tag{margin-bottom:16px;font-size:calc(15.5px*var(--fs))}
-.sp-lead{margin-bottom:34px;font-size:calc(19px*var(--fs));line-height:1.65}
-.sp-list{margin-bottom:30px;padding:14px 16px}.sp-list li{padding-top:5px;padding-bottom:5px;font-size:calc(14.5px*var(--fs))}.sp-list span{font-size:calc(13.5px*var(--fs))}
+@media (min-height:590px){
+.sp-brand{margin-bottom:clamp(10px,calc(10px + (100vh - 590px)*.1),16px)}.sp-brand small,.sp-brand b,.sp-brand i{font-size:min(34px,9.2vw)}
+.sp-mean{margin-bottom:clamp(12px,calc(12px + (100vh - 590px)*.36),34px);font-size:calc(14.5px*var(--fs));line-height:1.7}
+.sp-tag{margin-bottom:clamp(8px,calc(8px + (100vh - 590px)*.14),16px);font-size:calc(15.5px*var(--fs))}
+.sp-lead{margin-bottom:clamp(12px,calc(12px + (100vh - 590px)*.36),34px);font-size:clamp(16.5px,calc(16.5px + (100vh - 590px)*.05),19px);line-height:1.65}
+.sp-list{margin-bottom:clamp(14px,calc(14px + (100vh - 590px)*.28),30px);padding:clamp(8px,calc(8px + (100vh - 590px)*.1),14px) 16px}.sp-list li{padding-top:clamp(2px,calc(2px + (100vh - 590px)*.05),5px);padding-bottom:clamp(2px,calc(2px + (100vh - 590px)*.05),5px);font-size:calc(14.5px*var(--fs))}.sp-list span{font-size:calc(13.5px*var(--fs))}
 .sp-go{padding:16px}
 }
+
 </style>
 <div class="ov" id="study">
   <div class="bar"><button class="ghost" data-act="studyBack">← 돌아가기</button><b id="sTitle" style="cursor:default"></b></div>
