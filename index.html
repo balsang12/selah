@@ -38,7 +38,8 @@ h1,h2,h3,p{margin:0}h2,h3{text-wrap:balance}
 <button type="button" class="sp-off" id="spOff">다음부터 이 화면 보지 않기</button>
 </div></div>
 <script>(function(){var d=document,s=d.getElementById('splash'),L=function(k){try{return localStorage.getItem(k)}catch(e){return null}};
-if(L('selah.nosplash')==='1'){s.remove();return}
+var back=false;try{back=/[?&#](code|access_token|token_hash|error_description)=/.test(location.href)||sessionStorage.getItem('selah.authgo')==='1';sessionStorage.removeItem('selah.authgo')}catch(e){}
+ if(L('selah.nosplash')==='1'||back){s.remove();return}
 var first=L('selah.seen')!=='1'&&!L('selah.logs.v1'),tm=0;
 function close(){if(!s.parentNode)return;clearTimeout(tm);s.classList.add('out');setTimeout(function(){s.remove();var f=window.__afterSplash;window.__afterSplash=null;if(f)f()},260)}
 if(first)s.classList.add('first');
@@ -4023,7 +4024,7 @@ async function acctSync(){
   syncing=false}
 const kakaoBtn=()=>kakaoOn?`<button class="btn" data-act="acKakao" style="background:#FEE500;color:#191600;border-color:#FEE500">카카오로 시작하기</button>`:'';
 const kakaoNote=()=>kakaoOn?`<p class="note">카카오로 처음 오셨다면 로그인한 뒤에 가입 동의를 받아요.</p>`:'';
-async function acKakao(){if(!sb||acBusy)return;acBusy=true;toast('카카오로 이동합니다');
+async function acKakao(){if(!sb||acBusy)return;acBusy=true;toast('카카오로 이동합니다');try{sessionStorage.setItem('selah.authgo','1')}catch(e){}
   try{const r=await sb.auth.signInWithOAuth({provider:'kakao',options:{redirectTo:here()}});if(r.error)throw r.error}catch(e){toast(acErr(e))}
   setTimeout(()=>{acBusy=false},4000)}
 function acctTier(){
