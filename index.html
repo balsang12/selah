@@ -1342,6 +1342,12 @@ header.top:has(~ #main #v-today.on){display:none}
 .cm .lbl{display:inline-block;vertical-align:middle}.cm-tr{display:inline-block;vertical-align:middle;margin:0 0 0 8px;border:1px solid var(--line);background:var(--card,#fff);border-radius:999px;padding:5px 12px;font:inherit;font-size:calc(12.5px*var(--fs));font-weight:600;color:var(--terra)}
 .cm-tr[disabled]{opacity:.6}.cm-n{display:block;margin-top:4px;font-size:calc(11.5px*var(--fs))}
 .cm .cm-tr{display:inline-block;width:auto;margin:6px 0 4px;align-self:flex-start}
+
+/* 주석: 우리말 번역이 있으면 먼저 보이고, 번역 단추는 맨 아래 */
+.cm{display:flex;flex-direction:column}.cm .lbl{order:-3}.cm p.ko{order:-2;margin-bottom:10px;padding-bottom:10px;border-bottom:1px dashed var(--line)}
+.cm p.ko::before{content:"우리말 번역";display:block;font-size:calc(11.5px*var(--fs));font-weight:700;color:var(--terra);margin-bottom:3px}
+.cm p.cm-ko::before{content:"자동 번역"}
+.cm .cm-tr{margin:8px 0 2px;align-self:flex-start}.cm .cm-n{order:-1;margin:-6px 0 10px}
 </style>
 <div class="ov" id="study">
   <div class="bar"><button class="ghost" data-act="studyBack">← 돌아가기</button><b id="sTitle" style="cursor:default"></b></div>
@@ -1864,7 +1870,7 @@ async function openChapter(b,c,hs,he,vid){
   body.innerHTML=nav+`<div class="row enpick"><span class="lbl">영어 번역</span><button class="chip" data-act="enVer" data-v="bsb" aria-pressed="false">현대 영어 BSB</button><button class="chip" data-act="enVer" data-v="web" aria-pressed="false">현대 영어 WEB</button><button class="chip" data-act="enVer" data-v="asv" aria-pressed="false">옛 영어 ASV</button><button class="chip" data-act="enVer" data-v="kjv" aria-pressed="false">옛 영어 KJV</button></div>`+vs.map((ko,i)=>{const n=i+1,x=om[n];let t=esc(ko);
     if(x)x[3].forEach(([w,sid])=>{t=t.replace(esc(w),`<button class="w" data-act="word" data-s="${sid}">${esc(w)}</button>`)});
     return `<div data-v="${n}"><p class="vv${hs&&n>=hs&&n<=he?' hl':''}"><sup>${n}</sup>${t}</p><p class="ez" data-n="${n}"></p><p class="en" lang="en" data-n="${n}"></p><p class="orig" lang="${b<39?'he':'el'}" data-n="${n}"></p></div>`}).join('')
-    +`<details class="ezg" id="ezg" hidden></details><details class="rd-help"><summary>영어·원어·주석 안내 · 자료 출처</summary><p class="note">${typeof EASY_OFF!=='undefined'&&EASY_OFF?'':'쉬운 말을 켜면 절마다 개역한글을 쉬운 말로 푼 글이 함께 나와요. 셀라가 쓴 풀이예요. '}영어를 켜면 절마다 영어 본문이 함께 나오고, 현대 영어(BSB, WEB)와 옛 영어(ASV, KJV) 가운데 고를 수 있어요. 원어를 켜면 ${b<39?'히브리어':'헬라어'} 낱말마다 한글 발음과 짧은 뜻이 붙고, 낱말을 누르면 한국어 뜻과 스트롱 사전이 열려요. 한글 발음은 규칙으로 옮긴 근사값입니다. 주석을 켜면 단락마다 매튜 헨리 간추린 주석(영어)이 나옵니다. 「한국어로 번역」을 누르면 자동 번역으로 볼 수 있어요. 기계가 옮긴 글이라 어색하거나 틀린 곳이 있을 수 있어요. <button class="link" data-act="sources">자료 출처</button></p></details>`+`<button class="btn sage" data-act="readDone" data-b="${b}" data-c="${c}" ${readToday(b,c)?'disabled':''}>${readToday(b,c)?'오늘 읽었어요 · 기록됨':`${chName(b,c)}을 읽었어요`}</button>`+nav;
+    +`<details class="ezg" id="ezg" hidden></details><details class="rd-help"><summary>영어·원어·주석 안내 · 자료 출처</summary><p class="note">${typeof EASY_OFF!=='undefined'&&EASY_OFF?'':'쉬운 말을 켜면 절마다 개역한글을 쉬운 말로 푼 글이 함께 나와요. 셀라가 쓴 풀이예요. '}영어를 켜면 절마다 영어 본문이 함께 나오고, 현대 영어(BSB, WEB)와 옛 영어(ASV, KJV) 가운데 고를 수 있어요. 원어를 켜면 ${b<39?'히브리어':'헬라어'} 낱말마다 한글 발음과 짧은 뜻이 붙고, 낱말을 누르면 한국어 뜻과 스트롱 사전이 열려요. 한글 발음은 규칙으로 옮긴 근사값입니다. 주석을 켜면 단락마다 매튜 헨리 간추린 주석(영어)이 나옵니다. 우리말로 옮겨 둔 대목은 우리말이 먼저 보이고, 아직 옮기지 못한 대목은 아래 「한국어로 번역」을 누르면 구글 번역으로 볼 수 있어요. 옮긴 글에는 어색하거나 틀린 곳이 있을 수 있어요. <button class="link" data-act="sources">자료 출처</button></p></details>`+`<button class="btn sage" data-act="readDone" data-b="${b}" data-c="${c}" ${readToday(b,c)?'disabled':''}>${readToday(b,c)?'오늘 읽었어요 · 기록됨':`${chName(b,c)}을 읽었어요`}</button>`+nav;
   R.b=b;R.c=c;try{localStorage.setItem('selah.last',JSON.stringify({b,c}))}catch(e){}
   await fillEasy(my);if(my!==rq)return;await fillEn(my);if(my!==rq)return;await fillOrig(my);if(my!==rq)return;await fillComm(my);if(my!==rq)return;
   const h=body.querySelector('.hl');if(h)h.scrollIntoView({block:'center'});else body.scrollTop=0;
@@ -1878,9 +1884,9 @@ async function fillComm(my){
   const ch=CC[b].ch[c-1],first=body.querySelector('[data-v]');if(!ch||!first)return;
   const mk=h=>{const d=document.createElement('div');d.className='cm';d.innerHTML=h;return d};
   const intro=c===1?CC[b].intro:'';
-  if(ch.o.length||intro)first.before(mk(`<span class="lbl">${chName(b,c)} 개요 · Matthew Henry</span>${AI?'':'<button type="button" class="cm-tr" data-cmt="o">한국어로 번역</button>'}${intro?`<p>${esc(intro)}</p>`:''}${ch.o.length?`<ul>${ch.o.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}`));
+  if(ch.o.length||intro)first.before(mk(`<span class="lbl">${chName(b,c)} 개요 · Matthew Henry</span>${intro?`<p>${esc(intro)}</p>`:''}${ch.o.length?`<ul>${ch.o.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${AI?'':'<button type="button" class="cm-tr" data-cmt="o">한국어로 번역</button>'}`));
   ch.s.forEach((x,i)=>{const at=body.querySelector(`[data-v="${x[0]||1}"]`)||first,k=KOC[b+'-'+c+'-'+i];
-    at.before(mk(`<span class="lbl">${x[0]?(x[0]===x[1]?x[0]+'절':x[0]+'–'+x[1]+'절'):'장 전체'} 주석 · Matthew Henry</span>${AI||k?'':`<button type="button" class="cm-tr" data-cmt="${i}">한국어로 번역</button>`}<p>${esc(x[2])}</p>${k?`<p class="ko">${esc(k)}</p>`:(AI?`<button class="link" data-act="koComm" data-i="${i}">한국어로 보기 (AI 번역)</button>`:'')}`))});
+    at.before(mk(`<span class="lbl">${x[0]?(x[0]===x[1]?x[0]+'절':x[0]+'–'+x[1]+'절'):'장 전체'} 주석 · Matthew Henry</span><p>${esc(x[2])}</p>${k?`<p class="ko">${esc(k)}</p>`:(AI?`<button class="link" data-act="koComm" data-i="${i}">한국어로 보기 (AI 번역)</button>`:`<button type="button" class="cm-tr" data-cmt="${i}">한국어로 번역</button>`)}`))});
 }
 async function koComm(btn){
   const b=R.b,c=R.c,i=+btn.dataset.i,key=b+'-'+c+'-'+i,src=CC[b]&&CC[b].ch[c-1]&&CC[b].ch[c-1].s[i];if(!src)return;
@@ -4175,6 +4181,11 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
   const old=b.textContent;b.disabled=true;b.textContent='번역하는 중…';const t=await cmtLocal(text);b.disabled=false;
   if(t){const p=document.createElement('p');p.className='ko cm-ko';p.textContent=t;const n=document.createElement('span');n.className='note cm-n';n.textContent='자동 번역이에요. 어색하거나 틀린 곳이 있을 수 있어요.';b.replaceWith(p,n);return}
   const u=cmtUrl(text);b.textContent='구글 번역에서 보기 ›';b.dataset.u=u;const w=window.open(u,'_blank','noopener');if(text.length>4800)toast('글이 길어 앞부분만 번역 창으로 보냈어요')});
+
+/* 우리말로 옮겨 둔 주석: comm/ko/NN.json (열쇠는 책-장-토막). 옮겨 둔 책만 불러온다 */
+const CMT_KO=new Set([18, 19, 39, 40, 41, 42, 43, 44, 45, 47, 48, 49, 50, 51, 53, 57, 59, 61]),CMT_KO_GOT={};
+async function cmtKoLoad(b){if(!CMT_KO.has(b)||CMT_KO_GOT[b])return;CMT_KO_GOT[b]=1;try{const d=await getJSON('comm/ko/'+String(b+1).padStart(2,'0')+'.json');Object.assign(KOC,d)}catch(e){CMT_KO_GOT[b]=0}}
+{const _fc=fillComm;fillComm=async function(my){try{if(document.getElementById('commT').checked)await cmtKoLoad(R.b)}catch(e){}return _fc.apply(this,arguments)}}
 /* ---------- 공지: 새 공지는 안내 버튼의 점으로, 중요 공지만 한 번 띄운다 ---------- */
 let NOTICES=[];const nGet=k=>{try{return +localStorage.getItem(k)||0}catch(e){return 0}},nSet=(k,v)=>{try{localStorage.setItem(k,String(v))}catch(e){}};
 const nNew=()=>NOTICES.filter(n=>n.id>nGet('selah.nseen')).length;
