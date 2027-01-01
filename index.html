@@ -3955,7 +3955,7 @@ const GREET_REST=`<p>셀라는 교회와 교단의 경계를 넘어 그리스도
 <p class="gr-e">나부터 시작하는 작은 변화,<br>우리 함께 이루어 가는 아름다운 세상.<br>하나님과 동행하며 말씀을 살아내는 길,<br>셀라와 함께 가요.</p>
 <p class="gr-s">셀라 대표 권영철</p>`;
 /* 가입 환영 창에는 줄인 글(가운데 토막을 뺀 것), 셀라 안내에는 전체 글 */
-const GREET_SHORT=(()=>{const a=GREET_REST.indexOf('<p>세상의 변화를 바라기 전에'),b=GREET_REST.indexOf('<p>완벽한 사람이어서가');return (a>0&&b>a)?GREET_REST.slice(0,a)+GREET_REST.slice(b):GREET_REST})();
+const GREET_SHORT=(()=>{const a=GREET_REST.indexOf('<p>세상의 변화를 바라기 전에'),b=GREET_REST.indexOf('<p>완벽한 사람이어서가');const c=GREET_REST.indexOf('<p class="gr-e">'),d=GREET_REST.indexOf('<p class="gr-s">');return (a>0&&b>a&&c>b&&d>c)?GREET_REST.slice(0,a)+GREET_REST.slice(b,c)+GREET_REST.slice(d):GREET_REST})();
 function greetShortHTML(){return `<div class="gr"><p>${GREET_1}</p>${GREET_SHORT}<button type="button" class="link gr-all" data-wc="greet">인사말 전체 읽기 ›</button></div>`}
 function greetHTML(){return `<div class="gr"><p>${GREET_1}</p><details class="gr-d"><summary>인사말 이어 읽기</summary>${GREET_REST}</details></div>`}
 {const _jw=joinWelcome;joinWelcome=function(){_jw();try{const l=document.querySelector('#sheet .wc-lead');if(l){l.innerHTML='오늘부터 셀라의 <b>이웃</b>이에요.';l.insertAdjacentHTML('afterend',greetShortHTML());const q=document.querySelector('#sheet .wc>.vis-v');if(q)q.remove()}}catch(e){}}}
