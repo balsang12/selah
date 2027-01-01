@@ -1332,6 +1332,12 @@ header.top:has(~ #main #v-today.on){display:none}
 .dy-tc .dy-ps{margin-top:2px}.dy-tl{margin:0}
 #dyToday{display:contents}
 @media (max-width:340px){.dy-dt{grid-template-columns:1fr}}
+/* 기도를 실천으로 잇기 */
+.pr-need{margin:2px 0 6px}.pr-need b{color:var(--terra);font-weight:700}
+.pr-t{display:flex;flex-direction:column;gap:9px}.pr-t .pl-sts{display:flex;flex-wrap:wrap;gap:8px}
+.pr-go{display:flex;flex-direction:column;gap:8px;margin:12px 0}.pr-go .btn{margin:0}
+.pr-l{display:block;margin:-2px 0 8px 18px;padding:0;border:0;background:none;font:inherit;font-size:calc(12.5px*var(--fs));font-weight:600;color:var(--terra);text-decoration:none;text-align:left}
+.pr-st{margin:10px 0 0;text-align:center}
 </style>
 <div class="ov" id="study">
   <div class="bar"><button class="ghost" data-act="studyBack">← 돌아가기</button><b id="sTitle" style="cursor:default"></b></div>
@@ -2544,10 +2550,10 @@ function shBlocked(){try{const a=JSON.parse(localStorage.getItem('selah.block')|
 function shReady(){return !!(me&&prof&&prof.terms_ver===TERMS_VER&&prof.region&&prof.pledge_at)}
 function shMap1(p){return{id:p.id,srv:1,uid:p.user_id,kind:p.kind,cat:p.cat,region:p.region,sgg:p.sigungu||'',title:p.title,body:p.body||'',yt:p.yt||'',
   phu:p.photo?SB_URL+'/storage/v1/object/public/share/'+p.photo:'',photo:p.photo||'',done:p.status==='done',pending:p.status==='pending',hidden:p.status==='hidden',
-  pid:p.place_id||'',from:p.from_id||'',chain:p.chain||1,prays:p.prays||0,av:p.author_avatar||'',em:p.author_emblem||'',fresh:p.fresh_at||'',expired:p.status==='open'&&shOld(p.fresh_at),at:p.created_at||'',mine:!!(me&&p.user_id===me.id),nick:p.author_nick||'',role:p.author_role||'neighbor',intro:p.author_intro||'',contact:p.contact||'',reports:p.reports||0}}
+  pid:p.place_id||'',from:p.from_id||'',chain:p.chain||1,prays:p.prays||0,need:p.need||'',av:p.author_avatar||'',em:p.author_emblem||'',fresh:p.fresh_at||'',expired:p.status==='open'&&shOld(p.fresh_at),at:p.created_at||'',mine:!!(me&&p.user_id===me.id),nick:p.author_nick||'',role:p.author_role||'neighbor',intro:p.author_intro||'',contact:p.contact||'',reports:p.reports||0}}
 async function shLoad(){
   if(!sb||shBusy)return;shBusy=true;
-  try{const cols='id,user_id,kind,cat,region,sigungu,title,body,yt,photo,status,author_nick,author_role,author_intro,created_at,place_id,from_id,chain,fresh_at,prays,author_avatar,author_emblem'+(me?',contact,reports':'');
+  try{const cols='id,user_id,kind,cat,region,sigungu,title,body,yt,photo,status,author_nick,author_role,author_intro,created_at,place_id,from_id,chain,fresh_at,prays,author_avatar,author_emblem,need'+(me?',contact,reports':'');
     const [r,th,pl]=await Promise.all([sb.from('share_posts').select(cols).order('fresh_at',{ascending:false}).limit(300),
       sb.from('share_thanks').select('id,post_id,user_id,nick,body,created_at').order('created_at',{ascending:false}).limit(1000),
       sb.from('share_places').select('id,name,region,sigungu,addr,note,active').order('name').limit(500)]);
@@ -2634,7 +2640,7 @@ async function shPost(btn){
   btn.disabled=true;btn.textContent='올리는 중…';let photo=null;
   try{
     if(shNewPh){const blob=await (await fetch(shNewPh)).blob(),path=me.id+'/'+crypto.randomUUID()+'.jpg',u=await sb.storage.from('share').upload(path,blob,{contentType:'image/jpeg'});if(u.error)throw new Error('photo');photo=path}
-    const r=await sb.from('share_posts').insert({kind:f.dataset.k,cat:$('#shwCat').value,region,sigungu:region===prof.region?(prof.sigungu||null):null,title,body:body||null,yt:yt||null,photo,contact:contact||null,place_id:(($('#shwPlace')||{}).value)||null,from_id:shFrom||null});
+    const r=await sb.from('share_posts').insert({kind:f.dataset.k,cat:$('#shwCat').value,region,sigungu:region===prof.region?(prof.sigungu||null):null,title,body:body||null,yt:yt||null,photo,contact:contact||null,place_id:(($('#shwPlace')||{}).value)||null,from_id:shFrom||null,need:(($('#shwNeed')||{}).value)||null});
     if(r.error){if(photo)sb.storage.from('share').remove([photo]).catch(()=>{});throw r.error}
     shNewPh='';shFrom='';closeSheet();const s=shS();s.tab='mine';await shLoad();renderAction();$('#main').scrollTop=0;toast('올렸어요. 확인을 거친 뒤 이웃에게 보여요')}
   catch(e){btn.disabled=false;btn.textContent='올리기';toast(String(e&&e.message)==='photo'?'사진을 올리지 못했어요. 사진 없이 다시 해 보세요':shErr(e))}}
@@ -4101,6 +4107,54 @@ function dyTodayHTML(){try{const k=dyKey(),ps=dyPromises(k);if(!ps.length)return
 {const _tr=tdRender;tdRender=function(){_tr.apply(this,arguments);try{const v=$('#v-today'),t=v&&v.querySelector('.td-top');const o=$('#dyToday');if(o)o.remove();const h=dyTodayHTML();if(t&&h)t.insertAdjacentHTML('afterend','<div id="dyToday">'+h+'</div>')}catch(e){}}}
 /* 함께 쓰는 휴대폰에서 「지우고 로그아웃」을 고르면 일기와 약속, 잠금도 함께 지운다 */
 {const _out=acDoOut;acDoOut=async function(wipe){if(wipe){try{localStorage.removeItem(DY_K);localStorage.removeItem(DY_PK)}catch(e){}DY.ok=false}return _out.apply(this,arguments)}}
+
+/* ---------- 기도를 실천으로 잇기 ----------
+   기도 부탁 글에 형편(선택)을 적으면, 「기도하기」를 누른 사람에게 그 형편에 맞는 실천을 이어서 권한다.
+   글쓴이가 "기도만 부탁드려요"를 고른 글에는 권하지 않는다. 돈을 주고받는 실천은 넣지 않는다. */
+const PR_NEED={money:['경제적으로 어려워요',[['생필품 나눔','나눔'],['일자리 정보 나누기','섬김']]],
+ sick:['몸이 아파요 (병중)',[['식사 지원','섬김'],['병원 동행','섬김']]],
+ elder:['외로운 어르신이 계세요',[['안부 전화','사랑'],['방문하기','사랑']]],
+ child:['자녀 양육이 힘들어요',[['육아용품 나눔','나눔'],['돌봄 돕기','섬김']]],
+ job:['취업을 준비하고 있어요',[['취업 상담','섬김'],['재능으로 돕기','섬김']]],
+ rel:['관계가 어려워요',[['들어 주기','화평'],['위로 전하기','사랑']]]};
+const PR_GEN=[['안부와 위로 전하기','사랑'],['필요한 것 여쭙기','섬김']];
+const PR_SHORT={money:'경제적 어려움',sick:'병중',elder:'외로운 어르신',child:'자녀 양육',job:'취업 준비',rel:'관계의 어려움'};
+/* 글쓰기: 「필요해요」에만 형편 칸을 보인다 */
+{const _sw=shWrite;shWrite=function(k){_sw.apply(this,arguments);try{if(k!=='REQUEST')return;const f=document.querySelector('#sheetIn .sh-form');if(!f||document.getElementById('shwNeed'))return;
+    f.insertAdjacentHTML('beforeend',`<label>형편 (선택)<select id="shwNeed"><option value="">고르지 않음</option>${Object.keys(PR_NEED).map(n=>`<option value="${n}">${PR_NEED[n][0]}</option>`).join('')}<option value="only">기도만 부탁드려요</option></select></label><span class="note">형편을 고르면, 기도한 이웃에게 도울 수 있는 길(식사 지원, 안부 전화 등)을 함께 안내해요. 도움 연락이 부담스러우면 「기도만 부탁드려요」를 골라 주세요.</span>`)}catch(e){}}}
+/* 글 보기: 형편을 한 줄로 보인다 */
+{const _sv=shView;shView=function(id){_sv.apply(this,arguments);try{const x=shGet(id);if(!x||!x.need)return;const h=document.querySelector('#sheetIn h2.h');if(!h||document.querySelector('#sheetIn .pr-need'))return;
+    h.insertAdjacentHTML('afterend',x.need==='only'?'<p class="note pr-need">글쓴이가 기도만 부탁했어요.</p>':PR_NEED[x.need]?`<p class="note pr-need"><b>${PR_SHORT[x.need]}</b> · 기도한 뒤에 도울 수 있는 길을 안내해 드려요.</p>`:'')}catch(e){}}}
+var PR={};
+function prOffer(x){const need=PR_NEED[x.need],acts=need?need[1]:PR_GEN;PR={id:x.id,title:x.title,contact:x.contact||'',i:0,acts:acts};
+  openSheet(`<h2 class="h">기도했어요. 한 걸음 더 해 볼까요?</h2><p class="note">기도가 작은 행동으로 이어지면 더 큰 힘이 돼요. 부담 없이, 할 수 있는 만큼만요.</p>
+<div class="tier pr-t"><b>${need?esc(PR_SHORT[x.need])+'에 이런 도움이 힘이 돼요':'이런 작은 실천은 어떨까요'}</b><div class="pl-sts">${acts.map((a,i)=>`<button class="chip" data-pr="act" data-i="${i}" aria-pressed="${i===0}">${a[0]}</button>`).join('')}</div></div>
+<div class="pr-go">${x.contact&&me?'<button class="btn" data-pr="contact">글쓴이에게 연락하기</button>':''}<button class="btn${x.contact&&me?' line':''}" data-pr="promise">약속으로 잡기</button><button class="btn line" data-pr="offer">「도울게요」 글 올리기</button></div>
+<button class="link" data-act="closeSheet" style="align-self:center">괜찮아요, 기도로 함께할게요</button>
+<p class="note">만나기 전에 「나눔 약속」을 한 번 읽어 주세요. 셀라의 나눔은 모두 무료이고, 돈은 주고받지 않아요.</p>`)}
+function prPromise(text,th,src){try{if(dyLocked()){closeSheet();toast('셀라 일기를 먼저 열어 주세요');go('note',true);myGo('diary');return}
+    if(!DY.sel){const n=new Date();DY.y=n.getFullYear();DY.m=n.getMonth();DY.sel=dyKey(n)}
+    dyForm(null);S.dyF.th=th||'';S.dyF.src=src||'pray';const t=document.getElementById('dyPx');if(t)t.value=String(text).slice(0,60);
+    document.querySelectorAll('#sheet [data-dy=th]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.dyF.th))}catch(e){}}
+document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
+  const pb=t.closest('[data-sa=pray]');
+  if(pb&&!pb.disabled){const id=pb.dataset.id;setTimeout(()=>{try{const x=shGet(id);if(!x||!x.srv||x.mine||x.need==='only')return;if(!(x.need||x.cat==='pray'))return;if(!shPrayed(id))return;prOffer(x)}catch(err){}},380);return}
+  const b=t.closest('[data-pr]');if(!b)return;const a=b.dataset.pr;
+  if(a==='act'){PR.i=+b.dataset.i||0;document.querySelectorAll('#sheet [data-pr=act]').forEach(x=>x.setAttribute('aria-pressed',(+x.dataset.i)===PR.i));return}
+  const act=(PR.acts||PR_GEN)[PR.i||0]||PR_GEN[0];
+  if(a==='contact'){const msg='올리신 글을 읽고 기도했어요. '+act[0]+'(으)로 도울 수 있을지 여쭤 보고 싶어요.';try{navigator.clipboard.writeText(msg).then(()=>toast('건넬 말을 복사했어요. 대화방에 붙여 넣어 보세요')).catch(()=>{})}catch(x){}
+    try{window.open(PR.contact,'_blank','noopener')}catch(x){}return}
+  if(a==='promise'){closeSheet();prPromise(act[0]+': '+PR.title,act[1],'pray');return}
+  if(a==='offer'){closeSheet();if(!shReady()){toast('나눔 글은 가입을 마친 뒤에 올릴 수 있어요');try{acctSheet(false)}catch(x){}return}
+    shWrite('TALENT');const ti=document.getElementById('shwTitle'),bo=document.getElementById('shwBody');if(ti)ti.value=(act[0]+' 도와드릴게요').slice(0,40);if(bo)bo.value=('「'+PR.title+'」 글을 읽고 기도하다가 마음이 움직였어요.').slice(0,300);return}
+  if(a==='plan'){const l=S.logs.find(q=>q.id===b.dataset.id);if(l)prPromise(l.content,'사랑','pray');return}},true);
+/* 약속을 저장할 때 기도에서 이어진 것임을 표시해 둔다(이 휴대폰에만) */
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-dy=psave]');if(!b)return;const F=S.dyF||{};if(F.src!=='pray'||F.id)return;const n0=dyLoad().p.length;
+  setTimeout(()=>{try{const d=dyLoad();if(d.p.length>n0){d.p[d.p.length-1].src='pray';dySave(d);renderNote()}}catch(x){}},60)},true);
+/* 내 기도 제목(계획과 기도): 기도하는 중인 제목마다 「실천으로 잇기」 */
+function prStat(){try{const a=dyLoad().p.filter(p=>p.src==='pray');return {n:a.length,d:a.filter(p=>p.done&&Object.keys(p.done).length).length}}catch(e){return {n:0,d:0}}}
+{const _pr=plRow;plRow=function(l){let h=_pr(l);try{if(l.type==='PRAYT'&&(l.st||'on')==='on')h+=`<button type="button" class="link pr-l" data-pr="plan" data-id="${l.id}">이 기도를 실천으로 잇기 ›</button>`}catch(e){}return h};
+ const _ph=plHTML;plHTML=function(){let h=_ph.apply(this,arguments);try{const s=prStat();if(s.n)h+=`<p class="note pr-st">기도를 실천으로 이은 약속 ${s.n}개${s.d?' · 지킨 것 '+s.d+'개':''}</p>`}catch(e){}return h}}
 /* ---------- 공지: 새 공지는 안내 버튼의 점으로, 중요 공지만 한 번 띄운다 ---------- */
 let NOTICES=[];const nGet=k=>{try{return +localStorage.getItem(k)||0}catch(e){return 0}},nSet=(k,v)=>{try{localStorage.setItem(k,String(v))}catch(e){}};
 const nNew=()=>NOTICES.filter(n=>n.id>nGet('selah.nseen')).length;
