@@ -1379,6 +1379,7 @@ header.top:has(~ #main #v-today.on){display:none}
 #v-action.pub-on .sh-reg:has(#shCatSel){opacity:.32;pointer-events:none}
 /* 위 고르기 줄에 시 · 군 · 구가 더해지면 글자를 조금 줄이고, 좁으면 아이콘을 아랫줄로 내린다 */
 #v-action .sh-top.has-sgg{flex-wrap:nowrap;gap:0}#v-action .sh-top.has-sgg .sh-reg{min-width:0;flex:0 1 auto}#v-action .sh-top.has-sgg .sh-reg select{font-size:calc(14px*var(--fs));margin-right:2px;padding-right:14px;max-width:100%;text-overflow:ellipsis;background-size:10px}#v-action .sh-top.has-sgg .sh-ic{width:34px;min-width:34px;flex:none}#v-action .sh-top.has-sgg .sh-ic svg{width:21px;height:21px}
+.pub-m{align-self:stretch;margin-top:2px}
 </style>
 <div class="ov" id="study">
   <div class="bar"><button class="ghost" data-act="studyBack">← 돌아가기</button><b id="sTitle" style="cursor:default"></b></div>
@@ -4270,8 +4271,21 @@ const PUB=[
 let PUB_ON='money';
 function pubItem(p,i){return `<div class="tier pub-i"><b>${esc(p[1])}</b><p class="pub-w"><span>누가</span>${esc(p[2])}</p><p class="pub-w"><span>무엇을</span>${esc(p[3])}</p>${p[6]?`<p class="pub-w"><span>어디</span>${esc(p[6])}</p>`:''}
 <div class="pub-a">${p[4].map(t=>`<a class="chip pub-t" href="tel:${t[0].replace(/-/g,'')}" aria-label="${esc(t[1])} ${t[0]} 전화 걸기">☎ ${t[0]}<i>${esc(t[1])}</i></a>`).join('')}${p[5]?`<a class="chip pub-t" href="${p[5][0]}" target="_blank" rel="noopener">${esc(p[5][1])}에서 확인 ›</a>`:''}<button type="button" class="link pub-s" data-pub="tell" data-i="${i}">이웃에게 알려 주기</button></div>${p[7]?`<p class="pub-d">자료 기준일 ${p[7]}</p>`:''}</div>`}
+/* 전국 제도 더 보기: 복지로에 실린 중앙부처 제도(pub_items 의 src='nat')를 형편별로, 많이 찾는 순으로 30개씩 */
+const PUB_NAT={},PUB_NP=30;
+function pubNatHTML(n){const st=PUB_NAT[n];if(!st){pubNatLoad(n);return '<p class="note pub-e">더 많은 제도를 불러오는 중이에요…</p>'}
+  if(st.err&&!st.rows.length)return '';
+  const have=new Set(PUB.map(p=>p[1].split(/ \(| · /)[0])),rows=st.rows.filter(x=>!have.has(x.name.split(/ \(|\(/)[0].trim()));if(!rows.length)return '';
+  if(!st.open)return `<button type="button" class="btn line pub-m" data-pub="natopen">복지로에 실린 제도 더 보기 ›</button>`;
+  return `<h3 class="pub-h">복지로에 실린 제도 <span>많이 찾는 순</span></h3><div class="pub-l">${rows.map(x=>{const p=[[n],x.name,x.who,x.what,x.tel?[[x.tel,x.addr||'문의']]:[],x.url?[x.url,'복지로']:PUB_BJ,'',''];PUB_LOC.push(p);return pubItem(p,'L'+(PUB_LOC.length-1))}).join('')}</div>
+${st.more?`<button type="button" class="btn line pub-m" data-pub="natmore"${st.busy?' disabled':''}>${st.busy?'불러오는 중…':'더 보기'}</button>`:''}
+<p class="pub-d">자료: 복지로(한국사회보장정보원) · 받아 온 날 ${pubDay(rows[0].base_date)} · 매주 새로 받아 와요</p>`}
+async function pubNatLoad(n){const st=PUB_NAT[n]||(PUB_NAT[n]={rows:[],more:true,busy:false,open:false,err:false});if(st.busy||!st.more)return;st.busy=true;
+  try{const q=await sb.from('pub_items').select('name,who,what,addr,tel,url,base_date').eq('sido','전국').contains('need',[n]).order('rank',{ascending:false}).order('name').range(st.rows.length,st.rows.length+PUB_NP-1);if(q.error)throw q.error;
+    st.rows=st.rows.concat(q.data||[]);st.more=(q.data||[]).length===PUB_NP}catch(e){st.err=true;st.more=false}
+  st.busy=false;if(PUB_ON===n)pubRedraw()}
 /* 우리 지역: 공공데이터포털 자료를 셀라 서버가 주 1회 받아 둔 것(pub_items)을 지역별로 읽는다 */
-const PUB_SRC=[['meal','무료 급식소'],['dem','치매안심센터'],['hp','정신건강 · 건강 센터']];
+const PUB_SRC=[['lg','우리 지역 지원 정책'],['meal','무료 급식소'],['dem','치매안심센터'],['hp','정신건강 · 건강 센터']];
 let PUB_LOC=[],PUB_LC={},PUB_LST='';
 function pubReg(){let r=null;try{r=JSON.parse(localStorage.getItem('selah.pubreg')||'null')}catch(e){}
   if(!r||!r.s){try{if(typeof prof!=='undefined'&&prof&&prof.region&&prof.region!=='해외')r={s:prof.region,g:sggFix(prof.sigungu||'',prof.region)}}catch(e){}}
@@ -4285,8 +4299,8 @@ function pubLocalHTML(){const r=pubReg(),L=(typeof SGG!=='undefined'&&SGG[r.s])|
   else if(!need)body='<p class="note pub-e">시 · 군 · 구를 골라 주세요.</p>';
   else if(PUB_LST==='err:'+k)body='<p class="note pub-e">자료를 불러오지 못했어요. 잠시 뒤에 다시 열어 주세요.</p>';
   else if(!rows){body='<p class="note pub-e">불러오는 중이에요…</p>';pubLoad(r.s,r.g)}
-  else{PUB_LOC=[];const hand=(r.s==='경북'&&r.g==='구미시')?PUB.filter(p=>p[0][0]==='gumi'):[];
-    const sec=PUB_SRC.map(q=>{const l=rows.filter(x=>x.src===q[0]);if(!l.length)return '';return `<h3 class="pub-h">${q[1]} <span>${l.length}곳</span></h3>`+l.map(x=>{const p=[[x.src],x.name,x.who,x.what,x.tel?[[x.tel,'전화']]:[],null,x.addr,pubDay(x.base_date)];PUB_LOC.push(p);return pubItem(p,'L'+(PUB_LOC.length-1))}).join('')}).join('');
+  else{const hand=(r.s==='경북'&&r.g==='구미시')?PUB.filter(p=>p[0][0]==='gumi'):[];
+    const sec=PUB_SRC.map(q=>{const l=rows.filter(x=>x.src===q[0]);if(!l.length)return '';return `<h3 class="pub-h">${q[1]} <span>${l.length}곳</span></h3>`+l.map(x=>{const p=[[x.src],x.name,x.who,x.what,x.tel?[[x.tel,'전화']]:[],x.src==='lg'&&x.url?[x.url,'복지로']:null,x.src==='lg'?'':x.addr,x.src==='lg'?'':pubDay(x.base_date)];PUB_LOC.push(p);return pubItem(p,'L'+(PUB_LOC.length-1))}).join('')}).join('');
     const hs=hand.length?`<h3 class="pub-h">그 밖에 <span>${hand.length}곳</span></h3>`+hand.map(p=>pubItem(p,PUB.indexOf(p))).join(''):'';
     body=(sec||hs)?`<div class="pub-l">${sec}${hs}</div>`:'<p class="note pub-e">이 지역은 아직 공개된 자료가 없어요. 가까운 주민센터나 ☎129에 물어보세요.</p>'}
   return `${PUB_IN?'':'<h2 class="h">공공 지원</h2>'}<p class="note">우리 지역에서 찾아갈 수 있는 곳이에요. 셀라가 운영하는 곳이 아니에요.</p>
@@ -4297,17 +4311,18 @@ ${body}
 ${PUB_IN?'':'<button class="btn line" data-act="closeSheet">닫기</button>'}`}
 function pubRedraw(){const s=pubBox();if(s&&s.querySelector('.pub-n')){const y=s.scrollTop;s.innerHTML=pubHTML();s.scrollTop=y}}
 async function pubLoad(sd,g){const k=sd+'|'+g;if(PUB_LST==='load:'+k)return;PUB_LST='load:'+k;
-  try{const q=await sb.from('pub_items').select('src,name,who,what,addr,tel,base_date').eq('sido',sd).eq('sigungu',g).order('name').limit(300);if(q.error)throw q.error;PUB_LC[k]=q.data||[];PUB_LST=''}catch(e){PUB_LST='err:'+k}
+  try{const q=await sb.from('pub_items').select('src,name,who,what,addr,tel,url,base_date,sigungu').eq('sido',sd).in('sigungu',g?[g,'']:['']).order('rank',{ascending:false}).order('name').limit(400);if(q.error)throw q.error;PUB_LC[k]=q.data||[];PUB_LST=''}catch(e){PUB_LST='err:'+k}
   if(PUB_ON==='local')pubRedraw()}
 document.addEventListener('change',e=>{const t=e.target;if(!t||(t.id!=='pubSido'&&t.id!=='pubSgg'))return;PUB_IN=!t.closest('#sheet');
   if(PUB_IN&&t.id==='pubSido'){try{const sd=t.value;localStorage.setItem('selah.pubreg',JSON.stringify({s:sd,g:''}));PUB_LST='';shS().region=sd;shS().sgg='';PUB_TOP=sd;if(!sd)PUB_ON='local';renderAction()}catch(x){}return}
   if(PUB_IN&&t.id==='pubSgg'){try{const sd=document.getElementById('pubSido').value,g=t.value;localStorage.setItem('selah.pubreg',JSON.stringify({s:sd,g:g}));PUB_LST='';shS().sgg=g;renderAction()}catch(x){}return}const sd=document.getElementById('pubSido').value,g=t.id==='pubSido'?'':document.getElementById('pubSgg').value;
   try{localStorage.setItem('selah.pubreg',JSON.stringify({s:sd,g:g}))}catch(x){}PUB_LST='';pubRedraw()});
 let PUB_IN=false;
-function pubHTML(){if(PUB_ON==='local')return pubLocalHTML();const l=PUB.map((p,i)=>[p,i]).filter(q=>q[0][0].includes(PUB_ON));
+function pubHTML(){PUB_LOC=[];if(PUB_ON==='local')return pubLocalHTML();const l=PUB.map((p,i)=>[p,i]).filter(q=>q[0][0].includes(PUB_ON));
   return `${PUB_IN?'':'<h2 class="h">공공 지원</h2>'}<p class="note">나라에서 돕는 전국 공통 제도를 골라 모았어요. 셀라가 운영하는 제도가 아니에요.</p>
 <div class="pl-sts pub-n">${PUB_N.map(n=>`<button class="chip" data-pub="need" data-v="${n[0]}" aria-pressed="${n[0]===PUB_ON}">${n[1]}</button>`).join('')}</div>
 <div class="pub-l">${l.map(q=>pubItem(q[0],q[1])).join('')}</div>
+${pubNatHTML(PUB_ON)}
 <button type="button" class="link pub-go" data-pub="need" data-v="local" style="align-self:center">우리 지역에서 찾아갈 곳 보기 ›</button>
 <p class="note pub-f">조건과 금액, 기간은 해마다 바뀌어요. 신청하기 전에 전화나 공식 안내에서 꼭 확인해 주세요. 어디에 물어야 할지 모르겠으면 가까운 주민센터나 ☎129에 먼저 물어보세요.<br>확인한 날 ${PUB_DAY}</p>
 ${PUB_IN?'':'<button class="btn line" data-act="closeSheet">닫기</button>'}`}
@@ -4327,6 +4342,8 @@ try{const _po=prOffer;prOffer=function(x){_po.apply(this,arguments);try{if(!x||!
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-pub]');if(!b)return;const a=b.dataset.pub;
   if(b.closest('#sheet'))PUB_IN=false;else if(b.closest('.pub-in'))PUB_IN=true;
   if(a==='open'){pubOpen(b.dataset.v||'');return}
+  if(a==='natopen'){const st=PUB_NAT[PUB_ON];if(st){st.open=true;pubRedraw()}return}
+  if(a==='natmore'){pubNatLoad(PUB_ON);pubRedraw();return}
   if(a==='need'){PUB_ON=b.dataset.v;const s=pubBox();if(s){s.innerHTML=pubHTML();if(!PUB_IN)s.scrollTop=0}return}
   if(a==='tell'){const di=b.dataset.i||'',p=di[0]==='L'?PUB_LOC[+di.slice(1)]:PUB[+di];if(!p)return;const tx=`「${p[1]}」 ${p[3]}${p[4].length?' 문의 ☎'+p[4][0][0]+' ('+p[4][0][1]+')':''} ${p[6]?' · '+p[6]:''}${p[5]?' · 자세한 조건은 '+p[5][1]+'('+p[5][0]+')에서 확인하세요.':' · 가기 전에 전화로 확인하세요.'}`;
     try{if(navigator.share){navigator.share({text:tx}).catch(()=>{});return}navigator.clipboard.writeText(tx).then(()=>toast('안내 글을 복사했어요. 이웃에게 붙여 넣어 보내세요')).catch(()=>toast('복사하지 못했어요'))}catch(x){toast('복사하지 못했어요')}}});
