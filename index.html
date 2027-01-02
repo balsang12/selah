@@ -1365,6 +1365,8 @@ header.top:has(~ #main #v-today.on){display:none}
 .sh-kseg button{flex:none;padding:9px 13px}
 .kd.k-p{background:#5B7C99}.sh-kseg button[data-k=PRAY][aria-pressed=true]{background:#5B7C99;border-color:#5B7C99}
 .btn.pr-wp{background:#5B7C99;border-color:#5B7C99;color:#fff}
+/* 나눔 탭: 큰 제목과 설명은 빼고, 공공 지원 → 지역·분야 → 종류 단추 → 글 순서로 */
+#v-action .sh-hd{display:none}#v-action .pub-row{margin:2px 0 10px}
 </style>
 <div class="ov" id="study">
   <div class="bar"><button class="ghost" data-act="studyBack">← 돌아가기</button><b id="sTitle" style="cursor:default"></b></div>
@@ -4291,7 +4293,7 @@ function pubHTML(){if(PUB_ON==='local')return pubLocalHTML();const l=PUB.map((p,
 function pubOpen(need){if(need&&PUB_N.some(n=>n[0]===need))PUB_ON=need;openSheet(pubHTML())}
 function pubRow(){try{const v=document.getElementById('v-action');if(!v||!v.querySelector('#shRegion')||v.querySelector('.pub-row'))return;const a=v.querySelector('.sh-hd')||null,t=v.querySelector('.sh-top');
   const h=`<button type="button" class="pub-row" data-pub="open"><b>공공 지원</b><span>전국 제도 ${PUB.filter(p=>p[0][0]!=='gumi').length}가지 · 우리 지역 찾아갈 곳</span><i>›</i></button>`;
-  if(a)a.insertAdjacentHTML('afterend',h);else if(t)t.insertAdjacentHTML('beforebegin',h)}catch(e){}}
+  if(t)t.insertAdjacentHTML('beforebegin',h)}catch(e){}}
 try{const _rp=renderAction;renderAction=function(){_rp.apply(this,arguments);pubRow()}}catch(e){}
 addEventListener('load',()=>setTimeout(pubRow,60));addEventListener('hashchange',()=>setTimeout(pubRow,60));
 /* 「필요해요」 글의 형편 줄과, 기도 뒤 안내 창에 공공 지원 길잡이를 붙인다 */
