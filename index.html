@@ -1349,7 +1349,7 @@ header.top:has(~ #main #v-today.on){display:none}
 .cm p.cm-ko::before{content:"자동 번역"}
 .cm .cm-tr{margin:8px 0 2px;align-self:flex-start}.cm .cm-n{order:-1;margin:-6px 0 10px}
 /* 공공 지원 */
-.pub-row{display:flex;align-items:center;gap:10px;width:100%;margin:10px 0 2px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);text-align:left;color:var(--ink);font:inherit;cursor:pointer}
+.pub-row{display:flex;align-items:center;gap:10px;width:100%;margin:12px 0 8px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);text-align:left;color:var(--ink);font:inherit;cursor:pointer}
 .pub-row b{font-size:calc(14.5px*var(--fs));font-weight:800;color:var(--sage);white-space:nowrap}.pub-row span{flex:1;min-width:0;font-size:calc(13px*var(--fs));color:var(--mute);word-break:keep-all;line-height:1.4}.pub-row i{font-style:normal;color:var(--mute);font-size:calc(18px*var(--fs))}
 .pub-n{margin:2px 0 4px}.pub-l{display:flex;flex-direction:column;gap:10px}
 .pub-i b{display:block;font-size:calc(15px*var(--fs));font-weight:800;color:var(--ink);word-break:keep-all;line-height:1.4}
@@ -4279,7 +4279,7 @@ function pubHTML(){if(PUB_ON==='local')return pubLocalHTML();const l=PUB.map((p,
 function pubOpen(need){if(need&&PUB_N.some(n=>n[0]===need))PUB_ON=need;openSheet(pubHTML())}
 function pubRow(){try{const v=document.getElementById('v-action');if(!v||!v.querySelector('#shRegion')||v.querySelector('.pub-row'))return;const a=v.querySelector('.sh-hd')||null,t=v.querySelector('.sh-top');
   const h=`<button type="button" class="pub-row" data-pub="open"><b>공공 지원</b><span>전국 제도 ${PUB.filter(p=>p[0][0]!=='gumi').length}가지 · 우리 지역 찾아갈 곳</span><i>›</i></button>`;
-  if(t)t.insertAdjacentHTML('afterend',h);else if(a)a.insertAdjacentHTML('afterend',h)}catch(e){}}
+  if(a)a.insertAdjacentHTML('afterend',h);else if(t)t.insertAdjacentHTML('beforebegin',h)}catch(e){}}
 try{const _rp=renderAction;renderAction=function(){_rp.apply(this,arguments);pubRow()}}catch(e){}
 addEventListener('load',()=>setTimeout(pubRow,60));addEventListener('hashchange',()=>setTimeout(pubRow,60));
 /* 「필요해요」 글의 형편 줄과, 기도 뒤 안내 창에 공공 지원 길잡이를 붙인다 */
