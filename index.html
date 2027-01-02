@@ -4201,7 +4201,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 function prKseg(){try{const k=document.querySelector('#v-action .sh-kseg'),b=k&&k.querySelector('button[aria-pressed=true]');if(!k||!b)return;const l=b.offsetLeft-k.offsetLeft,r=l+b.offsetWidth;if(r>k.scrollLeft+k.clientWidth-4)k.scrollLeft=r-k.clientWidth+12;else if(l<k.scrollLeft+4)k.scrollLeft=Math.max(0,l-12)}catch(e){}}
 try{const _rk=renderAction;renderAction=function(){_rk.apply(this,arguments);prKseg()}}catch(e){}
 /* 「나눌게요」와 「도울게요」는 헷갈리기 쉬워서, 골랐을 때만 한 줄로 차이를 알려 준다 */
-const PR_KH={OFFER:'물건이나 먹거리를 나누는 글이에요.',TALENT:'시간과 재능으로 돕는 글이에요. 돈은 주고받지 않아요.'};
+const PR_KH={OFFER:'물건이나 먹거리를 나누는 글이에요.',TALENT:'시간과 재능으로 돕는 글이에요. 돈은 주고받지 않아요.',REQUEST:'필요한 것을 편하게 말하는 글이에요. 한 달에 두 번까지 올릴 수 있어요.',PRAY:'기도를 부탁하는 글이에요. 멀리 있어도 함께 기도할 수 있어요.'};
 try{const _rh=renderAction;renderAction=function(){_rh.apply(this,arguments);try{const s=shS(),k=document.querySelector('#v-action .sh-kind');if(k&&s.tab==='find'&&PR_KH[s.kind]&&!document.querySelector('#v-action .sh-kh'))k.insertAdjacentHTML('afterend','<p class="note sh-kh">'+PR_KH[s.kind]+'</p>')}catch(e){}}}catch(e){}
 
 /* ---------- 주석(영어)을 한국어로 번역 ----------
