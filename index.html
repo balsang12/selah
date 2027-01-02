@@ -1374,6 +1374,7 @@ header.top:has(~ #main #v-today.on){display:none}
 #v-action .sh-kseg button{min-width:0;padding:10px 2px;gap:4px;font-size:calc(13.5px*var(--fs));letter-spacing:-.03em}
 #v-action .sh-kseg button[data-k=PRAY]{letter-spacing:-.06em}
 @media (max-width:339px){#v-action .sh-kseg button{font-size:calc(12.5px*var(--fs))}#v-action .sh-kseg button .kd{display:none}}
+.sh-kh{margin:12px 2px 0}
 </style>
 <div class="ov" id="study">
   <div class="bar"><button class="ghost" data-act="studyBack">← 돌아가기</button><b id="sTitle" style="cursor:default"></b></div>
@@ -4199,6 +4200,9 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 /* 종류 단추 줄은 한 줄로 넘겨 본다: 고른 단추가 화면 밖이면 보이는 자리로 옮긴다 */
 function prKseg(){try{const k=document.querySelector('#v-action .sh-kseg'),b=k&&k.querySelector('button[aria-pressed=true]');if(!k||!b)return;const l=b.offsetLeft-k.offsetLeft,r=l+b.offsetWidth;if(r>k.scrollLeft+k.clientWidth-4)k.scrollLeft=r-k.clientWidth+12;else if(l<k.scrollLeft+4)k.scrollLeft=Math.max(0,l-12)}catch(e){}}
 try{const _rk=renderAction;renderAction=function(){_rk.apply(this,arguments);prKseg()}}catch(e){}
+/* 「나눌게요」와 「도울게요」는 헷갈리기 쉬워서, 골랐을 때만 한 줄로 차이를 알려 준다 */
+const PR_KH={OFFER:'물건이나 먹거리를 나누는 글이에요.',TALENT:'시간과 재능으로 돕는 글이에요. 돈은 주고받지 않아요.'};
+try{const _rh=renderAction;renderAction=function(){_rh.apply(this,arguments);try{const s=shS(),k=document.querySelector('#v-action .sh-kind');if(k&&s.tab==='find'&&PR_KH[s.kind]&&!document.querySelector('#v-action .sh-kh'))k.insertAdjacentHTML('afterend','<p class="note sh-kh">'+PR_KH[s.kind]+'</p>')}catch(e){}}}catch(e){}
 
 /* ---------- 주석(영어)을 한국어로 번역 ----------
    주석 본문은 퍼블릭 도메인 영어 글이다. 휴대폰·컴퓨터의 브라우저가 자체 번역 기능을 갖추고 있으면 그 자리에서 옮기고,
