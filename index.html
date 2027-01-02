@@ -4199,7 +4199,7 @@ async function cmtKoLoad(b){if(!CMT_KO.has(b)||CMT_KO_GOT[b])return;CMT_KO_GOT[b
 /* ---------- 공공 지원: 나라에서 돕는 제도(전국 공통) — 운영자가 골라 넣고, 공식 안내로 연결한다 ---------- */
 const PUB_DAY='2027.1.2';
 const PUB_BJ=['https://www.bokjiro.go.kr','복지로'],PUB_W24=['https://www.work24.go.kr','고용24'];
-const PUB_N=[['money','생활이 어려울 때'],['sick','아플 때'],['elder','어르신'],['child','아이 키울 때'],['job','일자리'],['rel','마음·관계']];
+const PUB_N=[['money','생활이 어려울 때'],['sick','아플 때'],['elder','어르신'],['child','아이 키울 때'],['job','일자리'],['rel','마음·관계'],['gumi','구미 지역']];
 /* [형편들, 이름, 누가, 무엇을, 전화들[[번호,이름]], 공식 안내[주소,이름]] */
 const PUB=[
  [['money','sick'],'긴급복지지원','실직, 질병, 화재처럼 갑작스러운 일로 생계가 막막해진 가구','생계·의료·주거 지원을 먼저 받고, 조사는 나중에 해요. 어려운 이웃을 대신 알려도 돼요.',[['129','보건복지상담센터']],PUB_BJ],
@@ -4225,20 +4225,29 @@ const PUB=[
  [['rel','sick'],'정신건강 위기상담','우울, 불안으로 마음이 많이 힘들 때','24시간 전문 상담을 받고, 가까운 정신건강복지센터로 이어져요.',[['1577-0199','정신건강 위기상담']],PUB_BJ],
  [['rel','child'],'청소년상담','청소년과 그 부모','가정, 학교, 친구 문제를 전화·문자·온라인으로 상담해요.',[['1388','청소년상담']],PUB_BJ],
  [['rel'],'여성긴급전화','가정폭력, 성폭력 등으로 도움이 급한 분','24시간 상담하고 보호 시설과 이어 줘요.',[['1366','여성긴급전화']],PUB_BJ],
+  /* 구미 지역: [.., 공식 안내(없으면 null), 어디] */
+ [['gumi'],'그냥드림 · 구미푸드마켓','당장 먹을 것이 필요한 구미 시민 누구나','소득 서류 없이 먹거리와 생필품 꾸러미를 받고 복지 상담으로 이어져요. 운영 시간은 가기 전에 주민센터나 ☎129에 확인하세요.',[['129','보건복지상담센터']],null,'금오종합사회복지관 별관 2층 구미푸드마켓'],
+ [['gumi'],'구미 푸드마켓 · 푸드뱅크','형편이 어려워 먹거리 지원이 꾸준히 필요한 가구','기부받은 식품과 생필품을 정기적으로 나눠 드려요. 사는 곳 행정복지센터에서 상담하고 신청해요.',[],null,'구미푸드마켓, 구미·구미사랑나눔·선산 푸드뱅크'],
+ [['gumi'],'구미 희망 더하기','법적 지원 기준에 맞지 않아 도움을 받지 못한 위기 가구','시민 성금으로 생계·의료·주거를 형편에 맞게 지원해요. 사는 곳 행정복지센터에 상담을 요청하세요.',[],null,''],
+ [['gumi'],'구미고용복지플러스센터','일자리를 찾거나 실업급여·취업 지원을 신청하려는 분','구직 등록, 실업급여, 국민취업지원제도, 직업훈련 상담을 한곳에서 해요.',[['054-440-3300','구미고용센터']],PUB_W24,'구미시 백산로 118 (송정동)'],
+ [['gumi'],'구미시 정신건강복지센터','우울, 불안 등으로 마음이 힘든 분과 가족','상담과 사례 관리를 받고 필요한 치료로 이어져요.',[['054-444-0199','구미 센터'],['054-480-4376','선산 센터']],null,'구미시 선산대로 111 구미보건소 안 / 선산읍 선주로 121 선산보건소 안'],
+ [['gumi'],'구미치매안심센터','치매가 걱정되는 어르신과 돌보는 가족','치매 조기 검진, 상담, 환자 쉼터와 가족 지원을 받아요.',[['054-480-4880','구미치매안심센터']],null,'구미시 지산11길 8-1'],
+ [['gumi'],'국민연금공단 구미지사','기초연금·국민연금을 상담하려는 분','기초연금 신청과 연금 상담을 해요. 방문이 어려우면 전화로 「찾아뵙는 서비스」를 신청할 수 있어요.',[['1355','국민연금공단']],['https://basicpension.mohw.go.kr','기초연금'],'구미시 송원동로 5, 2층'],
+ [['gumi'],'다함께돌봄센터','돌봄이 필요한 초등학생','방과 후와 방학에 아이를 돌봐 줘요. 센터마다 정원이 달라서 미리 확인해야 해요. 가까운 센터는 행정복지센터에 물어보세요.',[],null,'구미 시내 10곳'],
  [['rel','money'],'무료 법률상담','법률 문제가 있지만 형편이 어려운 분','무료 법률상담을 하고, 조건에 맞으면 소송도 도와요.',[['132','대한법률구조공단']],PUB_BJ]
 ];
 let PUB_ON='money';
-function pubItem(p,i){return `<div class="tier pub-i"><b>${esc(p[1])}</b><p class="pub-w"><span>누가</span>${esc(p[2])}</p><p class="pub-w"><span>무엇을</span>${esc(p[3])}</p>
-<div class="pub-a">${p[4].map(t=>`<a class="chip pub-t" href="tel:${t[0].replace(/-/g,'')}" aria-label="${esc(t[1])} ${t[0]} 전화 걸기">☎ ${t[0]}<i>${esc(t[1])}</i></a>`).join('')}<a class="chip pub-t" href="${p[5][0]}" target="_blank" rel="noopener">${esc(p[5][1])}에서 확인 ›</a><button type="button" class="link pub-s" data-pub="tell" data-i="${i}">이웃에게 알려 주기</button></div></div>`}
+function pubItem(p,i){return `<div class="tier pub-i"><b>${esc(p[1])}</b><p class="pub-w"><span>누가</span>${esc(p[2])}</p><p class="pub-w"><span>무엇을</span>${esc(p[3])}</p>${p[6]?`<p class="pub-w"><span>어디</span>${esc(p[6])}</p>`:''}
+<div class="pub-a">${p[4].map(t=>`<a class="chip pub-t" href="tel:${t[0].replace(/-/g,'')}" aria-label="${esc(t[1])} ${t[0]} 전화 걸기">☎ ${t[0]}<i>${esc(t[1])}</i></a>`).join('')}${p[5]?`<a class="chip pub-t" href="${p[5][0]}" target="_blank" rel="noopener">${esc(p[5][1])}에서 확인 ›</a>`:''}<button type="button" class="link pub-s" data-pub="tell" data-i="${i}">이웃에게 알려 주기</button></div></div>`}
 function pubHTML(){const l=PUB.map((p,i)=>[p,i]).filter(q=>q[0][0].includes(PUB_ON));
-  return `<h2 class="h">공공 지원</h2><p class="note">나라에서 돕는 전국 공통 제도를 골라 모았어요. 셀라가 운영하는 제도가 아니에요.</p>
+  return `<h2 class="h">공공 지원</h2><p class="note">${PUB_ON==='gumi'?'구미에서 찾아갈 수 있는 곳이에요. 주소와 전화, 운영 시간은 바뀔 수 있으니 가기 전에 전화로 확인해 주세요.':'나라에서 돕는 전국 공통 제도를 골라 모았어요.'} 셀라가 운영하는 제도가 아니에요.</p>
 <div class="pl-sts pub-n">${PUB_N.map(n=>`<button class="chip" data-pub="need" data-v="${n[0]}" aria-pressed="${n[0]===PUB_ON}">${n[1]}</button>`).join('')}</div>
 <div class="pub-l">${l.map(q=>pubItem(q[0],q[1])).join('')}</div>
 <p class="note pub-f">조건과 금액, 기간은 해마다 바뀌어요. 신청하기 전에 전화나 공식 안내에서 꼭 확인해 주세요. 어디에 물어야 할지 모르겠으면 가까운 주민센터나 ☎129에 먼저 물어보세요.<br>확인한 날 ${PUB_DAY}</p>
 <button class="btn line" data-act="closeSheet">닫기</button>`}
 function pubOpen(need){if(need&&PUB_N.some(n=>n[0]===need))PUB_ON=need;openSheet(pubHTML())}
 function pubRow(){try{const v=document.getElementById('v-action');if(!v||!v.querySelector('#shRegion')||v.querySelector('.pub-row'))return;const a=v.querySelector('.sh-hd')||null,t=v.querySelector('.sh-top');
-  const h=`<button type="button" class="pub-row" data-pub="open"><b>공공 지원</b><span>나라에서 돕는 제도 ${PUB.length}가지 · 형편별로 보기</span><i>›</i></button>`;
+  const h=`<button type="button" class="pub-row" data-pub="open"><b>공공 지원</b><span>전국 제도 ${PUB.filter(p=>p[0][0]!=='gumi').length}가지 · 구미 지역 ${PUB.filter(p=>p[0][0]==='gumi').length}곳</span><i>›</i></button>`;
   if(t)t.insertAdjacentHTML('afterend',h);else if(a)a.insertAdjacentHTML('afterend',h)}catch(e){}}
 try{const _rp=renderAction;renderAction=function(){_rp.apply(this,arguments);pubRow()}}catch(e){}
 addEventListener('load',()=>setTimeout(pubRow,60));addEventListener('hashchange',()=>setTimeout(pubRow,60));
@@ -4249,7 +4258,7 @@ try{const _po=prOffer;prOffer=function(x){_po.apply(this,arguments);try{if(!x||!
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-pub]');if(!b)return;const a=b.dataset.pub;
   if(a==='open'){pubOpen(b.dataset.v||'');return}
   if(a==='need'){PUB_ON=b.dataset.v;const s=document.getElementById('sheetIn');if(s){s.innerHTML=pubHTML();s.scrollTop=0}return}
-  if(a==='tell'){const p=PUB[+b.dataset.i];if(!p)return;const tx=`「${p[1]}」 ${p[3]}${p[4].length?' 문의 ☎'+p[4][0][0]+' ('+p[4][0][1]+')':''} · 자세한 조건은 ${p[5][1]}(${p[5][0]})에서 확인하세요.`;
+  if(a==='tell'){const p=PUB[+b.dataset.i];if(!p)return;const tx=`「${p[1]}」 ${p[3]}${p[4].length?' 문의 ☎'+p[4][0][0]+' ('+p[4][0][1]+')':''} ${p[6]?' · '+p[6]:''}${p[5]?' · 자세한 조건은 '+p[5][1]+'('+p[5][0]+')에서 확인하세요.':' · 가기 전에 전화로 확인하세요.'}`;
     try{if(navigator.share){navigator.share({text:tx}).catch(()=>{});return}navigator.clipboard.writeText(tx).then(()=>toast('안내 글을 복사했어요. 이웃에게 붙여 넣어 보내세요')).catch(()=>toast('복사하지 못했어요'))}catch(x){toast('복사하지 못했어요')}}});
 /* ---------- 공지: 새 공지는 안내 버튼의 점으로, 중요 공지만 한 번 띄운다 ---------- */
 let NOTICES=[];const nGet=k=>{try{return +localStorage.getItem(k)||0}catch(e){return 0}},nSet=(k,v)=>{try{localStorage.setItem(k,String(v))}catch(e){}};
