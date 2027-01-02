@@ -1348,6 +1348,15 @@ header.top:has(~ #main #v-today.on){display:none}
 .cm p.ko::before{content:"우리말 번역";display:block;font-size:calc(11.5px*var(--fs));font-weight:700;color:var(--terra);margin-bottom:3px}
 .cm p.cm-ko::before{content:"자동 번역"}
 .cm .cm-tr{margin:8px 0 2px;align-self:flex-start}.cm .cm-n{order:-1;margin:-6px 0 10px}
+/* 공공 지원 */
+.pub-row{display:flex;align-items:center;gap:10px;width:100%;margin:10px 0 2px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);text-align:left;color:var(--ink);font:inherit;cursor:pointer}
+.pub-row b{font-size:calc(14.5px*var(--fs));font-weight:800;color:var(--sage);white-space:nowrap}.pub-row span{flex:1;min-width:0;font-size:calc(13px*var(--fs));color:var(--mute);word-break:keep-all;line-height:1.4}.pub-row i{font-style:normal;color:var(--mute);font-size:calc(18px*var(--fs))}
+.pub-n{margin:2px 0 4px}.pub-l{display:flex;flex-direction:column;gap:10px}
+.pub-i b{display:block;font-size:calc(15px*var(--fs));font-weight:800;color:var(--ink);word-break:keep-all;line-height:1.4}
+.pub-w{margin:6px 0 0;font-size:calc(13.5px*var(--fs));line-height:1.6;color:var(--ink);word-break:keep-all;display:flex;gap:8px}.pub-w span{flex:none;width:44px;color:var(--mute);font-size:calc(12.5px*var(--fs));padding-top:1px}
+.pub-a{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin-top:10px}
+.pub-t{text-decoration:none;display:inline-flex;align-items:baseline;gap:6px;font-weight:700}.pub-t i{font-style:normal;font-weight:400;font-size:calc(12px*var(--fs));color:var(--mute)}
+.pub-s{font-size:calc(13px*var(--fs))}.pub-f{line-height:1.6}.pub-go{display:block;margin:0 0 6px;font-size:calc(13.5px*var(--fs))}
 </style>
 <div class="ov" id="study">
   <div class="bar"><button class="ghost" data-act="studyBack">← 돌아가기</button><b id="sTitle" style="cursor:default"></b></div>
@@ -4186,6 +4195,62 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
 const CMT_KO=new Set([18, 19, 39, 40, 41, 42, 43, 44, 45, 47, 48, 49, 50, 51, 53, 57, 59, 61]),CMT_KO_GOT={};
 async function cmtKoLoad(b){if(!CMT_KO.has(b)||CMT_KO_GOT[b])return;CMT_KO_GOT[b]=1;try{const d=await getJSON('comm/ko/'+String(b+1).padStart(2,'0')+'.json');Object.assign(KOC,d)}catch(e){CMT_KO_GOT[b]=0}}
 {const _fc=fillComm;fillComm=async function(my){try{if(document.getElementById('commT').checked)await cmtKoLoad(R.b)}catch(e){}return _fc.apply(this,arguments)}}
+
+/* ---------- 공공 지원: 나라에서 돕는 제도(전국 공통) — 운영자가 골라 넣고, 공식 안내로 연결한다 ---------- */
+const PUB_DAY='2027.1.2';
+const PUB_BJ=['https://www.bokjiro.go.kr','복지로'],PUB_W24=['https://www.work24.go.kr','고용24'];
+const PUB_N=[['money','생활이 어려울 때'],['sick','아플 때'],['elder','어르신'],['child','아이 키울 때'],['job','일자리'],['rel','마음·관계']];
+/* [형편들, 이름, 누가, 무엇을, 전화들[[번호,이름]], 공식 안내[주소,이름]] */
+const PUB=[
+ [['money','sick'],'긴급복지지원','실직, 질병, 화재처럼 갑작스러운 일로 생계가 막막해진 가구','생계·의료·주거 지원을 먼저 받고, 조사는 나중에 해요. 어려운 이웃을 대신 알려도 돼요.',[['129','보건복지상담센터']],PUB_BJ],
+ [['money'],'그냥드림 (먹거리 기본보장 코너)','당장 먹을 것이 필요한 분 누구나','소득 서류 없이 먹거리와 생필품을 먼저 받고, 필요한 복지 상담으로 이어져요. 가까운 푸드뱅크·푸드마켓에 있어요.',[['129','보건복지상담센터']],PUB_BJ],
+ [['money'],'기초생활보장 (생계·의료·주거·교육급여)','소득과 재산이 기준보다 적은 가구','생활비, 병원비, 집세, 학비를 형편에 맞게 지원해요. 주민센터에서 신청해요.',[['129','보건복지상담센터']],PUB_BJ],
+ [['money'],'에너지바우처','기초생활 급여를 받는 가구 가운데 어르신, 영유아, 장애인, 임산부 등이 있는 세대','전기, 가스, 난방비를 쓸 수 있는 이용권을 드려요. 주민센터에서 신청해요.',[['1600-3190','에너지바우처 상담']],PUB_BJ],
+ [['money'],'서민금융 · 채무 상담','급한 생활 자금이 필요하거나 빚 때문에 힘든 분','서민 대출 안내와, 갚는 기간·이자를 조정하는 채무조정을 상담해요.',[['1397','서민금융콜센터'],['1600-5500','신용회복위원회']],['https://www.ccrs.or.kr','신용회복위원회']],
+ [['sick'],'재난적의료비 지원','소득에 비해 병원비 부담이 너무 큰 가구','감당하기 어려운 의료비의 일부를 지원해요. 조건은 건강보험공단에 물어보세요.',[['1577-1000','국민건강보험공단']],PUB_BJ],
+ [['elder','sick'],'노인장기요양보험','혼자 생활하기 어려운 어르신 (치매·중풍 등)','집으로 찾아오는 돌봄이나 요양 시설 이용을 지원해요.',[['1577-1000','국민건강보험공단']],PUB_BJ],
+ [['elder'],'기초연금','만 65세 이상이고 소득·재산이 기준보다 적은 어르신','매달 연금을 드려요. 주민센터나 국민연금공단에서 신청해요.',[['1355','국민연금공단']],['https://basicpension.mohw.go.kr','기초연금']],
+ [['elder'],'노인맞춤돌봄서비스','혼자 지내기 어려운 어르신','안부 확인, 집안일 돕기, 말벗 같은 돌봄을 받아요. 주민센터에서 신청해요.',[['129','보건복지상담센터']],PUB_BJ],
+ [['elder'],'치매상담전화센터','치매가 걱정되는 분과 돌보는 가족','치매 검진, 돌봄 방법, 지원 제도를 365일 상담해요.',[['1899-9988','치매상담전화센터']],PUB_BJ],
+ [['elder','job'],'노인 일자리','일하고 싶은 어르신','공익 활동, 시장형 일자리 같은 어르신 일자리를 안내해요.',[['1544-3388','노인일자리 안내']],PUB_BJ],
+ [['child'],'아이돌봄서비스','아이를 맡길 곳이 필요한 가정','아이돌보미가 집으로 찾아와 돌봐요. 소득에 따라 비용을 지원해요.',[['1577-2514','아이돌봄서비스센터']],PUB_BJ],
+ [['child'],'부모급여 · 아동수당 · 첫만남이용권','아이를 낳아 키우는 가정','출생 때와 자라는 동안 나이에 따라 수당과 이용권을 드려요. 주민센터나 복지로에서 신청해요.',[['129','보건복지상담센터']],PUB_BJ],
+ [['child'],'보육료 · 양육수당','어린이집에 보내거나 집에서 키우는 가정','어린이집 보육료 또는 가정 양육수당을 지원해요.',[['129','보건복지상담센터']],PUB_BJ],
+ [['child','money'],'한부모가족 지원','혼자 아이를 키우는 가정 (소득 기준 있음)','아동 양육비와 학용품비 등을 지원해요. 주민센터나 복지로에서 신청해요.',[],PUB_BJ],
+ [['job'],'국민취업지원제도','일자리를 찾는 저소득 구직자, 청년, 경력이 끊긴 분','취업 상담과 직업훈련을 받고, 조건에 맞으면 구직 수당도 받아요.',[['1350','고용노동부 상담센터']],PUB_W24],
+ [['job'],'국민내일배움카드','새 기술을 배우고 싶은 분','직업훈련 수강료를 지원해요.',[['1350','고용노동부 상담센터']],PUB_W24],
+ [['job','money'],'실업급여','고용보험에 든 직장에서 어쩔 수 없이 그만둔 분','다시 일자리를 찾는 동안 급여를 드려요. 고용센터에서 신청해요.',[['1350','고용노동부 상담센터']],PUB_W24],
+ [['job'],'여성새로일하기센터','출산·육아 등으로 일을 쉬었던 여성','취업 상담, 직업 교육, 일자리 연결을 도와요.',[['1544-1199','여성새로일하기센터']],PUB_W24],
+ [['rel'],'자살예방상담전화','죽고 싶은 마음이 들거나, 그런 이웃이 걱정될 때','24시간 언제든 상담해요. 혼자 견디지 마세요.',[['109','자살예방상담전화']],['https://www.129.go.kr','보건복지상담센터']],
+ [['rel','sick'],'정신건강 위기상담','우울, 불안으로 마음이 많이 힘들 때','24시간 전문 상담을 받고, 가까운 정신건강복지센터로 이어져요.',[['1577-0199','정신건강 위기상담']],PUB_BJ],
+ [['rel','child'],'청소년상담','청소년과 그 부모','가정, 학교, 친구 문제를 전화·문자·온라인으로 상담해요.',[['1388','청소년상담']],PUB_BJ],
+ [['rel'],'여성긴급전화','가정폭력, 성폭력 등으로 도움이 급한 분','24시간 상담하고 보호 시설과 이어 줘요.',[['1366','여성긴급전화']],PUB_BJ],
+ [['rel','money'],'무료 법률상담','법률 문제가 있지만 형편이 어려운 분','무료 법률상담을 하고, 조건에 맞으면 소송도 도와요.',[['132','대한법률구조공단']],PUB_BJ]
+];
+let PUB_ON='money';
+function pubItem(p,i){return `<div class="tier pub-i"><b>${esc(p[1])}</b><p class="pub-w"><span>누가</span>${esc(p[2])}</p><p class="pub-w"><span>무엇을</span>${esc(p[3])}</p>
+<div class="pub-a">${p[4].map(t=>`<a class="chip pub-t" href="tel:${t[0].replace(/-/g,'')}" aria-label="${esc(t[1])} ${t[0]} 전화 걸기">☎ ${t[0]}<i>${esc(t[1])}</i></a>`).join('')}<a class="chip pub-t" href="${p[5][0]}" target="_blank" rel="noopener">${esc(p[5][1])}에서 확인 ›</a><button type="button" class="link pub-s" data-pub="tell" data-i="${i}">이웃에게 알려 주기</button></div></div>`}
+function pubHTML(){const l=PUB.map((p,i)=>[p,i]).filter(q=>q[0][0].includes(PUB_ON));
+  return `<h2 class="h">공공 지원</h2><p class="note">나라에서 돕는 전국 공통 제도를 골라 모았어요. 셀라가 운영하는 제도가 아니에요.</p>
+<div class="pl-sts pub-n">${PUB_N.map(n=>`<button class="chip" data-pub="need" data-v="${n[0]}" aria-pressed="${n[0]===PUB_ON}">${n[1]}</button>`).join('')}</div>
+<div class="pub-l">${l.map(q=>pubItem(q[0],q[1])).join('')}</div>
+<p class="note pub-f">조건과 금액, 기간은 해마다 바뀌어요. 신청하기 전에 전화나 공식 안내에서 꼭 확인해 주세요. 어디에 물어야 할지 모르겠으면 가까운 주민센터나 ☎129에 먼저 물어보세요.<br>확인한 날 ${PUB_DAY}</p>
+<button class="btn line" data-act="closeSheet">닫기</button>`}
+function pubOpen(need){if(need&&PUB_N.some(n=>n[0]===need))PUB_ON=need;openSheet(pubHTML())}
+function pubRow(){try{const v=document.getElementById('v-action');if(!v||!v.querySelector('#shRegion')||v.querySelector('.pub-row'))return;const a=v.querySelector('.sh-hd')||null,t=v.querySelector('.sh-top');
+  const h=`<button type="button" class="pub-row" data-pub="open"><b>공공 지원</b><span>나라에서 돕는 제도 ${PUB.length}가지 · 형편별로 보기</span><i>›</i></button>`;
+  if(t)t.insertAdjacentHTML('afterend',h);else if(a)a.insertAdjacentHTML('afterend',h)}catch(e){}}
+try{const _rp=renderAction;renderAction=function(){_rp.apply(this,arguments);pubRow()}}catch(e){}
+addEventListener('load',()=>setTimeout(pubRow,60));addEventListener('hashchange',()=>setTimeout(pubRow,60));
+/* 「필요해요」 글의 형편 줄과, 기도 뒤 안내 창에 공공 지원 길잡이를 붙인다 */
+try{const _pv=shView;shView=function(id){_pv.apply(this,arguments);try{const x=shGet(id),n=document.querySelector('#sheetIn .pr-need');if(!x||!n||!PUB_N.some(q=>q[0]===x.need)||document.querySelector('#sheetIn .pub-go'))return;
+  n.insertAdjacentHTML('afterend',`<button type="button" class="link pub-go" data-pub="open" data-v="${x.need}">이 형편에 맞는 공공 지원 보기 ›</button>`)}catch(e){}}}catch(e){}
+try{const _po=prOffer;prOffer=function(x){_po.apply(this,arguments);try{if(!x||!PUB_N.some(q=>q[0]===x.need))return;const g=document.querySelector('#sheetIn .pr-go');if(g&&!document.querySelector('#sheetIn .pub-go'))g.insertAdjacentHTML('afterend',`<button type="button" class="link pub-go" data-pub="open" data-v="${x.need}" style="align-self:center">알려 줄 만한 공공 지원 보기 ›</button>`)}catch(e){}}}catch(e){}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-pub]');if(!b)return;const a=b.dataset.pub;
+  if(a==='open'){pubOpen(b.dataset.v||'');return}
+  if(a==='need'){PUB_ON=b.dataset.v;const s=document.getElementById('sheetIn');if(s){s.innerHTML=pubHTML();s.scrollTop=0}return}
+  if(a==='tell'){const p=PUB[+b.dataset.i];if(!p)return;const tx=`「${p[1]}」 ${p[3]}${p[4].length?' 문의 ☎'+p[4][0][0]+' ('+p[4][0][1]+')':''} · 자세한 조건은 ${p[5][1]}(${p[5][0]})에서 확인하세요.`;
+    try{if(navigator.share){navigator.share({text:tx}).catch(()=>{});return}navigator.clipboard.writeText(tx).then(()=>toast('안내 글을 복사했어요. 이웃에게 붙여 넣어 보내세요')).catch(()=>toast('복사하지 못했어요'))}catch(x){toast('복사하지 못했어요')}}});
 /* ---------- 공지: 새 공지는 안내 버튼의 점으로, 중요 공지만 한 번 띄운다 ---------- */
 let NOTICES=[];const nGet=k=>{try{return +localStorage.getItem(k)||0}catch(e){return 0}},nSet=(k,v)=>{try{localStorage.setItem(k,String(v))}catch(e){}};
 const nNew=()=>NOTICES.filter(n=>n.id>nGet('selah.nseen')).length;
