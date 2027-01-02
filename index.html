@@ -1361,12 +1361,19 @@ header.top:has(~ #main #v-today.on){display:none}
 .pub-h{margin:8px 2px 0;font-size:calc(14.5px*var(--fs));font-weight:800;color:var(--ink)}.pub-h span{font-weight:400;font-size:calc(12.5px*var(--fs));color:var(--mute);margin-left:4px}
 .pub-d{margin:8px 0 0;font-size:calc(12px*var(--fs));color:var(--mute)}.pub-e{padding:14px 2px}
 /* 나눔 종류 단추 줄: 다섯 개(기도 포함) — 한 줄에 두고 손가락으로 옆으로 넘겨 본다 */
-.sh-kind{min-width:0}.sh-kseg{display:flex;flex-wrap:nowrap;min-width:0;gap:6px;padding:2px 1px 4px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}.sh-kseg::-webkit-scrollbar{display:none}
+.sh-kind{min-width:0}.sh-kseg{display:flex;flex-wrap:wrap;min-width:0;gap:8px 6px;padding:2px 1px 4px;overflow-x:visible;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}.sh-kseg::-webkit-scrollbar{display:none}
 .sh-kseg button{flex:none;padding:9px 13px}
 .kd.k-p{background:#5B7C99}.sh-kseg button[data-k=PRAY][aria-pressed=true]{background:#5B7C99;border-color:#5B7C99}
 .btn.pr-wp{background:#5B7C99;border-color:#5B7C99;color:#fff}
 /* 나눔 탭: 큰 제목과 설명은 빼고, 공공 지원 → 지역·분야 → 종류 단추 → 글 순서로 */
 #v-action .sh-hd{display:none}#v-action .pub-row{margin:2px 0 10px}
+/* 종류 단추 여섯 개(공공 지원 포함)는 두 줄로. 공공 지원은 초록 테두리로 구별하고, 고르면 글 목록 자리에 펼친다 */
+.sh-kseg button[data-k=PUB]{border-color:var(--sage);color:var(--sage)}.sh-kseg button[data-k=PUB][aria-pressed=true]{background:var(--sage);border-color:var(--sage);color:#fff}
+.pub-in{display:flex;flex-direction:column;gap:10px;margin-top:14px}.pub-in>.note{margin:0}
+#v-action .sh-kseg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 6px;overflow:visible}
+#v-action .sh-kseg button{min-width:0;padding:10px 2px;gap:4px;font-size:calc(13.5px*var(--fs));letter-spacing:-.03em}
+#v-action .sh-kseg button[data-k=PRAY]{letter-spacing:-.06em}
+@media (max-width:339px){#v-action .sh-kseg button{font-size:calc(12.5px*var(--fs))}#v-action .sh-kseg button .kd{display:none}}
 </style>
 <div class="ov" id="study">
   <div class="bar"><button class="ghost" data-act="studyBack">← 돌아가기</button><b id="sTitle" style="cursor:default"></b></div>
@@ -2090,7 +2097,7 @@ function shOpts(list,cur,first){return (first?`<option value="">${first}</option
 function shLive(what){return `<div class="sh-card"><h3>${what}</h3><p class="note" style="margin:0">이웃과 직접 주고받는 나눔은 아직 열지 않았어요. 본인 확인, 신고와 차단, 운영 기준을 갖춘 뒤에 열어요.</p></div>`}
 var SH_SAY={'':['함께 가는 하나님의 나라,<wbr> 여기서 시작해요.','거저 받았으니 거저 나눠요 · 모든 나눔은 무료'],OFFER:['내게 있는 것을<wbr> 이웃과 나눠요.','주는 것이 받는 것보다 복이 있어요 · 모든 나눔은 무료'],REQUEST:['필요한 것을<wbr> 편하게 말해 주세요.','구하는 것은 부끄러운 일이 아니에요 · 우리는 한 몸이에요'],TALENT:['시간과 손길로<wbr> 이웃을 도와요.','서로 짐을 져요 · 모든 도움은 무료']};
 function shFind(){const s=shS(),all=shPool(),a=shFilter(all);
-  return `<div class="sh-kind"><div class="sh-kseg" role="group" aria-label="글 종류">${[['','전체',''],['OFFER','나눌게요','o'],['REQUEST','필요해요','r'],['TALENT','도울게요','t'],['PRAY','기도해 주세요','p']].map(k=>`<button data-sa="kind" data-k="${k[0]}" aria-pressed="${s.kind===k[0]}">${k[2]?`<i class="kd k-${k[2]}"></i>`:''}${k[1]}</button>`).join('')}</div><button class="sh-wr fab" data-sa="compose"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>글쓰기</button></div>
+  return `<div class="sh-kind"><div class="sh-kseg" role="group" aria-label="글 종류">${[['','전체',''],['PUB','공공 지원',''],['OFFER','나눌게요','o'],['REQUEST','필요해요','r'],['TALENT','도울게요','t'],['PRAY','기도해 주세요','p']].map(k=>`<button data-sa="kind" data-k="${k[0]}" aria-pressed="${s.kind===k[0]}">${k[2]?`<i class="kd k-${k[2]}"></i>`:''}${k[1]}</button>`).join('')}</div><button class="sh-wr fab" data-sa="compose"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>글쓰기</button></div>
   ${s.so||s.q?`<div class="sh-q"><input id="shQ" type="search" enterkeyhint="search" maxlength="30" placeholder="찾을 낱말" aria-label="검색어" value="${esc(s.q)}"><button class="btn line" data-sa="search">검색</button></div>`:''}
   ${SHV.length?`<div class="sh-vids"><b>나눔 이야기</b><div class="sh-vrow">${SHV.map(v=>`<button data-sa="vplay" data-yt="${v.yt}" data-title="${esc(v.title)}">${shThumb(v.yt,'sh-vt')}<span class="sh-vn">${esc(v.title)}</span></button>`).join('')}</div></div>`:''}
   ${a.length?`<div class="sh-list">${a.map(shItem).join('')}</div>`:`<div class="sh-empty">${s.cat||s.region||s.q?'조건에 맞는 글이 없어요.':s.kind==='REQUEST'?'필요하다는 글이 아직 없어요.':s.kind==='OFFER'?'나누겠다는 글이 아직 없어요.':s.kind==='TALENT'?'돕겠다는 글이 아직 없어요.':s.kind==='PRAY'?'기도 부탁 글이 아직 없어요. 글쓰기로 기도 제목을 올려 보세요.':'아직 글이 없어요. 첫 나눔을 올려 보세요.'}</div>`}`}
@@ -2154,7 +2161,7 @@ function shAct(e){const b=e.target.closest('[data-sa]');if(!b)return;const d=b.d
     case 'kind':s.kind=d.k||'';renderAction();break;
     case 'phx':shNewPh='';{const i=$('#shwPhoto');if(i)i.value=''}shPrev();break;
     case 'co':s.co=!s.co;renderAction();break;
-    case 'compose':if(s.tab==='find'&&s.kind==='PRAY'){if(shReady())prWritePray();else shCompose()}else if(s.tab==='find'&&s.kind)shWrite(s.kind);else shCompose();break;
+    case 'compose':if(s.tab==='find'&&s.kind==='PRAY'){if(shReady())prWritePray();else shCompose()}else if(s.tab==='find'&&s.kind&&s.kind!=='PUB')shWrite(s.kind);else shCompose();break;
     case 'view':shView(d.id);break;
     case 'so':s.so=!s.so;if(!s.so)s.q='';renderAction();if(s.so){const q=$('#shQ');q&&q.focus()}break;
     case 'tab':s.tab=d.t;if($('#sheet')&&b.closest('#sheetIn'))closeSheet();renderAction();$('#main').scrollTop=0;break;
@@ -4272,29 +4279,30 @@ function pubLocalHTML(){const r=pubReg(),L=(typeof SGG!=='undefined'&&SGG[r.s])|
     const sec=PUB_SRC.map(q=>{const l=rows.filter(x=>x.src===q[0]);if(!l.length)return '';return `<h3 class="pub-h">${q[1]} <span>${l.length}곳</span></h3>`+l.map(x=>{const p=[[x.src],x.name,x.who,x.what,x.tel?[[x.tel,'전화']]:[],null,x.addr,pubDay(x.base_date)];PUB_LOC.push(p);return pubItem(p,'L'+(PUB_LOC.length-1))}).join('')}).join('');
     const hs=hand.length?`<h3 class="pub-h">그 밖에 <span>${hand.length}곳</span></h3>`+hand.map(p=>pubItem(p,PUB.indexOf(p))).join(''):'';
     body=(sec||hs)?`<div class="pub-l">${sec}${hs}</div>`:'<p class="note pub-e">이 지역은 아직 공개된 자료가 없어요. 가까운 주민센터나 ☎129에 물어보세요.</p>'}
-  return `<h2 class="h">공공 지원</h2><p class="note">우리 지역에서 찾아갈 수 있는 곳이에요. 셀라가 운영하는 곳이 아니에요.</p>
+  return `${PUB_IN?'':'<h2 class="h">공공 지원</h2>'}<p class="note">우리 지역에서 찾아갈 수 있는 곳이에요. 셀라가 운영하는 곳이 아니에요.</p>
 <div class="pl-sts pub-n">${PUB_N.map(n=>`<button class="chip" data-pub="need" data-v="${n[0]}" aria-pressed="${n[0]===PUB_ON}">${n[1]}</button>`).join('')}</div>
 <div class="pub-r"><select id="pubSido" aria-label="시 · 도">${shOpts(REGIONS.filter(x=>x!=='해외'),r.s,'시 · 도')}</select><select id="pubSgg" aria-label="시 · 군 · 구"${L.length?'':' disabled'}>${shOpts(L,r.g,'시 · 군 · 구')}</select></div>
 ${body}
 <p class="note pub-f">공공데이터포털에 각 지방자치단체가 올린 자료예요. 오래된 자료가 섞여 있을 수 있으니, 가기 전에 꼭 전화로 확인해 주세요.</p>
-<button class="btn line" data-act="closeSheet">닫기</button>`}
-function pubRedraw(){const s=document.getElementById('sheetIn');if(s&&s.querySelector('.pub-n')){const y=s.scrollTop;s.innerHTML=pubHTML();s.scrollTop=y}}
+${PUB_IN?'':'<button class="btn line" data-act="closeSheet">닫기</button>'}`}
+function pubRedraw(){const s=pubBox();if(s&&s.querySelector('.pub-n')){const y=s.scrollTop;s.innerHTML=pubHTML();s.scrollTop=y}}
 async function pubLoad(sd,g){const k=sd+'|'+g;if(PUB_LST==='load:'+k)return;PUB_LST='load:'+k;
   try{const q=await sb.from('pub_items').select('src,name,who,what,addr,tel,base_date').eq('sido',sd).eq('sigungu',g).order('name').limit(300);if(q.error)throw q.error;PUB_LC[k]=q.data||[];PUB_LST=''}catch(e){PUB_LST='err:'+k}
   if(PUB_ON==='local')pubRedraw()}
-document.addEventListener('change',e=>{const t=e.target;if(!t||(t.id!=='pubSido'&&t.id!=='pubSgg'))return;const sd=document.getElementById('pubSido').value,g=t.id==='pubSido'?'':document.getElementById('pubSgg').value;
+document.addEventListener('change',e=>{const t=e.target;if(!t||(t.id!=='pubSido'&&t.id!=='pubSgg'))return;PUB_IN=!t.closest('#sheet');const sd=document.getElementById('pubSido').value,g=t.id==='pubSido'?'':document.getElementById('pubSgg').value;
   try{localStorage.setItem('selah.pubreg',JSON.stringify({s:sd,g:g}))}catch(x){}PUB_LST='';pubRedraw()});
+let PUB_IN=false;
 function pubHTML(){if(PUB_ON==='local')return pubLocalHTML();const l=PUB.map((p,i)=>[p,i]).filter(q=>q[0][0].includes(PUB_ON));
-  return `<h2 class="h">공공 지원</h2><p class="note">나라에서 돕는 전국 공통 제도를 골라 모았어요. 셀라가 운영하는 제도가 아니에요.</p>
+  return `${PUB_IN?'':'<h2 class="h">공공 지원</h2>'}<p class="note">나라에서 돕는 전국 공통 제도를 골라 모았어요. 셀라가 운영하는 제도가 아니에요.</p>
 <div class="pl-sts pub-n">${PUB_N.map(n=>`<button class="chip" data-pub="need" data-v="${n[0]}" aria-pressed="${n[0]===PUB_ON}">${n[1]}</button>`).join('')}</div>
 <div class="pub-l">${l.map(q=>pubItem(q[0],q[1])).join('')}</div>
 <button type="button" class="link pub-go" data-pub="need" data-v="local" style="align-self:center">우리 지역에서 찾아갈 곳 보기 ›</button>
 <p class="note pub-f">조건과 금액, 기간은 해마다 바뀌어요. 신청하기 전에 전화나 공식 안내에서 꼭 확인해 주세요. 어디에 물어야 할지 모르겠으면 가까운 주민센터나 ☎129에 먼저 물어보세요.<br>확인한 날 ${PUB_DAY}</p>
-<button class="btn line" data-act="closeSheet">닫기</button>`}
-function pubOpen(need){if(need&&PUB_N.some(n=>n[0]===need))PUB_ON=need;openSheet(pubHTML())}
-function pubRow(){try{const v=document.getElementById('v-action');if(!v||!v.querySelector('#shRegion')||v.querySelector('.pub-row'))return;const a=v.querySelector('.sh-hd')||null,t=v.querySelector('.sh-top');
-  const h=`<button type="button" class="pub-row" data-pub="open"><b>공공 지원</b><span>전국 제도 ${PUB.filter(p=>p[0][0]!=='gumi').length}가지 · 우리 지역 찾아갈 곳</span><i>›</i></button>`;
-  if(t)t.insertAdjacentHTML('beforebegin',h)}catch(e){}}
+${PUB_IN?'':'<button class="btn line" data-act="closeSheet">닫기</button>'}`}
+function pubOpen(need){if(need&&PUB_N.some(n=>n[0]===need))PUB_ON=need;PUB_IN=false;openSheet(pubHTML())}
+function pubBox(){return PUB_IN?document.querySelector('#v-action .pub-in'):document.getElementById('sheetIn')}
+function pubRow(){try{const v=document.getElementById('v-action'),k=v&&v.querySelector('.sh-kind');if(!k||shS().tab!=='find'||shS().kind!=='PUB'){if(!document.querySelector('#v-action .pub-in'))PUB_IN=false;return}
+  while(k.nextSibling)k.nextSibling.remove();PUB_IN=true;k.insertAdjacentHTML('afterend','<div class="pub-in">'+pubHTML()+'</div>')}catch(e){}}
 try{const _rp=renderAction;renderAction=function(){_rp.apply(this,arguments);pubRow()}}catch(e){}
 addEventListener('load',()=>setTimeout(pubRow,60));addEventListener('hashchange',()=>setTimeout(pubRow,60));
 /* 「필요해요」 글의 형편 줄과, 기도 뒤 안내 창에 공공 지원 길잡이를 붙인다 */
@@ -4302,8 +4310,9 @@ try{const _pv=shView;shView=function(id){_pv.apply(this,arguments);try{const x=s
   n.insertAdjacentHTML('afterend',`<button type="button" class="link pub-go" data-pub="open" data-v="${x.need}">이 형편에 맞는 공공 지원 보기 ›</button>`)}catch(e){}}}catch(e){}
 try{const _po=prOffer;prOffer=function(x){_po.apply(this,arguments);try{if(!x||!PUB_N.some(q=>q[0]===x.need))return;const g=document.querySelector('#sheetIn .pr-go');if(g&&!document.querySelector('#sheetIn .pub-go'))g.insertAdjacentHTML('afterend',`<button type="button" class="link pub-go" data-pub="open" data-v="${x.need}" style="align-self:center">알려 줄 만한 공공 지원 보기 ›</button>`)}catch(e){}}}catch(e){}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-pub]');if(!b)return;const a=b.dataset.pub;
+  if(b.closest('#sheet'))PUB_IN=false;else if(b.closest('.pub-in'))PUB_IN=true;
   if(a==='open'){pubOpen(b.dataset.v||'');return}
-  if(a==='need'){PUB_ON=b.dataset.v;const s=document.getElementById('sheetIn');if(s){s.innerHTML=pubHTML();s.scrollTop=0}return}
+  if(a==='need'){PUB_ON=b.dataset.v;const s=pubBox();if(s){s.innerHTML=pubHTML();if(!PUB_IN)s.scrollTop=0}return}
   if(a==='tell'){const di=b.dataset.i||'',p=di[0]==='L'?PUB_LOC[+di.slice(1)]:PUB[+di];if(!p)return;const tx=`「${p[1]}」 ${p[3]}${p[4].length?' 문의 ☎'+p[4][0][0]+' ('+p[4][0][1]+')':''} ${p[6]?' · '+p[6]:''}${p[5]?' · 자세한 조건은 '+p[5][1]+'('+p[5][0]+')에서 확인하세요.':' · 가기 전에 전화로 확인하세요.'}`;
     try{if(navigator.share){navigator.share({text:tx}).catch(()=>{});return}navigator.clipboard.writeText(tx).then(()=>toast('안내 글을 복사했어요. 이웃에게 붙여 넣어 보내세요')).catch(()=>toast('복사하지 못했어요'))}catch(x){toast('복사하지 못했어요')}}});
 /* ---------- 공지: 새 공지는 안내 버튼의 점으로, 중요 공지만 한 번 띄운다 ---------- */
